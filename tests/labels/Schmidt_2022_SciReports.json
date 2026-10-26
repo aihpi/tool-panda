@@ -1,0 +1,35 @@
+{
+  "document": "Schmidt_2022_SciReports",
+  "doi": "10.1038/s41598-022-06817-0",
+  "verdict": "identified",
+  "pages_read": [1, 3, 7, 8, 9],
+  "evidence": [
+    {
+      "page": 8,
+      "quote": "Carboxylated  PMMA  microbeads  (PolyAN  GmbH,  Berlin, Germany) were coated with proteins as described recently by Rödiger et al. 36 ."
+    },
+    {
+      "page": 7,
+      "quote": "All aptamer sequences were synthesised by biomers. net, microbead populations were from PolyAn."
+    },
+    {
+      "page": 3,
+      "quote": "Dye/sizeencoded microbead populations presenting different proteins on their surfaces are mixed"
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0, 1, 2],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": null,
+      "dye": {"raw": "Dye/sizeencoded", "catalog": "dual color"},
+      "surface": {"raw": "Carboxylated", "catalog": null, "family": "Carboxy", "is_3d": null},
+      "format": {"raw": "PMMA microbeads", "catalog": "Microparticles"},
+      "notes": "The dye evidence is a figure caption calling the populations 'dye/size-encoded' -- no dye is named, and no size is given despite the encoding being partly by size. The proteins on the surface are the authors' own coating onto carboxyl groups, not a product surface."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "Dual-color", "Bead-Surface": "", "Produktkategorie": "Multiplexed imaging"},
+  "curated_disagreement": null,
+  "notes": "Another VideoScan paper in the Roediger line, with Uwe Schedler of PolyAn as a co-author -- so the vendor name appears in the affiliations and the competing-interests statement as well as twice in the methods. The vendor is spelled 'PolyAN' in the reagent sentence and 'PolyAn' in the materials list, within one paper.\n\nWorth noting for the extractor that the most informative sentence here ('microbead populations were from PolyAn') carries no attribute at all, while the attribute-bearing sentence is on a different page -- so attributes and vendor attribution have to be joined across the document rather than found in one sentence."
+}

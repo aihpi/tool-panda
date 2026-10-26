@@ -1,0 +1,27 @@
+{
+  "document": "Pham_2018_BiomedMicrodevices",
+  "doi": "10.1007/s10544-018-0284-6",
+  "verdict": "identified",
+  "pages_read": [3],
+  "evidence": [
+    {
+      "page": 3,
+      "quote": "Fluorescent streptavidin PMMA beads (PolyAn GmbH, Red 25, 5.9 μ m diameter) were used as carriers to integrate the cAb in microfluidic chips."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "5.9 μm", "catalog": null},
+      "dye": {"raw": "Red 25", "catalog": null},
+      "surface": {"raw": "streptavidin", "catalog": "Streptavidin", "family": "Streptavidin", "is_3d": false},
+      "format": {"raw": "PMMA beads", "catalog": "Microparticles"},
+      "notes": "Only the surface resolves. 'Red 25' is not one of the catalog's 16 dye values -- the third off-catalog dye name in the corpus after 'Red 550' (Abdukhakimova_2021, Grossmann_2016) and 'DAPI' (Kolenda_2018), and all three follow the pattern of a colour word plus a number. PolyAn's own annotation reads plainly 'Red', so PolyAn Red is the likely product, but the paper's string is not it and is not silently mapped. 5.9 µm is not a catalog diameter either; the nearest values are 5 µm and 6 µm."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "Red", "Bead-Surface": "SAV", "Produktkategorie": "Microfluidics/LFA"},
+  "curated_disagreement": null,
+  "notes": "PolyAn's annotation resolves both of the attributes the text leaves unresolved -- 'Red' for the dye and SAV for the surface -- which makes this a good example of the curated column adding real value rather than merely repeating the text. Whether 'Red 25' means PolyAn Red at 25% loading is worth asking, since the same convention would explain 'Red 550' and Kage_2018's 'Red5 400%'."
+}

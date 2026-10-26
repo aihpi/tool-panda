@@ -1,0 +1,61 @@
+{
+  "document": "Gouda_2024_OpticsExpress",
+  "doi": "10.1364/OE.518323",
+  "verdict": "identified",
+  "pages_read": [3],
+  "evidence": [
+    {
+      "page": 3,
+      "quote": "Four different classes of spherical micro-particles which differ in size according to table 1 were used in the experiments. The particles were purchased from PolyAn GmbH."
+    },
+    {
+      "page": 3,
+      "quote": "Particle Class | 9 Diameter ( µ m) | B B | 12 12 | C C | 16 16 | A | 9 | D | 20 20"
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0, 1],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "9", "catalog": "9 µm"},
+      "dye": null,
+      "surface": null,
+      "format": {"raw": "spherical micro-particles", "catalog": "Microparticles"},
+      "notes": "Class A. All four diameters come from a table whose header carries the unit and whose cells carry bare numbers, so a matcher looking for a number adjacent to a unit finds none of them -- the unit is in a different cell. Docling also duplicates the surrounding paragraph and renders each table value twice ('12 12', '16 16', '20 20'), so a naive reader would double-count the populations."
+    },
+    {
+      "evidence": [0, 1],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "12", "catalog": "12 µm"},
+      "dye": null,
+      "surface": null,
+      "format": {"raw": "spherical micro-particles", "catalog": "Microparticles"},
+      "notes": "Class B."
+    },
+    {
+      "evidence": [0, 1],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "16", "catalog": "16 µm"},
+      "dye": null,
+      "surface": null,
+      "format": {"raw": "spherical micro-particles", "catalog": "Microparticles"},
+      "notes": "Class C."
+    },
+    {
+      "evidence": [0, 1],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "20", "catalog": "20 µm"},
+      "dye": null,
+      "surface": null,
+      "format": {"raw": "spherical micro-particles", "catalog": "Microparticles"},
+      "notes": "Class D."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "TP", "Bead-Surface": "---", "Produktkategorie": "Microfluidics/Sorting"},
+  "curated_disagreement": null,
+  "notes": "Four populations, and unusually all four diameters are exact catalog values -- the beads are size standards for training a particle classifier, so size is the whole point. Diameter is the only attribute the paper gives.\n\nThis document adds a fourth micro-sign variant: the table header appears once as U+1D707 (mathematical italic small mu) and once as U+00B5 within the same page. With Froemmel_2013's U+1D6CD and Egia-Mendikute's U+03BC, the corpus uses at least four distinct mu characters, and Deakin_2021 loses the sign altogether.\n\nPolyAn's 'TP' (transparent) dye annotation is not stated in the paper."
+}

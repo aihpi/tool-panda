@@ -1,0 +1,65 @@
+{
+  "document": "Hennig_2015_Analyst",
+  "doi": "10.1039/C4AN02248C",
+  "verdict": "polyan_unidentifiable",
+  "pages_read": [1, 2, 3, 4],
+  "evidence": [
+    {
+      "page": 1,
+      "quote": "We have previously extensively characterized polymer particles composed of a poly(methyl methacrylate) (PMMA) core with a grafted shell of poly(acrylic acid) (PAA), 5,6 including a detailed characterization by XPS before and after labelling with 2,2,2-trifluoroethylamine (TFEA)."
+    },
+    {
+      "page": 1,
+      "quote": "We selected four di ff erent PMMA particle batches with varying amounts of surface PAA (0, 35, 99, and 946 µmol g -1 , referred to as P0, P35, P99, and P946)."
+    },
+    {
+      "page": 1,
+      "quote": "c PolyAn GmbH, Rudolf-Baschant-Strasse 2, 13086 Berlin, Germany"
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0, 1],
+      "vendor": "unstated",
+      "product_number": {"raw": "P0", "catalog": null},
+      "diameter": null,
+      "dye": null,
+      "surface": {"raw": "PMMA core with a grafted shell of poly(acrylic acid) (PAA), 0 µmol g-1", "catalog": null, "family": null, "is_3d": null},
+      "format": {"raw": "particles", "catalog": null},
+      "notes": "One of four batches distinguished only by surface PAA loading. PAA is not a catalog surface modification, so family is null; the internal batch codes P0/P35/P99/P946 are not catalog product numbers either. The paper never names a supplier for these particles -- see the document notes."
+    },
+    {
+      "evidence": [0, 1],
+      "vendor": "unstated",
+      "product_number": {"raw": "P35", "catalog": null},
+      "diameter": null,
+      "dye": null,
+      "surface": {"raw": "grafted shell of poly(acrylic acid) (PAA), 35 µmol g-1", "catalog": null, "family": null, "is_3d": null},
+      "format": {"raw": "particles", "catalog": null},
+      "notes": null
+    },
+    {
+      "evidence": [0, 1],
+      "vendor": "unstated",
+      "product_number": {"raw": "P99", "catalog": null},
+      "diameter": null,
+      "dye": null,
+      "surface": {"raw": "grafted shell of poly(acrylic acid) (PAA), 99 µmol g-1", "catalog": null, "family": null, "is_3d": null},
+      "format": {"raw": "particles", "catalog": null},
+      "notes": null
+    },
+    {
+      "evidence": [0, 1],
+      "vendor": "unstated",
+      "product_number": {"raw": "P946", "catalog": null},
+      "diameter": null,
+      "dye": null,
+      "surface": {"raw": "grafted shell of poly(acrylic acid) (PAA), 946 µmol g-1", "catalog": null, "family": null, "is_3d": null},
+      "format": {"raw": "particles", "catalog": null},
+      "notes": null
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "---", "Bead-Surface": "PAA custom", "Produktkategorie": "FG Quantification"},
+  "curated_disagreement": null,
+  "notes": "The hardest attribution in the corpus so far, and the reason the verdict and the populations disagree.\n\nThe paper uses PMMA particles with grafted poly(acrylic acid) shells and never states who supplied them: the only occurrence of 'PolyAn' anywhere in the text is an author affiliation, and two of the co-authors (Heike Borcherding, Uwe Schedler) are PolyAn staff. PolyAn's own bibliography lists the paper with Bead-Surface 'PAA custom', which is strong evidence the particles are theirs -- but that evidence is outside the document. Experimental details are in the ESI, which is not part of this corpus.\n\nSo the verdict is polyan_unidentifiable -- PolyAn beads were used, nothing in the text identifies a PolyAn product -- while every population is recorded with vendor 'unstated', because that is what the text supports. An extractor reading only the text and returning no PolyAn bead is behaving correctly here; that is a fact about the document, not a failure. PAA custom is also one of the open questions for PolyAn, and this document shows why: it is a research surface with no catalog equivalent, quantified in µmol/g rather than named."
+}

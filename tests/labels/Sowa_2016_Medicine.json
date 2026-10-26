@@ -1,0 +1,39 @@
+{
+  "document": "Sowa_2016_Medicine",
+  "doi": "10.1097/MD.0000000000005225",
+  "verdict": "identified",
+  "pages_read": [2, 5],
+  "evidence": [
+    {
+      "page": 2,
+      "quote": "covalently linked to fl uorescent microbeads of 9 and 15 m m(PolyAn, Berlin, Germany; excitation 610nm/ emission 690nm) as autoantigenic targets on glass slides with compartmented wells (Fig. 1)."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "9 m m", "catalog": "9 µm"},
+      "dye": null,
+      "surface": null,
+      "format": {"raw": "microbeads", "catalog": "Microparticles"},
+      "spectra": {"raw": "excitation 610nm/ emission 690nm"},
+      "notes": "The fourth document describing the same CytoBead bead pair, after Abdukhakimova_2021, Grossmann_2016 and Scholz_2015. This one names PolyAn and gives the spectra but no dye name at all, so the spectra are the only dye evidence.\n\nDocling renders µm as 'm m' and then runs it into the parenthesis: '9 and 15 m m(PolyAn'. Combined with 'excitation 610nm/ emission 690nm' having no space before the unit, this one sentence breaks unit spacing in both directions."
+    },
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "15 m m", "catalog": "15 µm"},
+      "dye": null,
+      "surface": null,
+      "format": {"raw": "microbeads", "catalog": "Microparticles"},
+      "spectra": {"raw": "excitation 610nm/ emission 690nm"},
+      "notes": "The 15 µm bead of the same pair."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "Red (CytoBead)", "Bead-Surface": "", "Produktkategorie": "Multiplexed imaging"},
+  "curated_disagreement": null,
+  "notes": "The autoantigens are coupled within the CytoBead kit rather than being a PolyAn surface modification, so surface is left unstated. PolyAn's 'Red (CytoBead)' annotation is the same one they gave the three sibling papers, and here it supplies the dye name the text omits."
+}

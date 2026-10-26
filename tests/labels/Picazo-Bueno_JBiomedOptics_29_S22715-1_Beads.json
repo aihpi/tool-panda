@@ -1,0 +1,31 @@
+{
+  "document": "Picazo-Bueno_JBiomedOptics_29_S22715-1_Beads",
+  "doi": "10.1117/1.JBO.29.S2.S22715",
+  "verdict": "identified",
+  "pages_read": [6, 14],
+  "evidence": [
+    {
+      "page": 6,
+      "quote": "The performance of LESSMIM for QPI was validated experimentally by analyzing PMMA microspheres with a diameter of 9.8 μ m (PolyAn GmbH, lot number PT1140130FS) that were immersed in a mixture of glycerin and water (90%/10%)."
+    },
+    {
+      "page": 14,
+      "quote": "M. N. Polyanskiy, ' Refractiveindex.info database of optical constants, ' Sci. Data 11 , 94 (2024)."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": {"raw": "PT1140130FS", "catalog": null},
+      "diameter": {"raw": "9.8 μm", "catalog": null},
+      "dye": null,
+      "surface": null,
+      "format": {"raw": "PMMA microspheres", "catalog": "Microparticles"},
+      "notes": "A lot number rather than a product number, and the paper calls it that. It is not decomposable and resolves to nothing -- the second code of this shape after Brock_2024's TP190902KOM5, and like that one it begins with the letters P and T. If PT and TP are transparency markers in PolyAn's internal codes, that would be worth knowing, but two examples is not a pattern. 9.8 µm is not a catalog diameter; the nearest are 9 µm and 10 µm."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "TP", "Bead-Surface": "", "Produktkategorie": "Multiplexed imaging"},
+  "curated_disagreement": null,
+  "notes": "The second quote is the false positive that matters most in this corpus: 'M. N. Polyanskiy' is an author name in the reference list, and the string 'Polyan' appears inside it. A vendor pattern matching 'poly\\s*an' without a word boundary fires on this surname -- and it is the only occurrence of that substring in the document besides the real reagent mention. So the extractor must require a word boundary after the vendor name, not merely a bead word nearby.\n\nPolyAn's TP annotation is not stated in the paper. Note this document's stem carries no year, and the sheet dates the paper 2024; matching is by DOI regardless."
+}

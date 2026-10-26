@@ -1,0 +1,52 @@
+{
+  "document": "Geithe_2024_BiosensorsBioelectronics",
+  "doi": "10.1016/j.biosx.2024.100484",
+  "verdict": "identified",
+  "pages_read": [2],
+  "evidence": [
+    {
+      "page": 2,
+      "quote": "Three carboxylated poly(methyl methacrylate) (PMMA) microbead (MB) populations (PolyAn GmbH, Germany) differed in size (MB1: 11 μ m, MB2: 11.5 μ m, MB3: 12 μ m) and a specific ratio of two fluorescence dyes  (rhodamine  6G,  excitation  wavelength  Ex  520  nm,  emission wavelength Em 560 nm; coumarin 6, Ex 460 nm, Em 500 nm)."
+    },
+    {
+      "page": 2,
+      "quote": "Covalent coupling of neutravidin"
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "11 μm", "catalog": "11 µm"},
+      "dye": {"raw": "a specific ratio of two fluorescence dyes (rhodamine 6G ... coumarin 6)", "catalog": "dual color"},
+      "surface": {"raw": "carboxylated", "catalog": null, "family": "Carboxy", "is_3d": null},
+      "format": {"raw": "microbead", "catalog": "Microparticles"},
+      "spectra": {"raw": "rhodamine 6G Ex 520 nm / Em 560 nm; coumarin 6 Ex 460 nm / Em 500 nm"},
+      "notes": "MB1. The paper couples neutravidin onto these beads itself (section 2.2.2, 'Covalent coupling of neutravidin'), and Neutravidin happens to be a real catalog surface value -- so reading it as the product surface would name a genuinely existing but wrong product. The PolyAn surface here is carboxylated. This is the third document in the corpus with that trap, after Dinter_2019 (streptavidin) and Abdukhakimova_2021 (autoantigen); it is a pattern, not an oddity."
+    },
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "11.5 μm", "catalog": null},
+      "dye": {"raw": "a specific ratio of two fluorescence dyes (rhodamine 6G ... coumarin 6)", "catalog": "dual color"},
+      "surface": {"raw": "carboxylated", "catalog": null, "family": "Carboxy", "is_3d": null},
+      "format": {"raw": "microbead", "catalog": "Microparticles"},
+      "notes": "MB2. 11.5 µm is not a catalog diameter, and it sits exactly between the catalog's 11 µm and 12 µm -- which the other two populations in this same sentence do match. Rounding has no defensible direction here."
+    },
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "12 μm", "catalog": "12 µm"},
+      "dye": {"raw": "a specific ratio of two fluorescence dyes (rhodamine 6G ... coumarin 6)", "catalog": "dual color"},
+      "surface": {"raw": "carboxylated", "catalog": null, "family": "Carboxy", "is_3d": null},
+      "format": {"raw": "microbead", "catalog": "Microparticles"},
+      "notes": "MB3."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "Dual-color", "Bead-Surface": "", "Produktkategorie": "Multiplexed imaging"},
+  "curated_disagreement": null,
+  "notes": "Per-population diameters are given, so three populations are recorded individually. Two of the three resolve to catalog diameters and the middle one does not. PolyAn's Dual-color and Micro annotations agree; their Bead-Surface cell is empty although the paper states carboxylated."
+}

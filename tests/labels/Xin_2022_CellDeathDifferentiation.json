@@ -1,0 +1,27 @@
+{
+  "document": "Xin_2022_CellDeathDifferentiation",
+  "doi": "10.1038/s41418-021-00883-z",
+  "verdict": "identified",
+  "pages_read": [12],
+  "evidence": [
+    {
+      "page": 12,
+      "quote": "Hybridoma supernatants were screened in a bead-based fl ow cytometry assay (iQue, Intellicyte; Sartorius) on his-tagged, biotinylated peptide captured on streptavidin beads (PolyAN) and incubated for 90 min with hybridoma supernatant and Atto 488-coupled isotype-speci fi c monoclonal mouse-anti-rat IgG secondary antibodies."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": null,
+      "dye": null,
+      "surface": {"raw": "streptavidin", "catalog": "Streptavidin", "family": "Streptavidin", "is_3d": false},
+      "format": null,
+      "notes": "Surface only, bare '(PolyAN)' with no location -- as in Mishima_2022."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "Red4 Multiplex", "Bead-Surface": "SAV", "Produktkategorie": "Multiplexed FCM"},
+  "curated_disagreement": null,
+  "notes": "The last of the hybridoma-screening family, which now numbers eleven documents in the corpus sharing one method, one instrument and near-identical wording. Nine of them state streptavidin and match PolyAn's SAV annotation; Gerlach_2025 and Kreft_2022 state a carboxy or aldehyde surface instead and carry recorded disagreements. Getting this sentence pattern right is worth more than any other single pattern in the corpus."
+}

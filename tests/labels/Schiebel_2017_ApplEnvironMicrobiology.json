@@ -1,0 +1,27 @@
+{
+  "document": "Schiebel_2017_ApplEnvironMicrobiology",
+  "doi": "10.1128/AEM.01660-17",
+  "verdict": "identified",
+  "pages_read": [3, 12],
+  "evidence": [
+    {
+      "page": 12,
+      "quote": "The fluorescence intensities of controls and SYTO 9-stained biofilms in the wells were referenced to the fluorescence intensity of internal reference microbeads (PolyAn GmbH, Berlin, Germany) containing a fluorescent dye equivalent to SYTO 9."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": null,
+      "dye": {"raw": "a fluorescent dye equivalent to SYTO 9", "catalog": null},
+      "surface": null,
+      "format": {"raw": "microbeads", "catalog": "Microparticles"},
+      "notes": "The dye is specified only by equivalence to another manufacturer's stain. SYTO 9 emits in the green, so PolyAn Green is the obvious candidate, and that inference is not made here -- the catalog value is null because the paper names no PolyAn dye. This is a fourth kind of unresolvable dye statement, after a trade name the catalog lacks ('Red 550', 'Red 25'), a chemical name ('Rhodamin 6G'), and a stain name ('DAPI')."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "Dual-color", "Bead-Surface": "", "Produktkategorie": "Multiplexed imaging"},
+  "curated_disagreement": null,
+  "notes": "Verdict is identified rather than unidentifiable because the paper does state a dye attribute, even though it resolves to nothing -- contrast Awan_2019 and Olowe_2019, which state no attribute at all. The distinction matters for scoring: here the extractor should find and record a dye string, there it should find none.\n\nPolyAn's Dual-color annotation sits oddly with a single dye 'equivalent to SYTO 9', but a dual-coded bead read in one channel would look like this, so it is not logged as a conflict."
+}

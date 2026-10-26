@@ -1,0 +1,37 @@
+{
+  "document": "Weber_2022_ApplMaterInterfaces",
+  "doi": "10.1021/acsami.2c04361",
+  "verdict": "identified",
+  "pages_read": [2],
+  "evidence": [
+    {
+      "page": 2,
+      "quote": "Green- fl uorescent PMMA particles (PolyAn GmbH, PolyAn Pink 20, Art. 10670009, d ≈ 10 μ m) and greenfl uorescent melamine particles (Microparticle GmbH, MF-FluoGru ̈ n0.5, d ≈ 450 nm) were used for the micro- and nanoscale barcodes, respectively."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": {"raw": "10670009", "catalog": null},
+      "diameter": {"raw": "10 μm", "catalog": "10 µm"},
+      "dye": {"raw": "PolyAn Pink 20", "catalog": "PolyAn Pink"},
+      "surface": null,
+      "format": {"raw": "PMMA particles", "catalog": "Microparticles"},
+      "notes": "The same product as Alpsoy_2023, cited with the same absent number (10670009) and the same internal contradiction -- called 'Green-fluorescent' while named 'PolyAn Pink 20'. Two papers from the same group making the same error is evidence that the error is in their records rather than a typo.\n\nThe diameter differs between the two papers: 10 µm here, 9.6 µm in Alpsoy_2023, for what the product number says is one product. 10 µm is a catalog diameter and 9.6 µm is not, and the number's size segment (009) resolves to 8.5 or 9 µm -- so all three values disagree. Recorded as stated; the discrepancy is the finding."
+    },
+    {
+      "evidence": [0],
+      "vendor": "Microparticle GmbH",
+      "product_number": {"raw": "MF-FluoGru ̈ n0.5", "catalog": null},
+      "diameter": {"raw": "450 nm", "catalog": null},
+      "dye": {"raw": "green fluorescent", "catalog": null},
+      "surface": null,
+      "format": null,
+      "notes": "Melamine particles from a second supplier whose name -- 'Microparticle GmbH' -- is itself the format word the extractor looks for, and whose product code contains a mangled German umlaut ('FluoGru ̈ n' for FluoGrün). 450 nm would fall inside the catalog's 401-450 nm interval, so vendor and substrate are what must exclude it."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "Pink", "Bead-Surface": "", "Produktkategorie": "Microfluidics/LFA"},
+  "curated_disagreement": null,
+  "notes": "Read alongside Alpsoy_2023: the two papers share a group, a method and this product, and PolyAn annotated both as Pink -- agreeing with the product name against the papers' own 'green' description in both cases. That is the strongest available evidence that 'green' is the mistake.\n\nThe second vendor being called 'Microparticle GmbH' is worth noting on its own: a vendor pattern that treats 'microparticle' as a bead word will find a false attribute here, and one that treats a capitalised vendor name as authoritative will find a false vendor."
+}

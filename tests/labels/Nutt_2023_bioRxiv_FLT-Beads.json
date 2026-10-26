@@ -1,0 +1,47 @@
+{
+  "document": "Nutt_2023_bioRxiv_FLT-Beads",
+  "doi": "10.1101/2023.06.02.543377",
+  "verdict": "identified",
+  "pages_read": [3],
+  "evidence": [
+    {
+      "page": 3,
+      "quote": "We next demonstrated two-photon volumetric DSLM-FLIM imaging of a mixed sample of three different types of fluorescent microspheres with contrasting fluorescence lifetimes (Invitrogen 6 µ m, product code C16509; PolyAn 6.5 µ m, product code 11010006; PolyAn 6.5 µ m, product code 11020006) embedded in agarose gel."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": {"raw": "11010006", "catalog": "11010006"},
+      "diameter": {"raw": "6.5 µm", "catalog": "6.5 µm"},
+      "dye": null,
+      "surface": null,
+      "format": {"raw": "microspheres", "catalog": "Microparticles"},
+      "notes": "FLT_2.7ns. The paper says the beads have 'contrasting fluorescence lifetimes' but never states the values, so this document identifies its products by number alone -- the reverse of Knight_2026, which gives lifetimes and no numbers."
+    },
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": {"raw": "11020006", "catalog": "11020006"},
+      "diameter": {"raw": "6.5 µm", "catalog": "6.5 µm"},
+      "dye": null,
+      "surface": null,
+      "format": {"raw": "microspheres", "catalog": "Microparticles"},
+      "notes": "FLT_5.5ns."
+    },
+    {
+      "evidence": [0],
+      "vendor": "Invitrogen",
+      "product_number": {"raw": "C16509", "catalog": null},
+      "diameter": {"raw": "6 µm", "catalog": null},
+      "dye": null,
+      "surface": null,
+      "format": {"raw": "microspheres", "catalog": null},
+      "notes": "An Invitrogen product cited in the same parenthetical and the same 'vendor, size, product code' shape as the two PolyAn ones. 6 µm is a catalog diameter for PolyAn, so vendor discrimination is what keeps this from resolving."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "FLT", "Bead-Surface": "", "Produktkategorie": "FLIM / LT-FCM"},
+  "curated_disagreement": null,
+  "notes": "Three products from two suppliers in one parenthetical, all cited by number. The two PolyAn numbers are the same pair Kanno_2024 miscites as 11001006 and 11002006, giving a third document that writes them correctly."
+}

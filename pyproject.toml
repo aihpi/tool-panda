@@ -1,0 +1,24 @@
+[project]
+name = "tool-panda"
+version = "0.1.0"
+description = "PANDA: which PolyAn bead products does each publication use? Extraction pipeline, SQLite knowledge base and Chainlit tool."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    # Reads the Docling JSON the chat writes; the conversion happens in the chat container.
+    # A reader must be at least as new as the writer (docling-core rejects files from a
+    # newer schema), so a floor, not a pin. The template's lock sets the writer's version.
+    "docling-core>=2.90.0",
+    "litellm>=1.0",
+    "pypdfium2>=4",
+    # Reads the catalogue definition, bead_db/catalogue.yaml.
+    "pyyaml>=6",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

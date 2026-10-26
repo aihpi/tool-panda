@@ -1,0 +1,16 @@
+{
+  "document": "Sowa_2017_ClinicRevAllergImmunol",
+  "doi": "10.1007/s12016-016-8574-3",
+  "verdict": "polyan_unidentifiable",
+  "pages_read": [1, 4],
+  "evidence": [
+    {
+      "page": 4,
+      "quote": "Microparticle based immunoassays [102, 138, 139, 142, 164, 170 - 172, 176 - 179, 206 - 208] | autoAb bind to antigens immobilized on beads; measurement by flow cytometry (suspension bead assay) or optical microscope (planar bead assa"
+    }
+  ],
+  "populations": [],
+  "curated": {"Size": "Micro", "Bead-Dye": "Red (CytoBead)", "Bead-Surface": "", "Produktkategorie": "Multiplexed imaging"},
+  "curated_disagreement": null,
+  "notes": "This is the document that motivates the word-boundary rule for the vendor pattern. A substring search for 'polyan' finds matches here, and every one of them is inside 'polyangiitis' -- the paper is a review of autoantibody testing in vasculitis, where that word recurs. There is no vendor mention at all, and this is the only document in the corpus whose apparent hits are entirely spurious.\n\nThe only bead content is the comparison-table row quoted above, describing microparticle-based immunoassays as a method class rather than naming a product. So populations is empty. The verdict is polyan_unidentifiable rather than no_polyan on the same reasoning as Sowa_2015: PolyAn's row reads 'Red (CytoBead)' and the review covers the CytoBead assay whose beads are PolyAn's, so their products are in scope of the subject matter while nothing in the text identifies one."
+}

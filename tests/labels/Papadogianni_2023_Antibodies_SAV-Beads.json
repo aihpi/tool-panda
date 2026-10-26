@@ -1,0 +1,27 @@
+{
+  "document": "Papadogianni_2023_Antibodies_SAV-Beads",
+  "doi": "10.3390/antib12020028",
+  "verdict": "identified",
+  "pages_read": [2],
+  "evidence": [
+    {
+      "page": 2,
+      "quote": "Hybridoma supernatants were tested in a flow cytometry assay (iQue, Intellicyt; Sartorius, Gottingen, Germany) for binding to biotinylated neuritin1 peptides coupled with streptavidin beads (PolyAN, Berlin, Germany)."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": null,
+      "dye": null,
+      "surface": {"raw": "streptavidin", "catalog": "Streptavidin", "family": "Streptavidin", "is_3d": false},
+      "format": null,
+      "notes": "Surface only, spelled 'PolyAN'."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "Red4 Multiplex", "Bead-Surface": "SAV", "Produktkategorie": "Multiplexed FCM"},
+  "curated_disagreement": null,
+  "notes": "Another paper using the same hybridoma-screening method and annotation. SAV confirmed; Red4 and Micro are PolyAn's addition. Eight documents in the corpus now share this method and sentence shape, which makes it the single most rewarding pattern for the extractor to handle well."
+}

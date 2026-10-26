@@ -1,0 +1,27 @@
+{
+  "document": "Zhang_2025_PNAS_e2403079122_Point spread function",
+  "doi": "10.1073/pnas.2403079122",
+  "verdict": "identified",
+  "pages_read": [10],
+  "evidence": [
+    {
+      "page": 10,
+      "quote": "subsequently adding nano-beads of poly(methyl methacrylate) (PMMA, Tm = 160 C) with average diameter 140 nm (PolyAn Pink, PolyAn GmbH). The beads are dispersed in a water solution with a solid content of 1% and were pipetted onto the molten PE."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "140 nm", "catalog": "100-150 nm"},
+      "dye": {"raw": "PolyAn Pink", "catalog": "PolyAn Pink"},
+      "surface": null,
+      "format": {"raw": "nano-beads", "catalog": "Submicron particles"},
+      "notes": "Both stated attributes resolve. 140 nm is a point value inside exactly one catalog interval, and the dye is written with its full catalog name. 'Nano-beads' with a hyphen is a new spelling of the format word, after 'Nanobeads', 'nanobeads' and 'nanoparticles' elsewhere in the corpus."
+    }
+  ],
+  "curated": {"Size": "Nano", "Bead-Dye": "Pink", "Bead-Surface": "Nanobead", "Produktkategorie": "Microscopy/Spectroscopy"},
+  "curated_disagreement": null,
+  "notes": "PolyAn's Nano and Pink annotations both agree with the paper. Their Bead-Surface cell reads 'Nanobead', which is a format rather than a surface -- the third row in the corpus with that misfiling, after Anyanwu_2025 and Doveri_2025, and in all three cases the value duplicates what the Size column already says.\n\nThe beads are used as embedded nanoplastic inclusions in a polyethylene matrix for infrared imaging, so no surface chemistry is relevant or stated."
+}

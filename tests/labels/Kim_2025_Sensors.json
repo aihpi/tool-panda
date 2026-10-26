@@ -1,0 +1,31 @@
+{
+  "document": "Kim_2025_Sensors",
+  "doi": "10.3390/s25092675",
+  "verdict": "identified",
+  "pages_read": [5, 18],
+  "evidence": [
+    {
+      "page": 5,
+      "quote": "we used poly(methyl methacrylate) (PMMA) microspheres (PolyAn GmbH, Berlin, Germany, 10 µ mdiameter, refractive index of 1.48) [50]."
+    },
+    {
+      "page": 18,
+      "quote": "Microparticles and Nanoparticles (Beads): PolyAn. Available online: https://www.poly-an.de/micro-nanoparticles (accessed on 12 December 2024)."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "10 µm", "catalog": "10 µm"},
+      "dye": null,
+      "surface": null,
+      "format": {"raw": "microspheres", "catalog": "Microparticles"},
+      "notes": "Diameter only, and it resolves. 10 µm is one of the catalog's rarest sizes -- two products carry it. The refractive index of 1.48 is a material property of PMMA rather than a product attribute."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "---", "Bead-Surface": "", "Produktkategorie": "Microscopy"},
+  "curated_disagreement": null,
+  "notes": "The second quote is a bibliography entry citing PolyAn's product web page, not a product mention -- a new kind of false positive after the author affiliations in Brunner_2015, Dinter_2023, Hennig_2015 and Liebsch_2017. It appears in the reference list, so it is far from any reagent context, but it does put the vendor name on the same page as the words 'Microparticles' and 'Nanoparticles'.\n\nPolyAn's annotations are all consistent with the paper, and their '---' for dye is correct: this is a holographic microscopy paper using the beads as optical calibration spheres, so no dye is named."
+}

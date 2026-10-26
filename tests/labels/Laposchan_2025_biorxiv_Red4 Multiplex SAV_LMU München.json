@@ -1,0 +1,27 @@
+{
+  "document": "Laposchan_2025_biorxiv_Red4 Multiplex SAV_LMU München",
+  "doi": "10.1101/2025.03.27.645732",
+  "verdict": "identified",
+  "pages_read": [5],
+  "evidence": [
+    {
+      "page": 5,
+      "quote": "Hybridoma supernatants from 48 plates were screened 10 days later in a flow cytometry assay (iQue, Sartorius) on biotinylated citrullinated peptides captured on streptavidin beads (PolyAN, Berlin) and incubated for 90 min with hybridoma supernatant and Atto-488-coupled isotype-specific monoclonal mouse-anti-rat IgG secondary antibodies"
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": null,
+      "dye": null,
+      "surface": {"raw": "streptavidin", "catalog": "Streptavidin", "family": "Streptavidin", "is_3d": false},
+      "format": null,
+      "notes": "Surface only, spelled 'PolyAN'. Atto-488 belongs to the secondary antibody, not the beads."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "Red4 Multiplex", "Bead-Surface": "SAV", "Produktkategorie": "Multiplexed FCM"},
+  "curated_disagreement": null,
+  "notes": "Fourth of the six LMU Munich hybridoma papers, and one of the four whose stated streptavidin surface agrees with PolyAn's SAV annotation. Red4 and Micro are PolyAn's addition."
+}

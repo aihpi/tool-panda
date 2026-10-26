@@ -1,0 +1,37 @@
+{
+  "document": "Siedlik_2022_MicrosysNanoeng_Beads",
+  "doi": "10.1038/s41378-022-00381-3",
+  "verdict": "polyan_unidentifiable",
+  "pages_read": [1, 8, 9],
+  "evidence": [
+    {
+      "page": 8,
+      "quote": "In these experiments, nonmagnetic, 16 μ m polymethylmethacrylate (PMMA) or 8 μ m paramagnetic polystyrene microparticles were added to the dispersed phase, and the device was operated as previously d"
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "unstated",
+      "product_number": null,
+      "diameter": {"raw": "16 μm", "catalog": "16 µm"},
+      "dye": null,
+      "surface": null,
+      "format": {"raw": "polymethylmethacrylate (PMMA) ... microparticles", "catalog": "Microparticles"},
+      "notes": "PMMA at a catalog diameter, so plausibly PolyAn's -- and PolyAn lists the paper in their bibliography -- but no supplier is named anywhere in the text."
+    },
+    {
+      "evidence": [0],
+      "vendor": "unstated",
+      "product_number": null,
+      "diameter": {"raw": "8 μm", "catalog": null},
+      "dye": null,
+      "surface": null,
+      "format": {"raw": "paramagnetic polystyrene microparticles", "catalog": null},
+      "notes": "Paramagnetic polystyrene, so not a PolyAn product regardless of supplier: the catalog is entirely PMMA and holds nothing magnetic. 8 µm is not a catalog diameter either. Recorded because it sits in the same clause as the PMMA particles and is the kind of neighbour that gets wrongly absorbed."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "TP", "Bead-Surface": "", "Produktkategorie": "Microfluidics/LFA"},
+  "curated_disagreement": null,
+  "notes": "Another of the five documents with no PolyAn mention. Unlike Scholz_2015 the corpus offers no sibling paper describing the same product, and unlike Hennig_2015 and Ritzer_2017 there is no PolyAn co-author -- the only evidence that these are PolyAn beads is PolyAn's own bibliography row, which claims a TP (transparent) dye the paper never mentions. So this is the weakest attribution in the corpus, and the label leans entirely on the text: two populations, vendor unstated, one of which is not a PolyAn product at all."
+}

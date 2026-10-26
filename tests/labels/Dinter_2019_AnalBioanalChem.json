@@ -1,0 +1,99 @@
+{
+  "document": "Dinter_2019_AnalBioanalChem",
+  "doi": "10.1007/s00216-019-02199-x",
+  "verdict": "identified",
+  "pages_read": [1, 2, 3, 4, 5],
+  "evidence": [
+    {
+      "page": 2,
+      "quote": "We used seven carboxylated poly(methylmethacrylate) (PMMA) microbead populations (PolyAn GmbH, Germany)."
+    },
+    {
+      "page": 2,
+      "quote": "The microbeads are coded by two fluorescence dyes (Rhodamin 6G and Coumarin 334) and by size (Table 2) [25, 26]."
+    },
+    {
+      "page": 5,
+      "quote": "Microbead population | Diameter | Loading | MB1 | 11.2 μ m | CRP | MB2 | 11.1 μ m | BNP | MB3 | 11.0 μ m | LDL | MB4 | 14.4 μ m | cfmDNA | MB5 | 15.0 μ m | Streptavidin | MB6 | 15.4 μ m | EUB338 (FISH) | MB7 | 12.3 μ m | HPV72"
+    },
+    {
+      "page": 2,
+      "quote": "Independently, proteins CRP (antibodies-online GmbH, Germany), BNP (Bachem, Switzerland), LDL (Biozol, Germany), and streptavidin (internally produced according to [27]) were covalently bound to microbeads (Table 2) using a crosslinker 1-ethyl-3(3dimethylaminopropyl) carbodiimid hydrochloride (EDC, Karl Roth, Germany)."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0, 1, 2, 3],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "11.2 μm", "catalog": null},
+      "dye": {"raw": "two fluorescence dyes (Rhodamin 6G and Coumarin 334)", "catalog": "dual color"},
+      "surface": {"raw": "carboxylated", "catalog": null, "family": "Carboxy", "is_3d": null},
+      "format": {"raw": "microbead", "catalog": "Microparticles"},
+      "notes": "MB1. The seven diameters in Table 2 are measured values, not the catalog's nominal ones: 11.2, 11.1, 14.4, 15.4 and 12.3 µm are none of them catalog diameters, while 11.0 and 15.0 are. So five of seven populations resolve to no catalog diameter even though all seven are certainly catalog products. This is the strongest argument in the corpus against rounding: rounding would produce seven confident answers, five of which rest on an assumption the label deliberately refuses to make.\n\nThe dyes are named as chemicals (Rhodamin 6G, Coumarin 334) rather than by PolyAn trade name, but the paper also calls the beads dual-colour-coded, which is a catalog dye value. Streptavidin appears in the paper (MB5) but was 'internally produced' by the authors and coupled with EDC, so it is the authors' coating on a carboxylated PolyAn bead -- not a PolyAn surface modification, and recording it as one would name the wrong product."
+    },
+    {
+      "evidence": [0, 1, 2],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "11.1 μm", "catalog": null},
+      "dye": {"raw": "two fluorescence dyes (Rhodamin 6G and Coumarin 334)", "catalog": "dual color"},
+      "surface": {"raw": "carboxylated", "catalog": null, "family": "Carboxy", "is_3d": null},
+      "format": {"raw": "microbead", "catalog": "Microparticles"},
+      "notes": "MB2, loaded with BNP."
+    },
+    {
+      "evidence": [0, 1, 2],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "11.0 μm", "catalog": "11 µm"},
+      "dye": {"raw": "two fluorescence dyes (Rhodamin 6G and Coumarin 334)", "catalog": "dual color"},
+      "surface": {"raw": "carboxylated", "catalog": null, "family": "Carboxy", "is_3d": null},
+      "format": {"raw": "microbead", "catalog": "Microparticles"},
+      "notes": "MB3, loaded with LDL. 11.0 µm is numerically the catalog's 11 µm, so this one does resolve."
+    },
+    {
+      "evidence": [0, 1, 2],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "14.4 μm", "catalog": null},
+      "dye": {"raw": "two fluorescence dyes (Rhodamin 6G and Coumarin 334)", "catalog": "dual color"},
+      "surface": {"raw": "carboxylated", "catalog": null, "family": "Carboxy", "is_3d": null},
+      "format": {"raw": "microbead", "catalog": "Microparticles"},
+      "notes": "MB4, loaded with cfmDNA."
+    },
+    {
+      "evidence": [0, 1, 2, 3],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "15.0 μm", "catalog": "15 µm"},
+      "dye": {"raw": "two fluorescence dyes (Rhodamin 6G and Coumarin 334)", "catalog": "dual color"},
+      "surface": {"raw": "carboxylated", "catalog": null, "family": "Carboxy", "is_3d": null},
+      "format": {"raw": "microbead", "catalog": "Microparticles"},
+      "notes": "MB5. Table 2 lists its loading as 'Streptavidin', which is the authors' own coupling rather than a PolyAn surface -- see MB1's note. 15.0 µm is the catalog's 15 µm."
+    },
+    {
+      "evidence": [0, 1, 2],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "15.4 μm", "catalog": null},
+      "dye": {"raw": "two fluorescence dyes (Rhodamin 6G and Coumarin 334)", "catalog": "dual color"},
+      "surface": {"raw": "carboxylated", "catalog": null, "family": "Carboxy", "is_3d": null},
+      "format": {"raw": "microbead", "catalog": "Microparticles"},
+      "notes": "MB6, loaded with the EUB338 control probe."
+    },
+    {
+      "evidence": [0, 1, 2],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "12.3 μm", "catalog": null},
+      "dye": {"raw": "two fluorescence dyes (Rhodamin 6G and Coumarin 334)", "catalog": "dual color"},
+      "surface": {"raw": "carboxylated", "catalog": null, "family": "Carboxy", "is_3d": null},
+      "format": {"raw": "microbead", "catalog": "Microparticles"},
+      "notes": "MB7, loaded with the HPV72 control probe."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "Dual-color", "Bead-Surface": "", "Produktkategorie": "Multiplexed imaging"},
+  "curated_disagreement": null,
+  "notes": "Seven populations with per-population diameters in a table, which is why they are recorded individually rather than collectively. PolyAn's Dual-color and Micro annotations agree with the paper; their Bead-Surface cell is empty although the paper states carboxylated. Their one-row-per-publication format flattens seven populations into one cell, which is the under-reporting the handoff predicted rather than a conflict."
+}

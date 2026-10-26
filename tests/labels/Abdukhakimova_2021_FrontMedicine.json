@@ -1,0 +1,91 @@
+{
+  "document": "Abdukhakimova_2021_FrontMedicine",
+  "doi": "10.3389/fmed.2021.731067",
+  "verdict": "identified",
+  "pages_read": [
+    2,
+    6
+  ],
+  "evidence": [
+    {
+      "page": 2,
+      "quote": "The CytoBead CeliAK immunoassay (GA Generic Assays GmbH) uses a combination of monkey-esophagus cryostat tissue sections and autoantigencoated fluorescent microbeads (Red 550, excitation 610 nm and emission 690 nm; sizes 9 and 15 µ m; PolyAn GmbH, Berlin, Germany) on slides with compartmented wells for simultaneous autoantibody analysis, as described elsewhere in detail (12)."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [
+        0
+      ],
+      "vendor": "PolyAn",
+      "product_number": {
+        "raw": null,
+        "catalog": null,
+        "oem": "30003025"
+      },
+      "diameter": {
+        "raw": "9 µm",
+        "catalog": "9 µm"
+      },
+      "dye": {
+        "raw": "Red 550",
+        "catalog": null
+      },
+      "surface": {
+        "raw": null,
+        "catalog": "Carboxy",
+        "family": "Carboxy",
+        "is_3d": false
+      },
+      "format": {
+        "raw": "microbeads",
+        "catalog": "Microparticles"
+      },
+      "spectra": {
+        "raw": "excitation 610 nm and emission 690 nm"
+      },
+      "notes": "The sentence gives one dye and two sizes, so this population and the 15 µm one share every attribute but diameter; the phrasing is 'sizes 9 and 15 µ m'. 'Red 550' is not one of the catalog's 16 dyes, which makes the spectra the only dye evidence here that could resolve to a catalog product. The beads are autoantigen-coated by the kit manufacturer, which is not a PolyAn surface modification, so surface is left unstated rather than guessed. PolyAn (DG) confirmed: 'Red 550' is a typographic error in the paper for 'Red5 50', meaning the Red5 dye at 50% fluorescence intensity. The number after a dye name is a relative intensity level, not a separate dye. OEM product for Medipan/GA Generic Assays."
+    },
+    {
+      "evidence": [
+        0
+      ],
+      "vendor": "PolyAn",
+      "product_number": {
+        "raw": null,
+        "catalog": null,
+        "oem": "30003026"
+      },
+      "diameter": {
+        "raw": "15 µm",
+        "catalog": "15 µm"
+      },
+      "dye": {
+        "raw": "Red 550",
+        "catalog": null
+      },
+      "surface": {
+        "raw": null,
+        "catalog": "Carboxy",
+        "family": "Carboxy",
+        "is_3d": false
+      },
+      "format": {
+        "raw": "microbeads",
+        "catalog": "Microparticles"
+      },
+      "spectra": {
+        "raw": "excitation 610 nm and emission 690 nm"
+      },
+      "notes": "The second of the two sizes named in the same sentence. PolyAn (DG) confirmed: 'Red 550' is a typographic error in the paper for 'Red5 50', meaning the Red5 dye at 50% fluorescence intensity. The number after a dye name is a relative intensity level, not a separate dye. OEM product for Medipan/GA Generic Assays."
+    }
+  ],
+  "curated": {
+    "Size": "Micro",
+    "Bead-Dye": "Red (CytoBead)",
+    "Bead-Surface": "",
+    "Produktkategorie": "Multiplexed imaging"
+  },
+  "curated_disagreement": null,
+  "notes": "The beads reach this study inside a third-party kit (CytoBead CeliAK, GA Generic Assays) with PolyAn named as their manufacturer. PolyAn's own 'Red (CytoBead)' annotation matches that framing and does not contradict the paper. A sentence-level sweep of all 7 pages found no other bead description."
+}

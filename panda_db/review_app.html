@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PANDA review</title>
+<style>
+  body { margin: 0; font: 14px/1.4 system-ui, sans-serif; color: #222; }
+  header { display: flex; gap: 12px; align-items: center; padding: 8px 16px; border-bottom: 1px solid #ccc; background: #f6f6f6; position: sticky; top: 0; }
+  header .stem { font-weight: 600; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  header input { width: 6em; }
+  #status { padding: 4px 16px; min-height: 1.4em; white-space: pre-line; }
+  #status.error { color: #a00; } #status.ok { color: #060; } #status.warn { color: #850; }
+  main { padding: 0 16px 16px; }
+  .backlog, .help { max-width: 60em; }
+  .backlog h2 { font-size: 15px; margin: 18px 0 2px; } .backlog ul { margin: 6px 0 0; padding-left: 20px; }
+  .backlog .hint, .intro { color: #555; margin: 0; }
+  .backlog .err { color: #a00; font-size: 12px; }
+  .help h2 { font-size: 15px; margin: 18px 0 4px; } .help ol, .help ul { padding-left: 20px; } .help li { margin-bottom: 4px; }
+  header a { margin-right: 4px; }
+  .paper { display: grid; grid-template-columns: var(--left, 50%) 8px 1fr; gap: 8px; }
+  .divider { cursor: col-resize; background: #ddd; border-radius: 4px; }
+  .divider:hover, .dragging .divider { background: #999; }
+  .dragging iframe { pointer-events: none; }
+  iframe { width: 100%; height: 66vh; border: 1px solid #ccc; }
+  pre { white-space: pre-wrap; height: 22vh; overflow: auto; border: 1px solid #ccc; padding: 6px; margin: 4px 0 0; font-size: 12px; position: relative; }
+  mark { background: #ffe58a; }
+  .card { border: 1px solid #ccc; border-radius: 4px; padding: 8px 10px; margin-bottom: 10px; display: grid; grid-template-columns: 7em 1fr 1fr; gap: 4px 8px; align-items: center; }
+  .card label { color: #555; font-size: 12px; }
+  .card .wide { grid-column: 2 / 4; }
+  .card textarea { width: 100%; box-sizing: border-box; min-height: 6em; }
+  .card input, .card select { width: 100%; box-sizing: border-box; }
+  .card .head { grid-column: 1 / 4; display: flex; justify-content: space-between; align-items: baseline; }
+  .card.warn { border-color: #c80; }
+  textarea.notes { width: 100%; box-sizing: border-box; min-height: 8em; margin-bottom: 10px; }
+  button { cursor: pointer; }
+</style>
+</head>
+<body>
+<header id="bar"><a href="#/">Backlog</a><a href="#/help">Tutorial</a><span class="stem">PANDA review</span></header>
+<div id="status"></div>
+<main id="view"></main>
+
+<template id="help">
+<div class="help">
+<h1>How a review works</h1>
+<p class="intro">PANDA's database says, for every paper, which PolyAn bead products it used. Two extractors propose that from the paper's text: a rule-based one and a language model. A review is a person confirming or correcting those proposals for one paper. The result is a small file per paper; this page edits it. Once the file is marked reviewed, it is the only reading of that paper the database uses, and the chat shows its results as confirmed by PolyAn.</p>
+
+<h2>Step by step</h2>
+<ol>
+<li><b>Pick a paper</b> from the backlog. The groups are ordered by urgency; the top group first.</li>
+<li><b>Read the proposals.</b> On the right, one card per bead population the extractors found: the page, the quoted sentence, and the bead's attributes. On the left, the PDF opens at the cited page, and below it the text of that page as the software read it, with the quotes highlighted. "show page" on a card jumps there.</li>
+<li><b>Correct.</b> Each attribute has two fields: what the paper says, and the value in PolyAn's catalog. Pick the catalog value from the dropdown. "auto" lets the software resolve it from the paper's wording, "none in catalog" records that the paper's value matches no catalog entry (a 4.6 µm bead, for example). A diameter is typed as a number and a unit. Wrong population: Delete.</li>
+<li><b>Add what is missing.</b> "Add population" makes an empty card for the page currently shown. Copy the sentence from the page text into Quote; a quote that is found on the page lights up. Fill in what the paper states, leave the rest empty.</li>
+<li><b>Notes.</b> Anything the next reader should know: a contradiction in the paper, why a value was chosen, a product number PolyAn knows although the paper never printed it.</li>
+<li><b>Save.</b> "Save draft" keeps the work without finishing the paper. "Save as reviewed" needs your initials in the header, marks the paper done and returns to the backlog. If a quote could not be found on its page, the page stays open with that card marked so the quote can be fixed.</li>
+<li><b>No PolyAn beads?</b> Delete every card, write why in the paper's notes, save as reviewed. That is a valid result and takes the paper off the list.</li>
+</ol>
+
+<h2>Good to know</h2>
+<ul>
+<li>Nothing is written until you save. Leaving the page with unsaved edits asks first.</li>
+<li>A reviewed paper can be reopened from the "Reviewed" list at the bottom of the backlog and saved again, as a draft or as reviewed.</li>
+<li>The database is updated separately with <code>make update</code>, when you are done for the day.</li>
+<li>The same file can be edited in a text editor; the app is one way to do it, not the only one. The full description is in <code>docs/review.md</code>.</li>
+</ul>
+</div>
+</template>
+
+<script>
+const ATTRS = ["diameter", "dye", "surface", "format"];
+const AUTO = "__auto__", NONE = "__none__";
+// One line under each backlog heading; the headings themselves come from the server.
+const HINTS = {
+  "human file without a converted paper of that name": "A review file whose name matches no PDF. Rename it to the paper's exact file name.",
+  "human file broken": "The review file cannot be read; the reason is shown. Fix it in a text editor, the machine reading is used meanwhile.",
+  "nothing found by either extractor": "Neither extractor found PolyAn beads. Papers are added because they use them, so this is most likely a miss: read the paper and add the populations, or record that there are none.",
+  "rule found something, model nothing": "The two extractors disagree. Read the paper and decide.",
+  "draft not finished (reviewed_by empty)": "A review was started or prepared but not marked reviewed. The database still uses the machine reading.",
+  "not reviewed, model reading in use": "Nobody has looked at these yet. The model's reading is in the database until someone does.",
+};
+const enc = encodeURIComponent;
+let state = null;
+
+async function api(url, body) {
+  const res = await fetch(url, body ? { method: "POST", body: JSON.stringify(body) } : undefined);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error);
+  return data;
+}
+
+function status(text, kind) {
+  const box = document.getElementById("status");
+  box.textContent = text || "";
+  box.className = kind || "";
+}
+
+function el(tag, attrs = {}, children = []) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "text") node.textContent = v;
+    else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v);
+  }
+  for (const c of children) node.append(c);
+  return node;
+}
+
+let keepHash = null;  // set when a navigation is undone because of unsaved edits
+function route() {
+  const h = location.hash;
+  if (keepHash !== null) { keepHash = null; return; }
+  if (state && state.dirty && h !== "#/paper/" + enc(state.stem) && !confirm("Discard unsaved changes?")) {
+    keepHash = location.hash = "#/paper/" + enc(state.stem);
+    return;
+  }
+  status("");
+  if (h.startsWith("#/paper/")) openPaper(decodeURIComponent(h.slice(8)));
+  else if (h === "#/help") showHelp();
+  else showBacklog();
+}
+
+function resetBar() {
+  document.getElementById("bar").innerHTML = '<a href="#/">Backlog</a><a href="#/help">Tutorial</a><span class="stem">PANDA review</span>';
+}
+
+function showHelp() {
+  state = null;
+  resetBar();
+  const view = document.getElementById("view");
+  view.innerHTML = "";
+  view.append(document.getElementById("help").content.cloneNode(true));
+}
+window.addEventListener("hashchange", route);
+window.addEventListener("beforeunload", (e) => { if (state && state.dirty) { e.preventDefault(); e.returnValue = ""; } });
+document.getElementById("view").addEventListener("input", () => { if (state) state.dirty = true; });
+
+// ---------------------------------------------------------------- backlog
+
+async function showBacklog() {
+  state = null;
+  resetBar();
+  const view = document.getElementById("view");
+  view.innerHTML = "";
+  let data;
+  try { data = await api("/api/backlog"); } catch (e) { status(e.message, "error"); return; }
+  const box = el("div", { class: "backlog" }, [
+    el("h1", { text: "Papers to review" }),
+    el("p", { class: "intro", text: "Each paper below still needs a person to confirm which PolyAn beads it used. Click a paper to see the extractors' proposals next to the PDF, correct them, and mark it reviewed. New here? Read the Tutorial first (link in the header)." }),
+  ]);
+  let any = false;
+  for (const [label, stems] of Object.entries(data.groups)) {
+    if (!stems.length) continue;
+    any = true;
+    box.append(el("h2", { text: `${label} (${stems.length})` }));
+    if (HINTS[label]) box.append(el("p", { class: "hint", text: HINTS[label] }));
+    const ul = el("ul");
+    for (const stem of stems) {
+      const li = el("li", {}, [el("a", { href: "#/paper/" + enc(stem), text: stem })]);
+      if (data.errors[stem]) li.append(" ", el("span", { class: "err", text: data.errors[stem] }));
+      ul.append(li);
+    }
+    box.append(ul);
+  }
+  if (!any) box.append(el("p", { text: "Nothing to review. Every paper has been confirmed." }));
+  const done = el("details", {}, [el("summary", { text: `Reviewed (${data.reviewed.length})` })]);
+  const ul = el("ul");
+  for (const stem of data.reviewed) ul.append(el("li", {}, [el("a", { href: "#/paper/" + enc(stem), text: stem })]));
+  done.append(ul);
+  box.append(done);
+  view.append(box);
+}
+
+// ---------------------------------------------------------------- paper
+
+async function openPaper(stem) {
+  try { state = { stem, ...(await api("/api/paper/" + enc(stem))) }; }
+  catch (e) { status(e.message, "error"); return; }
+  renderPaper();
+}
+
+function renderPaper() {
+  const { stem, doc, pages } = state;
+  const bar = document.getElementById("bar");
+  bar.innerHTML = "";
+  const initials = el("input", { placeholder: "Initials", value: localStorage.getItem("panda.initials") || "" });
+  const asReviewed = el("button", { text: "Save as reviewed", onclick: () => savePaper(initials.value.trim()) });
+  const sync = () => { asReviewed.disabled = !initials.value.trim(); localStorage.setItem("panda.initials", initials.value.trim()); };
+  initials.addEventListener("input", sync);
+  sync();
+  state.label = el("span", { class: "stem", text: stem + (doc.reviewed_by ? `  (reviewed by ${doc.reviewed_by})` : "  (draft)") });
+  bar.append(
+    el("a", { href: "#/", text: "Backlog" }),
+    state.label,
+    initials,
+    el("button", { text: "Save draft", onclick: () => savePaper(null) }),
+    asReviewed,
+  );
+
+  const view = document.getElementById("view");
+  view.innerHTML = "";
+  const pageNumbers = Object.keys(pages).map(Number).sort((a, b) => a - b);
+  const first = doc.populations.length ? doc.populations[0].page : (pageNumbers[0] || 1);
+
+  // right: notes, cards, add (built first: the page text highlights the cards' quotes)
+  const notes = el("textarea", { class: "notes", placeholder: "Notes on the paper" });
+  notes.value = doc.notes || "";
+  const cards = el("div");
+  for (const pop of doc.populations) cards.append(card(pop));
+
+  // left: PDF and the page text, with the quotes of the shown page highlighted
+  const frame = el("iframe");
+  const pageSel = el("select");
+  for (const n of pageNumbers) pageSel.append(el("option", { value: n, text: `page ${n}` }));
+  const pageText = el("pre");
+  state.showPage = (n, focusQuote) => {
+    if (n !== state.page) frame.src = `/pdf/${enc(stem)}?p=${n}#page=${n}`;  // a reload only when the page changes
+    state.page = n;
+    pageSel.value = n;
+    const quotes = [...cards.children].filter((c) => c._page() === n).map((c) => c._quote());
+    highlight(pageText, pages[n] || "(no text on this page)", quotes, focusQuote);
+  };
+  pageSel.addEventListener("change", () => state.showPage(Number(pageSel.value)));
+  state.showPage(first);
+  const left = el("div", {}, [frame, el("div", {}, [el("label", { text: "Text as read by Docling: " }), pageSel]), pageText]);
+  const add = el("button", { text: "Add population", onclick: () => {
+    const pop = { page: state.page, quote: "", vendor: "PolyAn", product_number: null, diameter: null, dye: null, surface: null, notes: null };
+    cards.append(card(pop));
+    cards.lastChild.scrollIntoView();
+    state.dirty = true;
+  } });
+  state.collect = () => ({
+    ...doc,
+    notes: notes.value.trim() || null,
+    populations: [...cards.children].map((c) => c._collect()),
+  });
+  const paper = el("div", { class: "paper" }, [left, divider(), el("div", {}, [notes, cards, add])]);
+  paper.style.setProperty("--left", localStorage.getItem("panda.split") || "50%");
+  view.append(paper);
+  if (!document.getElementById("pids")) {
+    const dl = el("datalist", { id: "pids" });
+    for (const id of state.vocabulary.product_number) dl.append(el("option", { value: id }));
+    document.body.append(dl);
+  }
+}
+
+function catalogSelect(name, attr) {
+  const sel = el("select");
+  sel.append(el("option", { value: AUTO, text: "auto (from the raw value)" }));
+  sel.append(el("option", { value: NONE, text: "none in catalog" }));
+  const values = state.vocabulary[name];
+  for (const v of values) sel.append(el("option", { value: v, text: v }));
+  if (attr && "catalog" in attr) {
+    if (attr.catalog === null) sel.value = NONE;
+    else {
+      if (!values.includes(attr.catalog)) sel.append(el("option", { value: attr.catalog, text: attr.catalog + " (not in catalog)" }));
+      sel.value = attr.catalog;
+    }
+  } else sel.value = AUTO;
+  return sel;
+}
+
+// The bar between the PDF and the cards: drag it to change the split, the browser remembers it.
+function divider() {
+  const bar = el("div", { class: "divider" });
+  bar.addEventListener("mousedown", (e) => {
+    e.preventDefault();
+    const paper = bar.parentElement;
+    paper.classList.add("dragging");
+    const move = (ev) => {
+      const box = paper.getBoundingClientRect();
+      const pct = Math.min(85, Math.max(15, ((ev.clientX - box.left) / box.width) * 100));
+      paper.style.setProperty("--left", pct.toFixed(1) + "%");
+    };
+    const stop = () => {
+      paper.classList.remove("dragging");
+      localStorage.setItem("panda.split", paper.style.getPropertyValue("--left"));
+      window.removeEventListener("mousemove", move);
+      window.removeEventListener("mouseup", stop);
+    };
+    window.addEventListener("mousemove", move);
+    window.addEventListener("mouseup", stop);
+  });
+  return bar;
+}
+
+// Fill the text panel and mark every quote found on it, tolerant of line breaks and spacing.
+function highlight(pre, text, quotes, focusQuote) {
+  pre.textContent = "";
+  const ranges = [];
+  for (const q of new Set(quotes.map((q) => q.trim()).filter(Boolean))) {
+    const pattern = q.split(/\s+/).map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+");
+    const m = new RegExp(pattern).exec(text);  // same rule as the save check: exact case
+    if (m) ranges.push({ start: m.index, end: m.index + m[0].length, q });
+  }
+  ranges.sort((a, b) => a.start - b.start);
+  let pos = 0, focus = null;
+  for (const r of ranges) {
+    if (r.start < pos) continue;
+    pre.append(text.slice(pos, r.start));
+    const mark = el("mark", { text: text.slice(r.start, r.end) });
+    if (r.q === (focusQuote || "").trim()) focus = mark;
+    pre.append(mark);
+    pos = r.end;
+  }
+  pre.append(text.slice(pos));
+  if (focus) pre.scrollTop = Math.max(0, focus.offsetTop - pre.clientHeight / 3);
+}
+
+function textInput(raw) {
+  const input = el("input"); input.value = raw;
+  return { node: input, value: () => input.value.trim() };
+}
+
+// A size is typed as number(s) plus a unit, so nobody has to find the µ sign. The raw
+// text is composed here ("6.5 µm", "9-17 µm"). A value that does not fit that shape,
+// such as a Docling artefact or a bare table number, stays an editable text field.
+const SIZE = /^\s*(?:between\s+)?(\d+(?:[.,]\d+)?)\s*(?:(?:-|–|to|bis|and)\s*(\d+(?:[.,]\d+)?)\s*)?(n\s*m|[µμ𝛍u]\s*m|m\s*m)\s*$/iu;
+function diameterInput(raw) {
+  const m = SIZE.exec(raw);
+  if (raw && !m) return textInput(raw);
+  const from = el("input", { type: "number", step: "any", min: 0, placeholder: "size" });
+  const to = el("input", { type: "number", step: "any", min: 0, placeholder: "to (range)" });
+  const unit = el("select");
+  for (const u of ["nm", "µm", "mm"]) unit.append(el("option", { value: u, text: u }));
+  if (m) {
+    from.value = m[1].replace(",", "."); if (m[2]) to.value = m[2].replace(",", ".");
+    const u = m[3].replace(/\s/g, "").toLowerCase();
+    unit.value = u === "nm" ? "nm" : u === "mm" ? "mm" : "µm";
+  } else unit.value = "µm";
+  const node = el("span", { style: "display:flex; gap:4px" }, [from, to, unit]);
+  return { node, value: () => from.value ? `${from.value}${to.value ? "-" + to.value : ""} ${unit.value}` : "" };
+}
+
+function card(pop) {
+  const c = el("div", { class: "card" });
+  const page = el("input", { type: "number", min: 1, value: pop.page });
+  const show = el("a", { href: "#", text: "show page", onclick: (e) => { e.preventDefault(); state.showPage(Number(page.value), quote.value); } });
+  const del = el("button", { text: "Delete", onclick: () => { c.remove(); state.dirty = true; } });
+  c.append(el("div", { class: "head" }, [el("span", {}, [el("label", { text: "Page " }), page, " ", show]), del]));
+  page.style.width = "5em";
+
+  const quote = el("textarea"); quote.value = pop.quote || "";
+  c.append(el("label", { text: "Quote" }), el("div", { class: "wide" }, [quote]));
+  c._page = () => Number(page.value);
+  c._quote = () => quote.value;
+  const vendor = el("input", { value: pop.vendor || "PolyAn" });
+  c.append(el("label", { text: "Vendor" }), el("div", { class: "wide" }, [vendor]));
+
+  c.append(el("label", { text: "" }), el("label", { text: "as written in the paper" }), el("label", { text: "catalog value" }));
+  const pnRaw = el("input", { placeholder: "e.g. 105-42-012" }); pnRaw.value = (pop.product_number && pop.product_number.raw) || "";
+  const pnCat = el("input", { list: "pids", placeholder: "auto" }); pnCat.value = (pop.product_number && pop.product_number.catalog) || "";
+  c.append(el("label", { text: "Product number" }), pnRaw, pnCat);
+  const fields = {};
+  for (const name of ATTRS) {
+    const raw = name === "diameter" ? diameterInput((pop.diameter && pop.diameter.raw) || "") : textInput((pop[name] && pop[name].raw) || "");
+    const sel = catalogSelect(name, pop[name]);
+    fields[name] = { raw, sel };
+    c.append(el("label", { text: name[0].toUpperCase() + name.slice(1) }), raw.node, sel);
+  }
+  const extra = {};
+  for (const name of ["spectra", "lifetime"]) {
+    const inp = el("input"); inp.value = pop[name] ? (typeof pop[name] === "string" ? pop[name] : pop[name].raw || "") : "";
+    extra[name] = inp;
+    c.append(el("label", { text: name[0].toUpperCase() + name.slice(1) }), el("div", { class: "wide" }, [inp]));
+  }
+  const notes = el("textarea"); notes.value = pop.notes || "";
+  c.append(el("label", { text: "Notes" }), el("div", { class: "wide" }, [notes]));
+
+  c._collect = () => {
+    const out = { ...pop, page: Number(page.value), quote: quote.value.trim(), vendor: vendor.value.trim() || "PolyAn", notes: notes.value.trim() || null };
+    const pn = { ...(pop.product_number || {}), raw: pnRaw.value.trim() || null };
+    // An empty catalog field keeps a recorded "none in catalog" (null); otherwise it means auto.
+    if (pnCat.value.trim()) pn.catalog = pnCat.value.trim();
+    else if (!(pop.product_number && pop.product_number.catalog === null)) delete pn.catalog;
+    out.product_number = pn.raw || pn.catalog ? pn : null;
+    for (const name of ATTRS) {
+      const { raw, sel } = fields[name];
+      const value = { ...(pop[name] || {}), raw: raw.value() || null };
+      if (sel.value === AUTO) delete value.catalog;
+      else value.catalog = sel.value === NONE ? null : sel.value;
+      out[name] = value.raw === null && sel.value === AUTO ? null : value;
+    }
+    for (const name of ["spectra", "lifetime"]) {
+      const v = extra[name].value.trim();
+      if (v) out[name] = { ...(typeof pop[name] === "object" && pop[name] ? pop[name] : {}), raw: v }; else delete out[name];
+    }
+    return out;
+  };
+  return c;
+}
+
+async function savePaper(reviewedBy) {
+  const doc = state.collect();
+  doc.reviewed_by = reviewedBy;
+  status("saving ...");
+  try {
+    const { warnings } = await api("/api/paper/" + enc(state.stem), doc);
+    state.doc = doc;
+    state.dirty = false;
+    if (reviewedBy && !warnings.length) { location.hash = "#/"; return; }
+    // Stay on the page: with warnings the reviewer needs to see which cards to fix.
+    state.label.textContent = state.stem + (reviewedBy ? `  (reviewed by ${reviewedBy})` : "  (draft)");
+    [...document.querySelectorAll(".card")].forEach((c, i) => c.classList.toggle("warn", warnings.some((w) => w.startsWith(`population ${i + 1}:`))));
+    const what = reviewedBy ? `saved and marked reviewed by ${reviewedBy}` : "saved as draft";
+    status(what + (warnings.length ? `\n${warnings.join("\n")}` : ""), warnings.length ? "warn" : "ok");
+  } catch (e) {
+    status(e.message, "error");
+  }
+}
+
+route();
+</script>
+</body>
+</html>

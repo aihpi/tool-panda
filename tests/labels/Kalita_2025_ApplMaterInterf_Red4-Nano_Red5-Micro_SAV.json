@@ -1,0 +1,76 @@
+{
+  "document": "Kalita_2025_ApplMaterInterf_Red4-Nano_Red5-Micro_SAV",
+  "doi": "10.1021/acsami.5c04638",
+  "verdict": "identified",
+  "pages_read": [
+    10
+  ],
+  "evidence": [
+    {
+      "page": 10,
+      "quote": "To conjugate them with particles, 5 μ L of either 381 nm PolyAn Red4 or 1.4 μ m PolyAn Red5 fluorescent PMMA streptavidin-coated particles (0.5% solids content, both purchased from PolyAn, Berlin) was added to the minicells and the mixture was incubated for 1 h at 20 ° C (shaking at 160 rpm)."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [
+        0
+      ],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {
+        "raw": "381 nm",
+        "catalog": "351-400 nm"
+      },
+      "dye": {
+        "raw": "PolyAn Red4",
+        "catalog": "PolyAn Red4"
+      },
+      "surface": {
+        "raw": "streptavidin-coated",
+        "catalog": "Streptavidin",
+        "family": "Streptavidin",
+        "is_3d": false
+      },
+      "format": {
+        "raw": "PMMA ... particles",
+        "catalog": "Submicron particles"
+      },
+      "notes": "Three attributes, all resolving. 381 nm is a point value falling inside exactly one catalog interval. The 0.5% solids content is stated too but the schema has no slot for it; the quote preserves it."
+    },
+    {
+      "evidence": [
+        0
+      ],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {
+        "raw": "1.4 μm",
+        "catalog": null
+      },
+      "dye": {
+        "raw": "PolyAn Red5",
+        "catalog": "PolyAn Red5"
+      },
+      "surface": {
+        "raw": "streptavidin-coated",
+        "catalog": "Streptavidin",
+        "family": "Streptavidin",
+        "is_3d": false
+      },
+      "format": {
+        "raw": "PMMA ... particles",
+        "catalog": "Microparticles"
+      },
+      "notes": "1.4 µm falls in a gap in the catalog's size coverage, not merely between two neighbouring values: the submicron ranges stop at 551-600 nm and the micron values start at 2 µm, so nothing in the catalog covers 600 nm to 2 µm. This is the first off-catalog diameter in the corpus that is off-catalog because the catalog has no product of that size at all, rather than because the stated number is a measurement. PolyAn (DG) confirmed: 1.4 µm is a real product made on customer request, outside the standard catalog size classes."
+    }
+  ],
+  "curated": {
+    "Size": "Nano+Micro",
+    "Bead-Dye": "Red4, Red5",
+    "Bead-Surface": "SAV",
+    "Produktkategorie": "Microscopy"
+  },
+  "curated_disagreement": null,
+  "notes": "The best agreement with PolyAn's sheet in the corpus. Their 'Nano+Micro' matches one submicron and one micron population; their multi-value 'Red4, Red5' cell names both dyes in the right order; their SAV matches. This is also the row that motivated splitting multi-value cells in bibliography.py."
+}

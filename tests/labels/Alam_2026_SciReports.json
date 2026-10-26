@@ -1,0 +1,71 @@
+{
+  "document": "Alam_2026_SciReports",
+  "doi": "10.1038/s41598-026-35818-6",
+  "verdict": "identified",
+  "pages_read": [2, 7],
+  "evidence": [
+    {
+      "page": 2,
+      "quote": "Additionally,  to  further  verify  the  confined  channel  depth,  PolyAn microbeads (PolyAn GmbH, Rudolf-Baschant-Str. 2, 13086 Berlin, Germany) of various sizes (2.0, 3.5, 5.5, 7.0, and 8.5 μm) were flowed through the channels via the trapping chamber, as shown in Figure S2 in supplementary information file."
+    },
+    {
+      "page": 7,
+      "quote": "Additionally, besides characterizing the channel heights, we validated the 6-µm confined channels by flowing microbeads of various sizes. Beads measuring 2.0, 3.5, and 5.5 μm passed through the trapping point along the channels, while 7.0 and 8.5 μm beads were unable to pass under continuous flow pressure, confirming proper confinement for single migrating cells."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0, 1],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "2.0 μm", "catalog": "2 µm"},
+      "dye": null,
+      "surface": null,
+      "format": {"raw": "microbeads", "catalog": "Microparticles"},
+      "notes": "One sentence names five sizes with no other attribute, so these are five populations differing only in diameter."
+    },
+    {
+      "evidence": [0, 1],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "3.5 μm", "catalog": "3.5 µm"},
+      "dye": null,
+      "surface": null,
+      "format": {"raw": "microbeads", "catalog": "Microparticles"},
+      "notes": null
+    },
+    {
+      "evidence": [0, 1],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "5.5 μm", "catalog": null},
+      "dye": null,
+      "surface": null,
+      "format": {"raw": "microbeads", "catalog": "Microparticles"},
+      "notes": "5.5 µm is not a catalog diameter. The nearest legal values are 5 µm and 6 µm and neither is recorded: a diameter the paper states but the catalog does not sell is a reportable finding, not a rounding opportunity."
+    },
+    {
+      "evidence": [0, 1],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "7.0 μm", "catalog": null},
+      "dye": null,
+      "surface": null,
+      "format": {"raw": "microbeads", "catalog": "Microparticles"},
+      "notes": "7.0 µm is not a catalog diameter either; the nearest legal values are 6.5 µm and 9 µm."
+    },
+    {
+      "evidence": [0, 1],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "8.5 μm", "catalog": "8.5 µm"},
+      "dye": null,
+      "surface": null,
+      "format": {"raw": "microbeads", "catalog": "Microparticles"},
+      "notes": null
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "TP", "Bead-Surface": "---", "Produktkategorie": "Microfluidics/Sorting"},
+  "curated_disagreement": null,
+  "notes": "The beads are used only as physical gauges for channel depth, so the paper states nothing but their sizes. PolyAn's annotation adds a dye ('TP', probably transparent) that the paper never mentions -- extra information from the vendor rather than a conflict. Two of the five stated sizes are off-catalog, which makes this document a useful check that the extractor does not round to the nearest legal value."
+}

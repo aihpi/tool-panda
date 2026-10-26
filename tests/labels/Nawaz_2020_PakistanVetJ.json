@@ -1,0 +1,27 @@
+{
+  "document": "Nawaz_2020_PakistanVetJ",
+  "doi": "10.29261/pakvetj/2020.066",
+  "verdict": "identified",
+  "pages_read": [2],
+  "evidence": [
+    {
+      "page": 2,
+      "quote": "In each reference well (B1, C1 and D1), 100 µL of coumarin/rhodamine-coded reference microbeads (PolyAn  GmbH,  Berlin,  Germany) suspended in 0.9% NaCl  were  added."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": null,
+      "dye": {"raw": "coumarin/rhodamine-coded", "catalog": "dual color"},
+      "surface": null,
+      "format": {"raw": "microbeads", "catalog": "Microparticles"},
+      "notes": "The dye is named by its two constituent chemicals rather than by any PolyAn trade name, which is the same wording Grossmann_2011, Dinter_2019 and Geithe_2024 use for the VideoScan multiplex beads. 'Coumarin/rhodamine-coded' is therefore worth treating as a synonym for dual-colour coding in its own right."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "Dual-color", "Bead-Surface": "", "Produktkategorie": "Multiplexed imaging"},
+  "curated_disagreement": null,
+  "notes": "A VideoScan biofilm paper using the beads purely as a fluorescence-intensity reference, so only the dye coding is stated. PolyAn's Dual-color annotation agrees."
+}

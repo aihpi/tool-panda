@@ -1,0 +1,59 @@
+{
+  "document": "Bartlitz_2022_ApplEnvironMicrobiol",
+  "doi": "10.1128/aem.02279-21",
+  "verdict": "identified",
+  "pages_read": [
+    15,
+    17
+  ],
+  "evidence": [
+    {
+      "page": 15,
+      "quote": "The plates were washed once with PBS, and fi nally, 100m L fl uorescence-labeled PolyAn Blue PMMA beads (PolyAn, Berlin, Germany) were pipetted into each well as a focusing aid for our VideoScan technology (68)."
+    },
+    {
+      "page": 17,
+      "quote": "First, the system needs a plane to focus (DAPI-stained nuclei or PolyAn blue polymethylmethacrylate [PMMA] focus beads)."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [
+        0,
+        1
+      ],
+      "vendor": "PolyAn",
+      "product_number": {
+        "raw": null,
+        "catalog": "10580002"
+      },
+      "diameter": {
+        "raw": null,
+        "catalog": "2 µm"
+      },
+      "dye": {
+        "raw": "PolyAn Blue",
+        "catalog": "PolyAn Blue"
+      },
+      "surface": {
+        "raw": "unmodified",
+        "catalog": "unmodified",
+        "family": "unmodified",
+        "is_3d": false
+      },
+      "format": {
+        "raw": "PMMA beads",
+        "catalog": "Microparticles"
+      },
+      "notes": "Dye only -- no diameter, no surface chemistry, no product number anywhere in the paper. 'PMMA beads' names the substrate rather than micron vs submicron, so format carries no catalog value. The dye name is written 'PolyAn Blue' on page 15 and 'PolyAn blue' on page 17, so matching has to be case-insensitive. PolyAn (DG) confirmed: Focus Bead is a specific product — 2 µm unmodified Blue Beads, article number 10580002. It is a role in the assay (focusing aid), not a surface chemistry, and the product is fully specified."
+    }
+  ],
+  "curated": {
+    "Size": "Micro",
+    "Bead-Dye": "Blue",
+    "Bead-Surface": "Focus Bead",
+    "Produktkategorie": "Multiplexed imaging"
+  },
+  "curated_disagreement": null,
+  "notes": "This document settles what PolyAn's 'Focus Bead' annotation means: the paper uses the beads 'as a focusing aid' for the VideoScan platform, so Focus Bead is a role in the assay, not a surface chemistry -- and it should not be mapped to any catalog surface. Their Blue annotation agrees with the paper; their Micro is not stated in the text."
+}

@@ -1,0 +1,27 @@
+{
+  "document": "Olowe_2019_SciAfrican",
+  "doi": "10.1016/j.sciaf.2019.e00158",
+  "verdict": "polyan_unidentifiable",
+  "pages_read": [3],
+  "evidence": [
+    {
+      "page": 3,
+      "quote": "Two controls were used: microbeads control (PolyAn GmbH, Germany) for fluorescence intensity reference and E. coli strain K-12 MG1655 F'tet tra D as a positive control for biofilm formation."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": null,
+      "dye": null,
+      "surface": null,
+      "format": {"raw": "microbeads", "catalog": "Microparticles"},
+      "notes": "Format only, so unidentifiable. The beads are used as a fluorescence-intensity reference and no attribute of them is given -- the same role and the same silence as Awan_2019."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "Dual-color", "Bead-Surface": "", "Produktkategorie": "Multiplexed imaging"},
+  "curated_disagreement": null,
+  "notes": "Second unidentifiable document in the corpus after Awan_2019, and both are VideoScan biofilm papers using the beads as an intensity reference. PolyAn's Dual-color annotation is plausible given the sibling papers (Nawaz_2020 and Frommel_2013 describe coumarin/rhodamine coding for the same role) but the text states nothing, so it is their addition rather than a conflict. An extractor claiming a dye here is wrong."
+}

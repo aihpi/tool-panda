@@ -1,0 +1,63 @@
+# The catalogue definition: which CSV holds the products and which attributes
+# the pipeline extracts from the papers. Read by panda_db.catalog.
+name: beads
+description: PolyAn makes fluorescent PMMA microspheres used in flow cytometry, microscopy and related assays.
+vendor_words: [PolyAn]
+catalog: PolyAn_Katalog_Bead-Produkte.csv   # relative to this file; csv: {delimiter: ";", encoding: utf-8-sig} are the defaults
+id_column: ID
+title_column: Title
+
+# kind: text (column values and synonyms, whole word, case-insensitive),
+#       diameter (µm values and nm ranges, matched by size), product_number
+#       (pattern in the text, the digits form the id), free (raw value only).
+# secondary: stored and validated, not asked from the model, not scored.
+attributes:
+  product_number:
+    kind: product_number
+    pattern: '\b(\d{3})[-\s]?(\d{2})[-\s]?(\d{3})\b'   # how papers write it: 10512011, 105-12-011, 110 00 006
+    prefix: 3                                         # a match counts when its first 3 digits open a catalogue id
+    description: "Product number as written, e.g. '105-12-011'"
+  diameter:
+    kind: diameter
+    column: Mean diameter
+    description: "Diameter as written, with the unit as 'µm' or 'nm', e.g. '6.5 µm'"
+  dye:
+    kind: text
+    column: Dye / Color
+    strip_prefix: "PolyAn "                            # papers write "Red4" for "PolyAn Red4"
+    description: "Dye or colour as written, e.g. 'Red4'"
+  surface:
+    kind: text
+    column: Surface modification
+    variant_prefix: "3D-"                              # Carboxy and 3D-Carboxy are variants of one chemistry; "carboxylated" names either
+    description: "Surface chemistry as written, e.g. 'streptavidin-coated'"
+    synonyms:                                          # how papers write a value when not as the catalogue spells it; longer wordings are tried first
+      aldehyde functionalized: Aldehyde
+      protein a/g: Protein A/G
+      carboxylated: Carboxy
+      neutravidin: Neutravidin
+      streptavidin: Streptavidin
+      unmodified: unmodified
+      carboxy: Carboxy
+      cooh: Carboxy
+      3d-carboxy: 3D-Carboxy
+      3d carboxy: 3D-Carboxy
+      aldehyde: Aldehyde
+      azide: Azide
+      alkyne: 3D-Alkyne
+      dbco: 3D-DBCO
+      azid: Azide
+      sav: Streptavidin
+      nav: Neutravidin
+      pag: Protein A/G
+      alk: 3D-Alkyne
+  format:
+    kind: text
+    column: Format
+    secondary: true
+  spectra:
+    kind: free
+    description: "Excitation and emission statement"
+  lifetime:
+    kind: free
+    description: "Stated fluorescence lifetime"

@@ -1,0 +1,39 @@
+{
+  "document": "Kleine-Brüggeney_2021_AdvMaterInterfaces",
+  "doi": "10.1002/admi.202100785",
+  "verdict": "identified",
+  "pages_read": [
+    11
+  ],
+  "evidence": [
+    {
+      "page": 11,
+      "quote": "For characterization of hydrostatic parameters, polystyrene particles (Red4;  PolyAn,  Berlin,  Germany)  were  diluted  in  ddH 2 O  containing 70%  v/v glycerol and 1%  v/v Tween-20 to avoid sedimentation and  aggregation  of particles."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [
+        0
+      ],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": null,
+      "dye": {
+        "raw": "Red4",
+        "catalog": "PolyAn Red4"
+      },
+      "surface": null,
+      "format": null,
+      "notes": "The paper calls these polystyrene particles, but every one of the catalog's 870 products is PMMA -- Substrate has exactly one distinct value. So either the material is misstated or these are not PolyAn's catalog beads. The dye name Red4 is unmistakably PolyAn's, and PolyAn's own annotation for the row says Red4, so a misstated material is the likelier reading. Recorded as it stands: substrate has no slot in the schema, and the contradiction belongs in the notes rather than being resolved by dropping the population. PolyAn (DG) confirmed: PolyAn sells exclusively PMMA beads; calling these polystyrene is an author error in the paper."
+    }
+  ],
+  "curated": {
+    "Size": "Micro",
+    "Bead-Dye": "Red4",
+    "Bead-Surface": "",
+    "Produktkategorie": "Microfluidics/LFA"
+  },
+  "curated_disagreement": null,
+  "notes": "The first substrate contradiction in the corpus. An extractor keyed on 'PMMA' near the vendor name misses this document entirely; one keyed on the dye name finds it. Worth remembering that the substrate is the least useful attribute for matching precisely because it never varies in the catalog -- it cannot narrow anything, and here asserting it would exclude a real PolyAn product."
+}

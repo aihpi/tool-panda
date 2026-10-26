@@ -1,0 +1,27 @@
+{
+  "document": "Rudan-Njavro_2023_Cells",
+  "doi": "10.3390/cells12010079",
+  "verdict": "identified",
+  "pages_read": [5],
+  "evidence": [
+    {
+      "page": 5,
+      "quote": "Hybridoma supernatants were tested in a flow cytometry assay (iQue, Intellicyt; Sartorius, Göttingen, Germany) for binding to biotinylated ApoE peptide coupled to streptavidin beads (PolyAN, Berlin, Germany)."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": null,
+      "dye": null,
+      "surface": {"raw": "streptavidin", "catalog": "Streptavidin", "family": "Streptavidin", "is_3d": false},
+      "format": null,
+      "notes": "Surface only, spelled 'PolyAN'."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "Red4 Multiplex", "Bead-Surface": "SAV", "Produktkategorie": "Multiplexed FCM"},
+  "curated_disagreement": null,
+  "notes": "Ninth document using the same hybridoma-screening sentence and annotation. SAV confirmed; Red4 and Micro are PolyAn's addition. The sheet types this surname 'Rudan Njavro' without the hyphen the filename uses -- another reason matching is by DOI."
+}

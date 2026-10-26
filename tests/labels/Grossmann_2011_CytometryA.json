@@ -1,0 +1,88 @@
+{
+  "document": "Grossmann_2011_CytometryA",
+  "doi": "10.1002/cyto.a.21009",
+  "verdict": "identified",
+  "pages_read": [3],
+  "evidence": [
+    {
+      "page": 3,
+      "quote": "In total, seven carboxylated polymethylmethacrylate microbead populations, containing two coding fluorescent dyes (Rhodamine, Coumarin) (emission wavelengths: 502 nm (dye1), 555 nm (dye2)) (PolyAn GmbH, Berlin, Germany), were employed. Different ratios of dye1 and dye2 and variation of microbead size from 10 to 20 l m were used for individual identification of each population (Pop ID) and offered a high multiplex grade of microbead populations (Fig. 1)."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "10 to 20 l m", "catalog": null},
+      "dye": {"raw": "two coding fluorescent dyes (Rhodamine, Coumarin)", "catalog": "dual color"},
+      "surface": {"raw": "carboxylated", "catalog": null, "family": "Carboxy", "is_3d": null},
+      "format": {"raw": "microbead", "catalog": "Microparticles"},
+      "spectra": {"raw": "emission wavelengths: 502 nm (dye1), 555 nm (dye2)"},
+      "notes": "Docling renders the unit as the letter 'l' rather than any mu character: '10 to 20 l m'. That is a distinct failure from the four mu variants -- here the character is a plausible ASCII letter, so it will not even look like a mangled unit to a matcher, and 'l m' could be tokenised as a word. Grossmann_2016 has the same substitution. The diameter is a band across the seven populations, not one product's size, so catalog is null."
+    },
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "10 to 20 l m", "catalog": null},
+      "dye": {"raw": "two coding fluorescent dyes (Rhodamine, Coumarin)", "catalog": "dual color"},
+      "surface": {"raw": "carboxylated", "catalog": null, "family": "Carboxy", "is_3d": null},
+      "format": {"raw": "microbead", "catalog": "Microparticles"},
+      "notes": "Second of seven; the paper gives no per-population attribute."
+    },
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "10 to 20 l m", "catalog": null},
+      "dye": {"raw": "two coding fluorescent dyes (Rhodamine, Coumarin)", "catalog": "dual color"},
+      "surface": {"raw": "carboxylated", "catalog": null, "family": "Carboxy", "is_3d": null},
+      "format": {"raw": "microbead", "catalog": "Microparticles"},
+      "notes": "Third of seven."
+    },
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "10 to 20 l m", "catalog": null},
+      "dye": {"raw": "two coding fluorescent dyes (Rhodamine, Coumarin)", "catalog": "dual color"},
+      "surface": {"raw": "carboxylated", "catalog": null, "family": "Carboxy", "is_3d": null},
+      "format": {"raw": "microbead", "catalog": "Microparticles"},
+      "notes": "Fourth of seven."
+    },
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "10 to 20 l m", "catalog": null},
+      "dye": {"raw": "two coding fluorescent dyes (Rhodamine, Coumarin)", "catalog": "dual color"},
+      "surface": {"raw": "carboxylated", "catalog": null, "family": "Carboxy", "is_3d": null},
+      "format": {"raw": "microbead", "catalog": "Microparticles"},
+      "notes": "Fifth of seven."
+    },
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "10 to 20 l m", "catalog": null},
+      "dye": {"raw": "two coding fluorescent dyes (Rhodamine, Coumarin)", "catalog": "dual color"},
+      "surface": {"raw": "carboxylated", "catalog": null, "family": "Carboxy", "is_3d": null},
+      "format": {"raw": "microbead", "catalog": "Microparticles"},
+      "notes": "Sixth of seven."
+    },
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "10 to 20 l m", "catalog": null},
+      "dye": {"raw": "two coding fluorescent dyes (Rhodamine, Coumarin)", "catalog": "dual color"},
+      "surface": {"raw": "carboxylated", "catalog": null, "family": "Carboxy", "is_3d": null},
+      "format": {"raw": "microbead", "catalog": "Microparticles"},
+      "notes": "Seventh of seven."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "Dual-color", "Bead-Surface": "", "Produktkategorie": "Multiplexed imaging"},
+  "curated_disagreement": null,
+  "notes": "The earliest paper in the corpus and the origin of the VideoScan multiplex bead design that Grossmann_2016, Dinter_2019, Geithe_2024 and the Froemmel papers all reuse. Seven populations are recorded because the paper counts them; none is individually described. PolyAn's Dual-color and Micro annotations agree; their Bead-Surface cell is empty although the paper states carboxylated."
+}

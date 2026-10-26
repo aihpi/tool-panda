@@ -1,0 +1,27 @@
+{
+  "document": "Mishima_2022_Nature",
+  "doi": "10.1038/s41586-022-05022-3",
+  "verdict": "identified",
+  "pages_read": [9],
+  "evidence": [
+    {
+      "page": 9,
+      "quote": "Hybridoma supernatants were screened 10 days later in a flow cytometry assay for binding to c-His tagged Fsp1 protein captured via biotinylated mouse anti-His antibody (clone HIS 3D5, prepared in-house) to streptavidin beads (PolyAN)."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": null,
+      "dye": null,
+      "surface": {"raw": "streptavidin", "catalog": "Streptavidin", "family": "Streptavidin", "is_3d": false},
+      "format": null,
+      "notes": "Surface only, and the shortest vendor mention in the corpus -- '(PolyAN)' with no city or country, spelled with the capital N. A vendor pattern requiring 'GmbH' or 'Berlin' nearby misses this document."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "Red4 Multiplex", "Bead-Surface": "SAV", "Produktkategorie": "Multiplexed FCM"},
+  "curated_disagreement": null,
+  "notes": "Another instance of the same hybridoma-screening method as the LMU Munich papers, with the same iQue instrument and the same annotation. SAV is confirmed; Red4 and Micro are PolyAn's addition."
+}

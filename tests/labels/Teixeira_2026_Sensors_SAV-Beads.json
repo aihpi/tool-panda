@@ -1,0 +1,27 @@
+{
+  "document": "Teixeira_2026_Sensors_SAV-Beads",
+  "doi": "10.3390/s26061814",
+  "verdict": "identified",
+  "pages_read": [4],
+  "evidence": [
+    {
+      "page": 4,
+      "quote": "In this study, we monitored the size change experienced by transparent PMMA particles (4.8 µm in diameter; 1% solids; PolyAn GmbH, Berlin, Germany), functionalized with streptavidin, after interaction with biotinylated BSA (Biotin-LC-BSA; 3 biotin/BSA; Abcam, Cambridge, UK)."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "4.8 µm", "catalog": null},
+      "dye": {"raw": "transparent", "catalog": "transparent"},
+      "surface": {"raw": "functionalized with streptavidin", "catalog": "Streptavidin", "family": "Streptavidin", "is_3d": false},
+      "format": {"raw": "PMMA particles", "catalog": "Microparticles"},
+      "notes": "Dye and surface resolve; the diameter does not. 4.8 µm is not a catalog value and the nearest is 5 µm. The paper explains why this size: it was 'chosen in order to optimize the effectiveness of the optical trapping procedure', so it is a deliberate choice rather than a measurement of a nominal 5 µm product -- which makes rounding it especially wrong."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "TP", "Bead-Surface": "SAV", "Produktkategorie": "Microscopy/Spectroscopy"},
+  "curated_disagreement": null,
+  "notes": "Third independent support that TP means transparent: the row's Bead-Dye is TP and the paper's first word for the beads is 'transparent'. With Brock_2024 (product code beginning TP, described as transparent) that is now two documents where the annotation and the word coincide, plus Picazo-Bueno's PT-prefixed lot number. Worth putting to PolyAn as a confirmation rather than a question."
+}

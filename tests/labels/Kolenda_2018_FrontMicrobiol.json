@@ -1,0 +1,27 @@
+{
+  "document": "Kolenda_2018_FrontMicrobiol",
+  "doi": "10.3389/fmicb.2018.01905",
+  "verdict": "identified",
+  "pages_read": [3, 4],
+  "evidence": [
+    {
+      "page": 4,
+      "quote": "DAPI beads (PolyAn) served as positive control for our VideoScan analysis and 75 m l of a DAPI bead solution was pipetted into each well (Schierack et al., 2015)."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": null,
+      "dye": {"raw": "DAPI", "catalog": null},
+      "surface": null,
+      "format": {"raw": "beads", "catalog": null},
+      "notes": "DAPI is a DNA stain, not one of the catalog's 16 dye values, so it resolves to nothing. DAPI fluoresces blue and the catalog sells PolyAn Blue, which is a tempting inference and not made here -- the paper's own bacteria are stained with propidium iodide, so 'DAPI beads' most likely names the filter channel the beads are read in rather than the dye inside them.\n\nDocling renders µl as 'm l' throughout this page ('75 m l', '50 m l'), the same substitution as in the Grossmann papers but for volumes rather than diameters."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "DAPI", "Bead-Surface": "", "Produktkategorie": "Multiplexed imaging"},
+  "curated_disagreement": null,
+  "notes": "PolyAn's Bead-Dye cell reads 'DAPI', copying the paper's word rather than translating it to a catalog dye -- so their sheet has the same unresolved term we do, which is mild evidence that no catalog dye is the obvious answer. Their Micro is not stated in the text. Asking PolyAn what a DAPI bead is would resolve this document completely, since the dye is its only attribute. Evidence page corrected from 3 to 4 (2026-09-14): the paragraph begins on page 3, the quoted sentence is printed on page 4 according to the PDF text layer; the earlier page came from Docling attributing a cross-page paragraph to its first page."
+}

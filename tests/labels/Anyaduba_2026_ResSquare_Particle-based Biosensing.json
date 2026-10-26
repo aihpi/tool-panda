@@ -1,0 +1,45 @@
+{
+  "document": "Anyaduba_2026_ResSquare_Particle-based Biosensing",
+  "doi": "10.21203/rs.3.rs-9269022/v1",
+  "verdict": "identified",
+  "pages_read": [4, 5, 11],
+  "evidence": [
+    {
+      "page": 5,
+      "quote": "To determine the optimal incubation period for oligo immobilization, carboxyl-derivatized PMMA particles (PolyAn, GmbH) were incubated with FAM-labelled FIP for 30 minutes to 12 hours at 50 ° C."
+    },
+    {
+      "page": 5,
+      "quote": "To visualize the interaction of MWS and bacterial cells, we created MWS particles from 20 µ m poly methyl methacrylate (PMMA) particles functionalized with Cy5-labeled FIP."
+    },
+    {
+      "page": 4,
+      "quote": "Carboxyl-derivatized paramagnetic beads (MagnaBind, Thermofisher) were functionalized using 5'-Phos terminated Escherichia coli forward inner primer (FIP)[27] to yield MWS."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0, 1],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "20 µ m", "catalog": "20 µm"},
+      "dye": null,
+      "surface": {"raw": "carboxyl-derivatized", "catalog": null, "family": "Carboxy", "is_3d": null},
+      "format": {"raw": "particles", "catalog": "Microparticles"},
+      "notes": "The 20 µm sentence does not restate the vendor, but the particles are PMMA and PolyAn is the only PMMA supplier the paper names, so the two quotes are read as one population. 'Carboxyl-derivatized' names the Carboxy family without saying whether it was the plain or 3D product, so both remain candidates."
+    },
+    {
+      "evidence": [2],
+      "vendor": "Thermo Fisher Scientific",
+      "product_number": null,
+      "diameter": null,
+      "dye": null,
+      "surface": {"raw": "Carboxyl-derivatized", "catalog": null, "family": "Carboxy", "is_3d": null},
+      "format": null,
+      "notes": "MagnaBind paramagnetic beads, a second supplier's product described with the same surface chemistry wording as PolyAn's. Recorded so the extractor can be scored on not attributing it to PolyAn."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "TP", "Bead-Surface": "CAR", "Produktkategorie": "Microscopy"},
+  "curated_disagreement": null,
+  "notes": "The paper is internally inconsistent about what its own MWS particles are: page 4 derives them from MagnaBind paramagnetic beads, page 5 from 20 µm PMMA particles. Paramagnetic MagnaBind is not PMMA, so both cannot be right; the label keeps them as separate populations rather than choosing. PolyAn's CAR and Micro annotations agree with the paper; their 'TP' dye is not stated anywhere in the text."
+}

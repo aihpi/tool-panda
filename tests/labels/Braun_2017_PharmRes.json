@@ -1,0 +1,45 @@
+{
+  "document": "Braun_2017_PharmRes",
+  "doi": "10.1007/s11095-016-2038-6",
+  "verdict": "identified",
+  "pages_read": [3, 6, 11],
+  "evidence": [
+    {
+      "page": 3,
+      "quote": "3D Carboxypoly(methylmethacrylate) particles (5% solid content, mean particle size 4.6 μ m) was from PolyAn (Berlin, Germany)."
+    },
+    {
+      "page": 6,
+      "quote": "Transparent 3D-carboxy-PMMA beads (100 μ L solution corresponded to approximately 0.7 μ mol carboxyl groups according to the manufacturer ' s information) was activated with EDC (1-Ethyl-3-(3dimethylaminopropyl)carbodiimide)/NHS (N-hydroxysuccinimide) in MES buffer pH 6.5, followed by modification with equimolar amounts of dibenzocyclooctyneamine (DBCO-amine), or ethanolamine for the control particles in PBS buffer at pH 7.4 for 2 h with gentle shaking."
+    },
+    {
+      "page": 3,
+      "quote": "ated sepharose TM4 Fast flow (crosslinked 4% agarose beads; mean particle size 90 μ m, particle range 45 -186 μ m) was from GE Healthcare (Freiburg, Germany)."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0, 1],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "4.6 μ m", "catalog": null},
+      "dye": {"raw": "Transparent", "catalog": "transparent"},
+      "surface": {"raw": "3D Carboxy", "catalog": "3D-Carboxy", "family": "Carboxy", "is_3d": true},
+      "format": {"raw": "particles", "catalog": "Microparticles"},
+      "notes": "The only document in this batch where the text itself pins the 3D variant: it writes '3D Carboxy' and '3D-carboxy' rather than a bare 'carboxylated', so is_3d is true and the catalog value can be filled. Against that, the stated 4.6 µm is not a catalog diameter -- the nearest legal values are 3.5 µm and 5 µm, and neither is recorded. The paper also gives 5% solid content, which the catalog holds as a column but the schema has no slot for; the quote preserves it."
+    },
+    {
+      "evidence": [2],
+      "vendor": "GE Healthcare",
+      "product_number": null,
+      "diameter": {"raw": "90 μ m", "catalog": null},
+      "dye": null,
+      "surface": null,
+      "format": null,
+      "notes": "Sepharose agarose beads, a second supplier's product in the same reagent paragraph and used in parallel with the PolyAn particles throughout. Agarose is not PMMA and 90 µm exceeds every catalog diameter, so recording it lets the extractor be scored on rejecting it. Docling drops the start of this sentence, hence the quote beginning mid-word."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "CAR", "Bead-Surface": "", "Produktkategorie": "FCM"},
+  "curated_disagreement": null,
+  "notes": "PolyAn's annotation has 'CAR' in the Bead-Dye column and leaves Bead-Surface empty. CAR is a surface chemistry, so this is a data-entry slip in their sheet -- and the paper confirms the chemistry (3D-Carboxy) while also giving a dye they did not record (transparent). Not logged as a disagreement because they and the paper do not contradict each other; the value is simply in the wrong column."
+}

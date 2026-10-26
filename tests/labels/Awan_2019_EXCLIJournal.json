@@ -1,0 +1,27 @@
+{
+  "document": "Awan_2019_EXCLIJournal",
+  "doi": "10.17179/excli2018-1948",
+  "verdict": "polyan_unidentifiable",
+  "pages_read": [2, 3],
+  "evidence": [
+    {
+      "page": 3,
+      "quote": "Reference  microbeads (PolyAn GmbH, Berlin, Germany) were used as internal standard and the median intensity of  fluorescence  of  these  beads  was  used  to calculate relative fluorescence intensity"
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": null,
+      "dye": null,
+      "surface": null,
+      "format": {"raw": "microbeads", "catalog": "Microparticles"},
+      "notes": "'microbeads' narrows the catalog to its 514 micron products and pins nothing further, which is why this verdict is unidentifiable rather than identified. The beads are fluorescent -- they are read out by fluorescence intensity -- but no dye is named, and every PolyAn dye except transparent is fluorescent, so that adds nothing."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "Ref. Microbeads?", "Bead-Surface": "", "Produktkategorie": "Multiplexed imaging"},
+  "curated_disagreement": null,
+  "notes": "The honest answer for this document is that PolyAn beads were used and cannot be identified, and an extractor claiming a product here is wrong. PolyAn's own annotation agrees: their Bead-Dye cell reads 'Ref. Microbeads?', with the question mark recording their own uncertainty rather than a dye. A sentence-level sweep of all pages found no other bead description."
+}

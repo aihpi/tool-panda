@@ -1,0 +1,27 @@
+{
+  "document": "Gruner_2014_BMC-MusculoskeletalDisorders",
+  "doi": "10.1186/1471-2474-15-414",
+  "verdict": "identified",
+  "pages_read": [4],
+  "evidence": [
+    {
+      "page": 4,
+      "quote": "Carboxylated poly(methyl methacrylate) microbeads (PolyAn GmbH, Berlin, Germany) were coupled with recombinant His-PA28 γ following MES buffer method [36]."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": null,
+      "dye": null,
+      "surface": {"raw": "Carboxylated", "catalog": null, "family": "Carboxy", "is_3d": null},
+      "format": {"raw": "microbeads", "catalog": "Microparticles"},
+      "notes": "Surface only, and only as a chemical descriptor, so both Carboxy and 3D-Carboxy remain candidates. The recombinant PA28-gamma is the authors' own coupling onto the carboxyl groups, not a product surface."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "", "Bead-Surface": "CAR", "Produktkategorie": "Multiplexed imaging"},
+  "curated_disagreement": null,
+  "notes": "A minimal identification: one sentence, one attribute. PolyAn's CAR annotation is in the correct column here and agrees with the paper, and their empty Bead-Dye cell is right -- the paper names no dye. This is the cleanest example in the corpus of PolyAn's sheet and the text agreeing on exactly what is knowable and no more."
+}

@@ -1,0 +1,47 @@
+{
+  "document": "Zhuang_2017_AdvScience",
+  "doi": "10.1002/advs.201700109",
+  "verdict": "identified",
+  "pages_read": [
+    10
+  ],
+  "evidence": [
+    {
+      "page": 10,
+      "quote": "The  bacteria-driven  microswimmers  were fabricated  by  randomly  attaching E.  coli bacteria  to  2.2 µ m  diameter PMMA (PolyAn, Berlin, Germany) spherical particles, where the specific and strong attachment was enabled through biotin-streptavidin binding."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [
+        0
+      ],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {
+        "raw": "2.2 µm",
+        "catalog": null
+      },
+      "dye": null,
+      "surface": {
+        "raw": "attachment was enabled through biotin-streptavidin binding",
+        "catalog": "Streptavidin",
+        "family": "Streptavidin",
+        "is_3d": false
+      },
+      "format": {
+        "raw": "PMMA ... spherical particles",
+        "catalog": "Microparticles"
+      },
+      "notes": "The surface is stated indirectly: the paper names a biotin-streptavidin pair without saying which partner is on the bead. Two sibling papers from the same lab settle it -- Mostaghaci_2018 and Schauer_2018 both describe streptavidin-coated PolyAn particles with biotinylated bacteria, Mostaghaci_2018 at this same 2.2 µm -- so streptavidin is the bead side. The inference is from the corpus rather than this sentence, and is recorded here rather than left out because the alternative reading (biotin on the bead) is not a catalog surface at all.\n\n2.2 µm is not a catalog diameter, and it is the third microswimmer paper to state it. PolyAn (DG) confirmed: 2.2 µm belongs to the 2 µm product class."
+    }
+  ],
+  "curated": {
+    "Size": "Micro",
+    "Bead-Dye": "TP",
+    "Bead-Surface": "SAV",
+    "Produktkategorie": "---"
+  },
+  "curated_disagreement": null,
+  "notes": "PolyAn's SAV annotation agrees with the reading above; their TP dye is not stated in the paper. This is the fourth and last microswimmer paper in the corpus, with Mostaghaci_2018, Schauer_2018 and Kalita_2025 -- together they name Red4 or transparent streptavidin beads at 381 nm, 1.4 µm and 2.2 µm, two of which the catalog does not sell."
+}

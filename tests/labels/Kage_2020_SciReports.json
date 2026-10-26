@@ -1,0 +1,51 @@
+{
+  "document": "Kage_2020_SciReports",
+  "doi": "10.1038/s41598-020-76150-x",
+  "verdict": "identified",
+  "pages_read": [1, 2, 10],
+  "evidence": [
+    {
+      "page": 2,
+      "quote": "Fluorophore-stained, monodisperse poly(methyl methacrylate) (PMMA) microbeads with protein A/G surface modification were provided by PolyAn GmbH. To realize LT encoding with three different LT codes, the dyes PolyAn Red5 (code A) and PolyAn Red (code C) and a combination of dyes Red5 and Red (code B) were sterically incorporated in the beads during particle synthesis, yielding the commercially available LT-encoded polymer beads with diameters of 6.5 µm (code A), 6.3 µm (code B), and 8.8 µm (code C)."
+    },
+    {
+      "page": 10,
+      "quote": "H.B. is an employee and U.S. is founder and chief executive officer of PolyAn GmbH which might benefit as commercial provider of lifetime-encoded polymer beads."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "6.5 µm", "catalog": "6.5 µm"},
+      "dye": {"raw": "PolyAn Red5", "catalog": "PolyAn Red5"},
+      "surface": {"raw": "protein A/G surface modification", "catalog": "Protein A/G", "family": "Protein A/G", "is_3d": false},
+      "format": {"raw": "microbeads", "catalog": "Microparticles"},
+      "notes": "LT code A. Three attributes and all three resolve exactly -- the dye is written with its full catalog name, the surface matches the catalog value 'Protein A/G' (which exists only in a plain variant, so is_3d is false), and 6.5 µm is a catalog diameter. Note that the catalog's four FLT_*ns lifetime products are all 3D-Carboxy, so these Protein A/G lifetime beads are a different set from the ones Kage_2018 used, despite the same authors and the same LT-code naming."
+    },
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "6.3 µm", "catalog": null},
+      "dye": {"raw": "a combination of dyes Red5 and Red", "catalog": null},
+      "surface": {"raw": "protein A/G surface modification", "catalog": "Protein A/G", "family": "Protein A/G", "is_3d": false},
+      "format": {"raw": "microbeads", "catalog": "Microparticles"},
+      "notes": "LT code B. A two-dye mixture, so no single catalog dye value applies, and 6.3 µm is not a catalog diameter."
+    },
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "8.8 µm", "catalog": null},
+      "dye": {"raw": "PolyAn Red", "catalog": "PolyAn Red"},
+      "surface": {"raw": "protein A/G surface modification", "catalog": "Protein A/G", "family": "Protein A/G", "is_3d": false},
+      "format": {"raw": "microbeads", "catalog": "Microparticles"},
+      "notes": "LT code C. 8.8 µm is not a catalog diameter; the nearest legal values are 8.5 µm and 9 µm and neither is recorded."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "FLT", "Bead-Surface": "", "Produktkategorie": "FLIM / LT-FCM"},
+  "curated_disagreement": null,
+  "notes": "Two bibliography rows are titled Kage 2020 with distinct DOIs, and only this one has a PDF: this document is 'Lifetime encoding in flow cytometry for bead-based sensing of biomolecular interaction', DOI 10.1038/s41598-020-76150-x. The other row, 'Tempo-spectral multiplexing in flow cytometry with lifetime detection' (10.1038/s41598-019-56938-2), has no file in the corpus -- which is the concrete reason the 84 open-access rows and the 84 documents are not a one-to-one mapping.\n\nPolyAn's Bead-Surface cell is empty although the paper states protein A/G, and their FLT annotation describes the encoding rather than a catalog dye value -- here the dyes are named as PolyAn Red5 and PolyAn Red. A PolyAn employee and its CEO are co-authors, so the vendor string also appears in the competing-interests statement."
+}

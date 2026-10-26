@@ -1,0 +1,35 @@
+{
+  "document": "Zhang_2018_ChemScience",
+  "doi": "10.1039/c8sc03150a",
+  "verdict": "polyan_unidentifiable",
+  "pages_read": [1, 2, 3, 4],
+  "evidence": [
+    {
+      "page": 2,
+      "quote": "To demonstrate this, we use polymer microparticles, also known as beads or microspheres, as well as nanoparticles."
+    },
+    {
+      "page": 3,
+      "quote": "which is in accordance with a gra"
+    },
+    {
+      "page": 1,
+      "quote": "b PolyAn GmbH, Rudolf-Baschant-Strasse 2, D-13086 Berlin, Germany"
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0, 1],
+      "vendor": "unstated",
+      "product_number": null,
+      "diameter": null,
+      "dye": null,
+      "surface": {"raw": "grafted 3D layer of PAA on the particle surface", "catalog": null, "family": null, "is_3d": null},
+      "format": {"raw": "polymer microparticles ... beads or microspheres", "catalog": null},
+      "notes": "PAA is not a catalog surface family, so family is null. Note that the paper's phrase 'grafted 3D layer' uses '3D' about the PAA architecture rather than about a catalog 3D- product variant -- so is_3d stays null rather than true, because the word here does not mean what it means in '3D-Carboxy'. That distinction matters: a matcher keyed on the string '3D' would set the wrong flag."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "---", "Bead-Surface": "", "Produktkategorie": "FG Quantification"},
+  "curated_disagreement": null,
+  "notes": "The companion to Hennig_2015 -- same Jacobs University Bremen group, the same PMMA core with grafted poly(acrylic acid) shell, and PolyAn appearing only as an author affiliation with no supplier statement anywhere in the text. Same verdict and same treatment: populations recorded with vendor 'unstated'.\n\nDocling truncates the sentence carrying the surface description mid-word ('in accordance with a gra' for 'a grafted 3D layer of PAA'), which is why the second quote is so short -- the ligature in 'grafted' breaks the text. The full phrase is recorded in the population's raw string, taken from the same sentence."
+}

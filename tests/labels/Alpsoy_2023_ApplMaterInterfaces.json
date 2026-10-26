@@ -1,0 +1,70 @@
+{
+  "document": "Alpsoy_2023_ApplMaterInterfaces",
+  "doi": "10.1021/acsami.3c12122",
+  "verdict": "identified",
+  "pages_read": [
+    3
+  ],
+  "evidence": [
+    {
+      "page": 3,
+      "quote": "PMMA (poly(ethyl methacrylate)) fluorescent green microparticles (PolyAn GmbH, PolyAn Pink 20, Art. 10670009, d ≈ 9.6 μ m) and Cy3 (cyanine 3) fluorescent dye (Sigma-Aldrich, Art. 777315) were chosen for optical barcoding."
+    },
+    {
+      "page": 3,
+      "quote": "For further functionalization, Fe3O4 (Sigma, 1317-61-9) in concentration 43 mg/mL and blue fluorescent microparticles, which are invisible in green and red channels, were incorporated into the beads in three different concentrations (0.1, 0.2 and 0.4 mg/mL)."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [
+        0
+      ],
+      "vendor": "PolyAn",
+      "product_number": {
+        "raw": "10670009",
+        "catalog": null
+      },
+      "diameter": {
+        "raw": "9.6 μ m",
+        "catalog": null
+      },
+      "dye": {
+        "raw": "PolyAn Pink 20",
+        "catalog": "PolyAn Pink"
+      },
+      "surface": null,
+      "format": {
+        "raw": "microparticles",
+        "catalog": "Microparticles"
+      },
+      "notes": "The sentence contradicts itself: it calls the particles 'fluorescent green' and names them 'PolyAn Pink 20'. Recorded, not resolved. The product number is absent from the catalog and is one digit from the real 10671009 -- not corrected; its size segment 009 resolves to 8.5 or 9 µm, which is close to but not the same as the stated 9.6 µm, and 9.6 µm is not a catalog diameter at all. PolyAn (DG) confirmed: the intended product number is 10570009 — the paper has a typo (10670009 vs 10570009). The raw value is kept as the paper writes it; catalog stays null because 10670009 is genuinely absent from the catalog, but 10570009 is the product PolyAn shipped."
+    },
+    {
+      "evidence": [
+        1
+      ],
+      "vendor": "unstated",
+      "product_number": null,
+      "diameter": null,
+      "dye": {
+        "raw": "blue fluorescent",
+        "catalog": null
+      },
+      "surface": null,
+      "format": {
+        "raw": "microparticles",
+        "catalog": "Microparticles"
+      },
+      "notes": "A second batch-coding particle, blue, whose vendor the paper never names. PolyAn is the study's only named PMMA microparticle supplier and the catalog does sell PolyAn Blue, so these are plausibly PolyAn -- but the text does not say so, and inferring it would put a conclusion in an observation record. Vendor is left 'unstated' so scoring can exclude this population rather than count an extractor right or wrong on a fact the paper withholds."
+    }
+  ],
+  "curated": {
+    "Size": "Micro",
+    "Bead-Dye": "Pink",
+    "Bead-Surface": "",
+    "Produktkategorie": "Multiplexed imaging"
+  },
+  "curated_disagreement": null,
+  "notes": "PolyAn's 'Pink' annotation agrees with the product name and, notably, with the name rather than the 'green' description -- weak independent support for reading 'green' as the error. The PolyAn particles are a barcoding filler inside the authors' own hydrogel beads, so no PolyAn surface chemistry is stated. A sentence-level sweep of all 12 pages found no further vendor mention."
+}

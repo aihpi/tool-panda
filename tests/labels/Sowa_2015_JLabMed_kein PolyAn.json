@@ -1,0 +1,16 @@
+{
+  "document": "Sowa_2015_JLabMed_kein PolyAn",
+  "doi": "10.1515/labmed-2015-0036",
+  "verdict": "polyan_unidentifiable",
+  "pages_read": [1, 3, 4, 5],
+  "evidence": [
+    {
+      "page": 3,
+      "quote": "Alternatively,  microparticles  (beads),  consisting  of polystyrene  (PS)  or  polymethyl  methacrylate  (PMMA), with a diameter of up to 20 μ m are used as solid phase for the development of the reaction environment"
+    }
+  ],
+  "populations": [],
+  "curated": {"Size": "Micro", "Bead-Dye": "Red (CytoBead)", "Bead-Surface": "", "Produktkategorie": "Multiplexed imaging"},
+  "curated_disagreement": null,
+  "notes": "A review of the CytoBead assay with no PolyAn mention and no bead population to record. The only bead passage is the background statement quoted above -- a general claim about the field, citing three references, that beads are made of polystyrene or PMMA and go up to 20 µm. That is not a product used in a study, so populations is empty.\n\nThe verdict is polyan_unidentifiable rather than no_polyan because the assay under review is the CytoBead family, whose beads are PolyAn's (Abdukhakimova_2021, Grossmann_2016 and Scholz_2015 all describe them), and PolyAn's row here reads 'Red (CytoBead)' as it does for those papers. So PolyAn products are the subject matter; nothing in the text identifies one. Contrast Schierack_2013, where PolyAn's own row records 'n.n.' and the verdict is no_polyan.\n\nThe filename annotation 'kein PolyAn' is correct about the text and, read as a claim about the subject matter, misleading -- which is why those annotations are treated as hints."
+}

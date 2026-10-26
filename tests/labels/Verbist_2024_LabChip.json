@@ -1,0 +1,47 @@
+{
+  "document": "Verbist_2024_LabChip",
+  "doi": "10.1039/d3lc01075a",
+  "verdict": "identified",
+  "pages_read": [4],
+  "evidence": [
+    {
+      "page": 4,
+      "quote": "Yellow ( i.e. green fluorescent) and Nile Red ( i.e. red fluorescent) beads were purchased from Gentaur (Belgium) and rainbow ( i.e. green + red fluorescent) beads from PolyAn (Germany)."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": null,
+      "dye": {"raw": "rainbow ( i.e. green + red fluorescent)", "catalog": null},
+      "surface": null,
+      "format": {"raw": "beads", "catalog": null},
+      "notes": "'Rainbow' is not catalog vocabulary. The gloss 'green + red fluorescent' could point at either 'dual color' or 'multicolor', which are separate catalog values, so the dye resolves to nothing rather than to a guess. PolyAn's own annotation for the row is SCB, whose catalog products carry the dye value 'multicolor' -- which would settle it, but that is their assertion and not in the text."
+    },
+    {
+      "evidence": [0],
+      "vendor": "Gentaur",
+      "product_number": null,
+      "diameter": null,
+      "dye": {"raw": "Yellow ( i.e. green fluorescent)", "catalog": null},
+      "surface": null,
+      "format": {"raw": "beads", "catalog": null},
+      "notes": "A second supplier's product in the same sentence, and a good false-positive test: 'green fluorescent' is close to the catalog's PolyAn Green while belonging to another vendor."
+    },
+    {
+      "evidence": [0],
+      "vendor": "Gentaur",
+      "product_number": null,
+      "diameter": null,
+      "dye": {"raw": "Nile Red ( i.e. red fluorescent)", "catalog": null},
+      "surface": null,
+      "format": {"raw": "beads", "catalog": null},
+      "notes": "Nile Red is the same dye Nitta_2020's Spherotech beads use, and 'red fluorescent' is close to the catalog's PolyAn Red -- again attached to a different vendor."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "SCB", "Bead-Surface": "", "Produktkategorie": "Microfluidics/LFA"},
+  "curated_disagreement": null,
+  "notes": "One sentence, three products, two suppliers, and colour words attached to all three. The PolyAn product is the only one whose dye is unresolvable, while the two Gentaur products carry colour words that look like catalog dye values -- so a matcher keyed on colour alone gets this document exactly backwards. Only the second SCB row in the corpus after Gudbergsson_2025."
+}

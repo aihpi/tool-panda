@@ -1,0 +1,27 @@
+{
+  "document": "Pfisterer_2024_OpenBiol_14_230460_Red4 Multiplex SAV",
+  "doi": "10.1098/rsob.230460",
+  "verdict": "identified",
+  "pages_read": [12],
+  "evidence": [
+    {
+      "page": 12,
+      "quote": "Hybridoma  supernatants  were  screened  for  binding to biotinylated phosphopeptides coupled to streptavidin beads (PolyAn Red4 Multiplex Beads, Berlin, Germany) in a multiplex flow cytometry immunoassay (iQue, Intellicyt; Sartorius, Göttingen, Germany)."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": null,
+      "dye": {"raw": "PolyAn Red4 Multiplex Beads", "catalog": "PolyAn Red4"},
+      "surface": {"raw": "streptavidin", "catalog": "Streptavidin", "family": "Streptavidin", "is_3d": false},
+      "format": null,
+      "notes": "The only document of the eight hybridoma papers that names the product line rather than just the surface: 'PolyAn Red4 Multiplex Beads'. That is almost exactly the catalog title of product 10652009 -- 'Streptavidin PolyAn Red4 Multiplex Beads, 10 populations (peaks)' -- the same product Egia-Mendikute_2021 cites by number. The dye resolves to PolyAn Red4; 'Multiplex' is part of the product family name rather than a catalog attribute, so it is kept in the raw string only."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "Red4 Multiplex", "Bead-Surface": "SAV", "Produktkategorie": "Multiplexed FCM"},
+  "curated_disagreement": null,
+  "notes": "This document validates PolyAn's 'Red4 Multiplex' shorthand as a real product-line name rather than an annotator's abbreviation -- the paper writes it out in full, and the catalog uses the same words in a product title. That is worth knowing before scoring: in the seven sibling papers the same annotation appears where the text says only 'streptavidin beads', and this one shows those rows are probably naming a genuine product rather than guessing."
+}

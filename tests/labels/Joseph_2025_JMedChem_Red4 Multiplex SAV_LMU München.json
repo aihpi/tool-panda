@@ -1,0 +1,27 @@
+{
+  "document": "Joseph_2025_JMedChem_Red4 Multiplex SAV_LMU München",
+  "doi": "10.1021/acs.jmedchem.5c00457",
+  "verdict": "identified",
+  "pages_read": [17],
+  "evidence": [
+    {
+      "page": 17,
+      "quote": "Hybridoma supernatants were screened 10 days later in a flow cytometry assay (iQue, Intellicyt; Sartorius) using biotinylated peptides captured on streptavidin beads (PolyAN, Berlin) and incubated for 90 min with hybridoma supernatant and Atto-488-coupled isotype-specific monoclonal mouse-antirat IgG secondary antibodies."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": null,
+      "dye": null,
+      "surface": {"raw": "streptavidin", "catalog": "Streptavidin", "family": "Streptavidin", "is_3d": false},
+      "format": null,
+      "notes": "Surface only, spelled 'PolyAN' as in Held_2025. Atto-488 is the detection antibody's label, not a bead dye -- a fluorophore named in the same sentence as the beads and belonging to something else."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "Red4 Multiplex", "Bead-Surface": "SAV", "Produktkategorie": "Multiplexed FCM"},
+  "curated_disagreement": null,
+  "notes": "The third LMU Munich hybridoma-screening paper, with the same annotation and nearly the same sentence as Held_2025. SAV is confirmed by the text; Red4 and Micro are PolyAn's addition. Taken with Held_2025 and Gerlach_2025 this looks like one lab's standing method described three times, which makes Gerlach_2025's 3D-Carboxy the informative outlier rather than a transcription slip."
+}

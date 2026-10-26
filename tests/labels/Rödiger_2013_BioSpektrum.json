@@ -1,0 +1,27 @@
+{
+  "document": "Rödiger_2013_BioSpektrum",
+  "doi": "10.1007/s12268-013-0287",
+  "verdict": "identified",
+  "pages_read": [2],
+  "evidence": [
+    {
+      "page": 2,
+      "quote": "Thermostabile Mikropartikel (PolyAn GmbH, Berlin) aus Polymethylmethacrylat werden  über  ein  Fluoreszenzfarbstoffverhältnis (zwei Farbstoffe) und über die Größe codiert."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": null,
+      "dye": {"raw": "Fluoreszenzfarbstoffverhältnis (zwei Farbstoffe)", "catalog": "dual color"},
+      "surface": null,
+      "format": {"raw": "Mikropartikel", "catalog": "Microparticles"},
+      "notes": "The beads are 'coded by size' as well as by dye ratio, but no size is given. 'Zwei Farbstoffe' -- two dyes -- is the German form of the dual-colour coding that Grossmann_2011, Dinter_2019, Nawaz_2020 and others state in English."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "Dual-color", "Bead-Surface": "", "Produktkategorie": "Multiplexed imaging"},
+  "curated_disagreement": null,
+  "notes": "The second German-language document in the corpus after Froemmel_2011, and it needs different German vocabulary again: 'Fluoreszenzfarbstoffverhältnis' for the dye ratio and 'Thermostabile Mikropartikel ... aus Polymethylmethacrylat' for the substrate. German compounds mean the dye term is one long word rather than a phrase, so substring matching rather than token matching is what finds it. PolyAn's Dual-color annotation agrees."
+}

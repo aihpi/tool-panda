@@ -1,0 +1,41 @@
+{
+  "document": "Anyaduba_2026_ResSquare_Surface‑Engineered Primer Immobilization",
+  "doi": "10.21203/rs.3.rs-9369758/v1",
+  "verdict": "identified",
+  "pages_read": [5, 7],
+  "evidence": [
+    {
+      "page": 5,
+      "quote": "To  achieve  this,  the fluorescence intensity of COOH-derivatized PMMA beads (PolyAn, GmbH) functionalized with Cy5-O (ref. Table 2) was visually compared before and after a hybridization protocol to Cy5-O FRET pair."
+    },
+    {
+      "page": 7,
+      "quote": "To validate this, carboxyl-derivatized paramagnetic beads (Magnabind, ThermoScientific) was used."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": null,
+      "dye": null,
+      "surface": {"raw": "COOH-derivatized", "catalog": null, "family": "Carboxy", "is_3d": null},
+      "format": {"raw": "PMMA beads", "catalog": null},
+      "notes": "'COOH-derivatized' is the chemical formula rather than the trade name -- the vocabulary the extractor needs is 'COOH' as a synonym for the Carboxy family. Whether the plain or 3D product was used is not stated. No diameter anywhere in the paper for the PolyAn beads, so this is a surface-only identification."
+    },
+    {
+      "evidence": [1],
+      "vendor": "Thermo Fisher Scientific",
+      "product_number": null,
+      "diameter": null,
+      "dye": null,
+      "surface": {"raw": "carboxyl-derivatized", "catalog": null, "family": "Carboxy", "is_3d": null},
+      "format": null,
+      "notes": "MagnaBind paramagnetic beads again, and the paper attributes them to 'ThermoScientific' here and 'ThermoFisher' on pages 6 and 8 -- the same supplier under two names. Recorded so the extractor can be scored on not attributing this carboxyl chemistry to PolyAn."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "TP", "Bead-Surface": "CAR", "Produktkategorie": "Microscopy"},
+  "curated_disagreement": null,
+  "notes": "The companion paper to Anyaduba_2026_ResSquare_Particle-based Biosensing, with the same two suppliers and the same carboxyl wording. PolyAn's CAR annotation agrees with the paper; their Micro and TP annotations state a format and a dye the text never gives. Format is recorded with catalog null because 'PMMA beads' names the substrate, not micron vs submicron."
+}

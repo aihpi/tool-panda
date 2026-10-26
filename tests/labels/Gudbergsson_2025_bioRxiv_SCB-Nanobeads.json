@@ -1,0 +1,412 @@
+{
+  "document": "Gudbergsson_2025_bioRxiv_SCB-Nanobeads",
+  "doi": "10.64898/2025.12.15.694348",
+  "verdict": "identified",
+  "pages_read": [
+    3,
+    9,
+    13,
+    22,
+    30
+  ],
+  "evidence": [
+    {
+      "page": 3,
+      "quote": "20812125 | PolyAn | PMMA | SCB250416AM4 - SCB (4 peaks) - Carboxy | 100 - 150 | x 10.000 | 20812225 | PolyAn | PMMA | SCB250416BM4 - SCB (4 peaks) - Carboxy | 201 - 250 | x 1000 | 20812500 | PolyAn | PMMA | SCB250416CM4 - SCB (4 peaks) - Carboxy | 475 - 525 | x 1000"
+    },
+    {
+      "page": 3,
+      "quote": "- | PolyAn | PMMA | SCB 0 (Single fluorescence peak) - blank | 120 | x 10.000 | - | PolyAn | PMMA | SCB 10 (Single fluorescence peak) | 120 | x 10.000 | - | PolyAn | PMMA | SCB 50 (Single fluorescence peak) | 120 | x 10.000 | - | PolyAn | PMMA | SCB 500 (Single fluorescence peak) | 150 | x 10.000"
+    },
+    {
+      "page": 3,
+      "quote": "- | PolyAn | PMMA | SCB 0 (Single fluorescence peak) - blank | 220 | x 1000 | - | PolyAn | PMMA | SCB 10 (Single fluorescence peak) | 240 | x 1000 | - | PolyAn | PMMA | SCB 50 (Single fluorescence peak) | 230 | x 1000"
+    },
+    {
+      "page": 3,
+      "quote": "- | PolyAn | PMMA | SCB 0 (Single fluorescence peak) - blank | 470 | x 1000 | - | PolyAn | PMMA | SCB 10 (Single fluorescence peak) | 490 | x 1000 | - | PolyAn | PMMA | SCB 50 (Single fluorescence peak) | 500 | x 1000 | NFPPS- 0152-5 | Spherotech | PS | Single fluorescence peak | 130 | x 10"
+    },
+    {
+      "page": 9,
+      "quote": "We next examined  polymethyl  methacrylate  (PMMA)  beads  produced  by  PolyAn,  available  in  varying fluorescence intensities (SCB 0 to SCB 500, arbitrary unit) and multiple sizes."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [
+        0
+      ],
+      "vendor": "PolyAn",
+      "product_number": {
+        "raw": "20812125",
+        "catalog": "20812125"
+      },
+      "diameter": {
+        "raw": "100 - 150",
+        "catalog": "100-150 nm"
+      },
+      "dye": {
+        "raw": "SCB (4 peaks)",
+        "catalog": null
+      },
+      "surface": {
+        "raw": "Carboxy",
+        "catalog": "Carboxy",
+        "family": "Carboxy",
+        "is_3d": false
+      },
+      "format": {
+        "raw": "PMMA",
+        "catalog": "Submicron particles"
+      },
+      "notes": "Batch SCB250416AM4. The product number resolves to a real catalog product whose title is '100-150 nm, Carboxy, Spectrum Calibration Nanobeads, 4 populations (peaks)' -- so the stated diameter, surface and peak count all agree with the number. Surface is pinned to the plain variant here rather than left unknown, because the table reproduces PolyAn's own product description, where 'Carboxy' is the product name and not a loose chemical descriptor; contrast Gruner_2014's 'Carboxylated', which is."
+    },
+    {
+      "evidence": [
+        0
+      ],
+      "vendor": "PolyAn",
+      "product_number": {
+        "raw": "20812225",
+        "catalog": "20812225"
+      },
+      "diameter": {
+        "raw": "201 - 250",
+        "catalog": "201-250 nm"
+      },
+      "dye": {
+        "raw": "SCB (4 peaks)",
+        "catalog": null
+      },
+      "surface": {
+        "raw": "Carboxy",
+        "catalog": "Carboxy",
+        "family": "Carboxy",
+        "is_3d": false
+      },
+      "format": {
+        "raw": "PMMA",
+        "catalog": "Submicron particles"
+      },
+      "notes": "Batch SCB250416BM4."
+    },
+    {
+      "evidence": [
+        0
+      ],
+      "vendor": "PolyAn",
+      "product_number": {
+        "raw": "20812500",
+        "catalog": "20812500"
+      },
+      "diameter": {
+        "raw": "475 - 525",
+        "catalog": "475-525 nm"
+      },
+      "dye": {
+        "raw": "SCB (4 peaks)",
+        "catalog": null
+      },
+      "surface": {
+        "raw": "Carboxy",
+        "catalog": "Carboxy",
+        "family": "Carboxy",
+        "is_3d": false
+      },
+      "format": {
+        "raw": "PMMA",
+        "catalog": "Submicron particles"
+      },
+      "notes": "Batch SCB250416CM4."
+    },
+    {
+      "evidence": [
+        1,
+        4
+      ],
+      "vendor": "PolyAn",
+      "product_number": {
+        "raw": null,
+        "catalog": null,
+        "oem_series": "20802125",
+        "oem_series_note": "PolyAn (DG): single-population SCB beads come from the 20802xxx series. 20802125=100-150nm, 20802225=201-250nm, 20802500=475-525nm. 4-pop mixes=208512xxx, 2-pop mixes=208522xxx."
+      },
+      "diameter": {
+        "raw": "120",
+        "catalog": "100-150 nm"
+      },
+      "dye": {
+        "raw": "SCB 0 (Single fluorescence peak) - blank",
+        "catalog": null
+      },
+      "surface": null,
+      "format": {
+        "raw": "PMMA",
+        "catalog": "Submicron particles"
+      },
+      "notes": "The ten single-peak beads carry no catalogue number, so they are identified by intensity level and diameter only. 120 nm falls inside exactly one catalog interval."
+    },
+    {
+      "evidence": [
+        1,
+        4
+      ],
+      "vendor": "PolyAn",
+      "product_number": {
+        "raw": null,
+        "catalog": null,
+        "oem_series": "20802125",
+        "oem_series_note": "PolyAn (DG): single-population SCB beads come from the 20802xxx series. 20802125=100-150nm, 20802225=201-250nm, 20802500=475-525nm. 4-pop mixes=208512xxx, 2-pop mixes=208522xxx."
+      },
+      "diameter": {
+        "raw": "120",
+        "catalog": "100-150 nm"
+      },
+      "dye": {
+        "raw": "SCB 10 (Single fluorescence peak)",
+        "catalog": null
+      },
+      "surface": null,
+      "format": {
+        "raw": "PMMA",
+        "catalog": "Submicron particles"
+      },
+      "notes": "Same diameter as SCB 0 and SCB 50; the intensity level is what distinguishes them, and the catalog vocabulary has no field for it."
+    },
+    {
+      "evidence": [
+        1,
+        4
+      ],
+      "vendor": "PolyAn",
+      "product_number": {
+        "raw": null,
+        "catalog": null,
+        "oem_series": "20802125",
+        "oem_series_note": "PolyAn (DG): single-population SCB beads come from the 20802xxx series. 20802125=100-150nm, 20802225=201-250nm, 20802500=475-525nm. 4-pop mixes=208512xxx, 2-pop mixes=208522xxx."
+      },
+      "diameter": {
+        "raw": "120",
+        "catalog": "100-150 nm"
+      },
+      "dye": {
+        "raw": "SCB 50 (Single fluorescence peak)",
+        "catalog": null
+      },
+      "surface": null,
+      "format": {
+        "raw": "PMMA",
+        "catalog": "Submicron particles"
+      },
+      "notes": null
+    },
+    {
+      "evidence": [
+        1,
+        4
+      ],
+      "vendor": "PolyAn",
+      "product_number": {
+        "raw": null,
+        "catalog": null,
+        "oem_series": "20802125",
+        "oem_series_note": "PolyAn (DG): single-population SCB beads come from the 20802xxx series. 20802125=100-150nm, 20802225=201-250nm, 20802500=475-525nm. 4-pop mixes=208512xxx, 2-pop mixes=208522xxx."
+      },
+      "diameter": {
+        "raw": "150",
+        "catalog": "100-150 nm"
+      },
+      "dye": {
+        "raw": "SCB 500 (Single fluorescence peak)",
+        "catalog": null
+      },
+      "surface": null,
+      "format": {
+        "raw": "PMMA",
+        "catalog": "Submicron particles"
+      },
+      "notes": "150 nm is the upper bound of the 100-150 nm interval and outside 151-200 nm, so it still resolves uniquely."
+    },
+    {
+      "evidence": [
+        2,
+        4
+      ],
+      "vendor": "PolyAn",
+      "product_number": {
+        "raw": null,
+        "catalog": null,
+        "oem_series": "20802225",
+        "oem_series_note": "PolyAn (DG): single-population SCB beads come from the 20802xxx series. 20802125=100-150nm, 20802225=201-250nm, 20802500=475-525nm. 4-pop mixes=208512xxx, 2-pop mixes=208522xxx."
+      },
+      "diameter": {
+        "raw": "220",
+        "catalog": "201-250 nm"
+      },
+      "dye": {
+        "raw": "SCB 0 (Single fluorescence peak) - blank",
+        "catalog": null
+      },
+      "surface": null,
+      "format": {
+        "raw": "PMMA",
+        "catalog": "Submicron particles"
+      },
+      "notes": null
+    },
+    {
+      "evidence": [
+        2,
+        4
+      ],
+      "vendor": "PolyAn",
+      "product_number": {
+        "raw": null,
+        "catalog": null,
+        "oem_series": "20802225",
+        "oem_series_note": "PolyAn (DG): single-population SCB beads come from the 20802xxx series. 20802125=100-150nm, 20802225=201-250nm, 20802500=475-525nm. 4-pop mixes=208512xxx, 2-pop mixes=208522xxx."
+      },
+      "diameter": {
+        "raw": "240",
+        "catalog": "201-250 nm"
+      },
+      "dye": {
+        "raw": "SCB 10 (Single fluorescence peak)",
+        "catalog": null
+      },
+      "surface": null,
+      "format": {
+        "raw": "PMMA",
+        "catalog": "Submicron particles"
+      },
+      "notes": null
+    },
+    {
+      "evidence": [
+        2,
+        4
+      ],
+      "vendor": "PolyAn",
+      "product_number": {
+        "raw": null,
+        "catalog": null,
+        "oem_series": "20802225",
+        "oem_series_note": "PolyAn (DG): single-population SCB beads come from the 20802xxx series. 20802125=100-150nm, 20802225=201-250nm, 20802500=475-525nm. 4-pop mixes=208512xxx, 2-pop mixes=208522xxx."
+      },
+      "diameter": {
+        "raw": "230",
+        "catalog": "201-250 nm"
+      },
+      "dye": {
+        "raw": "SCB 50 (Single fluorescence peak)",
+        "catalog": null
+      },
+      "surface": null,
+      "format": {
+        "raw": "PMMA",
+        "catalog": "Submicron particles"
+      },
+      "notes": null
+    },
+    {
+      "evidence": [
+        3,
+        4
+      ],
+      "vendor": "PolyAn",
+      "product_number": {
+        "raw": null,
+        "catalog": null,
+        "oem_series": "20802500",
+        "oem_series_note": "PolyAn (DG): single-population SCB beads come from the 20802xxx series. 20802125=100-150nm, 20802225=201-250nm, 20802500=475-525nm. 4-pop mixes=208512xxx, 2-pop mixes=208522xxx."
+      },
+      "diameter": {
+        "raw": "470",
+        "catalog": "451-500 nm"
+      },
+      "dye": {
+        "raw": "SCB 0 (Single fluorescence peak) - blank",
+        "catalog": null
+      },
+      "surface": null,
+      "format": {
+        "raw": "PMMA",
+        "catalog": "Submicron particles"
+      },
+      "notes": "470 nm is below the 475-525 nm interval, so it resolves to 451-500 nm alone -- unlike the next two populations."
+    },
+    {
+      "evidence": [
+        3,
+        4
+      ],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {
+        "raw": "490",
+        "catalog": null
+      },
+      "dye": {
+        "raw": "SCB 10 (Single fluorescence peak)",
+        "catalog": null
+      },
+      "surface": null,
+      "format": {
+        "raw": "PMMA",
+        "catalog": "Submicron particles"
+      },
+      "notes": "490 nm falls inside TWO catalog intervals, 451-500 nm and 475-525 nm, which overlap between 475 and 500. So a stated point diameter does not always resolve to one catalog value, and catalog stays null rather than picking a side. This is a property of the catalog itself, not of the paper."
+    },
+    {
+      "evidence": [
+        3,
+        4
+      ],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {
+        "raw": "500",
+        "catalog": null
+      },
+      "dye": {
+        "raw": "SCB 50 (Single fluorescence peak)",
+        "catalog": null
+      },
+      "surface": null,
+      "format": {
+        "raw": "PMMA",
+        "catalog": "Submicron particles"
+      },
+      "notes": "Also inside both 451-500 nm and 475-525 nm."
+    },
+    {
+      "evidence": [
+        3
+      ],
+      "vendor": "Spherotech",
+      "product_number": {
+        "raw": "NFPPS- 0152-5",
+        "catalog": null
+      },
+      "diameter": {
+        "raw": "130",
+        "catalog": null
+      },
+      "dye": {
+        "raw": "Single fluorescence peak",
+        "catalog": null
+      },
+      "surface": null,
+      "format": null,
+      "notes": "Polystyrene beads from a second supplier, in the same table and described in the same wording as PolyAn's ('Single fluorescence peak'). Polystyrene is not PMMA, so the diameter must not be resolved against PolyAn's catalog even though 130 nm would fall inside 100-150 nm. The paper also uses NanoVIS polystyrene beads from Beckman Coulter and silica beads from Thermo Scientific."
+    }
+  ],
+  "curated": {
+    "Size": "Nano",
+    "Bead-Dye": "SCB",
+    "Bead-Surface": "",
+    "Produktkategorie": "FCM"
+  },
+  "curated_disagreement": null,
+  "notes": "The richest document in the corpus: a reagent table giving manufacturer, material, product description and diameter per row, with catalogue numbers on three of thirteen PolyAn products. It also answers an open question from bibliography.py -- SCB is Spectrum Calibration Nanobeads, which is the catalog's own Category for products 20812125, 20812225 and 20812500, and the number 0/10/50/500 is a fluorescence intensity level. PolyAn's Bead-Dye annotation for the row reads 'SCB', so their shorthand is the product line.\n\nThree things here are worth building against. Table rows are the highest-value evidence shape in the corpus and are exactly what a page-level text reader flattens; the diameter column holds bare numbers whose unit lives in the header ('Bead diameter (nm)'); and the catalog's submicron intervals overlap, so 490 nm and 500 nm each match two of them and cannot be resolved to one product.\n\nFour suppliers appear in this paper (PolyAn, Spherotech, Beckman Coulter, Thermo Scientific) across three materials, which makes it the strongest test of vendor and substrate discrimination. PolyAn (DG) answered question 3: the single-peak SCB products come from the 20802xxx series (20802125/20802225/20802500 for the three size classes). The numbered reagent-table products (20812125/20812225/20812500) are the 4-population mixes (208512xxx pattern)."
+}

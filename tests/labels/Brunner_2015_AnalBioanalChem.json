@@ -1,0 +1,28 @@
+{
+  "document": "Brunner_2015_AnalBioanalChem",
+  "doi": "10.1007/s00216-014-8450-z",
+  "verdict": "polyan_non_bead",
+  "pages_read": [1, 2, 3, 9],
+  "evidence": [
+    {
+      "page": 3,
+      "quote": "The dyes, ' PolyAn-Green ' (PA-Green) and ' PolyAn-Red ' (PA-Red) from PolyAn GmbH, were dissolved and studied in N -butyl acetate purchased from Fisher Scientific GmbH."
+    },
+    {
+      "page": 3,
+      "quote": "Solid polymer-based matrices to embed our dyes were prepared by PolyAn GmbH from a methylethyl -methacrylate copolymer dissolved in a mixture of ethyl lactate and butyl acetate."
+    },
+    {
+      "page": 9,
+      "quote": "These slides consist of different well-defined quadratic areas (6 mm×6 mm) which First studies with such a microstructured calibration device prepared by PolyAn GmbH are depicted in Fig."
+    },
+    {
+      "page": 1,
+      "quote": "Schedler PolyAn GmbH, Rudolf-Baschant-Straße 2, 13086 Berlin, Germany"
+    }
+  ],
+  "populations": [],
+  "curated": {"Size": "---", "Bead-Dye": "Dyes only (Green, Red)", "Bead-Surface": "", "Produktkategorie": "---"},
+  "curated_disagreement": null,
+  "notes": "PolyAn products are used throughout, but none of them is a bead: the paper studies the PolyAn-Green and PolyAn-Red dyes in solution and on calibration slides PolyAn made, for microarray fluorescence calibration. There is no bead population to find, so the correct extraction is an empty one -- and reporting this as 'no PolyAn' would be wrong, which is what the polyan_non_bead verdict is for. PolyAn's own annotation agrees: 'Dyes only (Green, Red)', with Size and Produktkategorie both '---'.\n\nTwo things here matter to the extractor. The dye names are hyphenated ('PolyAn-Green', 'PolyAn-Red') where the catalog writes them with a space ('PolyAn Green', 'PolyAn Red'), so a literal match fails. And quote 3 is an author affiliation, not a product mention: a PolyAn co-author (Uwe Schedler, who is PolyAn's managing director) means the vendor string appears in the author list, the affiliations and the conflict-of-interest statement. Requiring the vendor name near a bead word is therefore not enough on its own; several occurrences of 'PolyAn' in this corpus are bylines."
+}

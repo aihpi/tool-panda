@@ -1,0 +1,20 @@
+{
+  "document": "Tavernaro_2025_ACSMeasSci_Potentiometric Titration",
+  "doi": "10.1021/acsmeasuresciau.5c00062",
+  "verdict": "polyan_non_bead",
+  "pages_read": [7, 11],
+  "evidence": [
+    {
+      "page": 7,
+      "quote": "Subsequently, we performed a bilateral comparison for selected aminated SiO2 NPs (see Figure 4b gray bars, and in SI Figure S11) with an industrial producer of surface functionalized NMs, the company PolyAn. This company, like many SMEs, uses optical assays and conductometry to determine the amount of surface FGs for production and quality control of their products."
+    },
+    {
+      "page": 11,
+      "quote": "Uwe Schedler -PolyAn, 12681 Berlin, Germany; orcid.org/0000-0001-9178-3466"
+    }
+  ],
+  "populations": [],
+  "curated": {"Size": "---", "Bead-Dye": "---", "Bead-Surface": "---", "Produktkategorie": "FG Quantification"},
+  "curated_disagreement": null,
+  "notes": "PolyAn appears here as a participating laboratory, not as a bead supplier. The paper is an inter-laboratory comparison of potentiometric titration for quantifying surface functional groups, and PolyAn ran one arm of it -- the text calls them 'an industrial producer of surface functionalized NMs' and reports RSDs 'for the PolyAn operator'. The particles measured are aminated silica and porous silicon, not PMMA beads.\n\nSo there is no bead population to find, which is what polyan_non_bead records -- the second such document after Brunner_2015. PolyAn's own row agrees emphatically: Size, Bead-Dye and Bead-Surface are all '---', and only Produktkategorie is filled, with 'FG Quantification'.\n\nUwe Schedler of PolyAn is a co-author and further PolyAn staff are thanked in the acknowledgements, so the vendor name occurs several times without ever naming a product."
+}

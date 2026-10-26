@@ -1,0 +1,53 @@
+{
+  "document": "Lin_2024_SciReports",
+  "doi": "10.1038/s41598-024-52966-9",
+  "verdict": "identified",
+  "pages_read": [8, 12],
+  "evidence": [
+    {
+      "page": 8,
+      "quote": "Fluorescent beads with reference lifetimes of 1.7, 2.7, and 5.5 ns are adopted as sample (PolyAn GmbH, 11000006, 11010006, and 11020006) 48 . The beads have a 3D-carboxy surface, with a diameter of 6.5 μm. The excitation wavelength is around 488 nm and the emission spectra are 602-800 nm, 545-800 nm, and 559-718 nm, respectively."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": {"raw": "11000006", "catalog": "11000006"},
+      "diameter": {"raw": "6.5 μm", "catalog": "6.5 µm"},
+      "dye": null,
+      "surface": {"raw": "3D-carboxy", "catalog": "3D-Carboxy", "family": "Carboxy", "is_3d": true},
+      "format": {"raw": "beads", "catalog": "Microparticles"},
+      "spectra": {"raw": "excitation around 488 nm, emission spectrum 602-800 nm"},
+      "lifetime": {"raw": "1.7 ns"},
+      "notes": "The most completely specified population in the corpus: product number, diameter, surface, lifetime and emission range are all stated, and every one of them agrees with catalog product 11000006 (FLT_1.7ns, 6.5 µm, 3D-Carboxy). The emission range 602-800 nm also matches Kage_2018's measurement of the same product."
+    },
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": {"raw": "11010006", "catalog": "11010006"},
+      "diameter": {"raw": "6.5 μm", "catalog": "6.5 µm"},
+      "dye": null,
+      "surface": {"raw": "3D-carboxy", "catalog": "3D-Carboxy", "family": "Carboxy", "is_3d": true},
+      "format": {"raw": "beads", "catalog": "Microparticles"},
+      "spectra": {"raw": "excitation around 488 nm, emission spectrum 545-800 nm"},
+      "lifetime": {"raw": "2.7 ns"},
+      "notes": "FLT_2.7ns. This is the number Kanno_2024 miscites as 11001006."
+    },
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": {"raw": "11020006", "catalog": "11020006"},
+      "diameter": {"raw": "6.5 μm", "catalog": "6.5 µm"},
+      "dye": null,
+      "surface": {"raw": "3D-carboxy", "catalog": "3D-Carboxy", "family": "Carboxy", "is_3d": true},
+      "format": {"raw": "beads", "catalog": "Microparticles"},
+      "spectra": {"raw": "excitation around 488 nm, emission spectrum 559-718 nm"},
+      "lifetime": {"raw": "5.5 ns"},
+      "notes": "FLT_5.5ns, miscited by Kanno_2024 as 11002006."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "FLT", "Bead-Surface": "", "Produktkategorie": "FLIM / LT-FCM"},
+  "curated_disagreement": null,
+  "notes": "The reference document for the FLT family. It cites the same three products as Kanno_2024 with the digits in the correct order, which is what establishes that Kanno's 11001006 and 11002006 are transpositions rather than products missing from the catalog. It also states the surface as 3D-carboxy, confirming what the catalog says about all four FLT products and what neither Kanno_2024 nor Knight_2026 mention.\n\nA good positive control: an extractor should reach all three products here from the numbers alone, and reach the same three from lifetime, surface and diameter independently. Note the paper also cites PolyAn's product web page in its reference list, as Kim_2025 does."
+}

@@ -1,0 +1,51 @@
+{
+  "document": "Brock_2024_FrontImmun",
+  "doi": "10.3389/fimmu.2024.1258119",
+  "verdict": "identified",
+  "pages_read": [
+    3,
+    7
+  ],
+  "evidence": [
+    {
+      "page": 3,
+      "quote": "Cells were treated with biotin anti-CD3 (553060, BD Biosciences)/anti-CD28 (553296, BD Biosciences) coated transparent streptavidin beads (TP190902KOM5, PolyAn) for either 7.5 min or 15 min."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [
+        0
+      ],
+      "vendor": "PolyAn",
+      "product_number": {
+        "raw": "TP190902KOM5",
+        "catalog": null
+      },
+      "diameter": null,
+      "dye": {
+        "raw": "transparent",
+        "catalog": "transparent"
+      },
+      "surface": {
+        "raw": "streptavidin",
+        "catalog": "Streptavidin",
+        "family": "Streptavidin",
+        "is_3d": false
+      },
+      "format": {
+        "raw": "transparent streptavidin beads",
+        "catalog": "Microparticles"
+      },
+      "notes": "The product number is a fourth written form beyond the three the handoff lists: not eight digits in any separator arrangement, but what looks like a custom-order code -- 'TP' then a date 190902 then 'KOM5'. It is not decomposable and resolves to nothing, so catalog is null. An eight-digit matcher will not see it at all, which is the right outcome; guessing at it would be worse. PolyAn (DG) confirmed: context implies Microbeads; curated Size is Micro."
+    }
+  ],
+  "curated": {
+    "Size": "Micro",
+    "Bead-Dye": "TP",
+    "Bead-Surface": "SAV",
+    "Produktkategorie": "Microscopy"
+  },
+  "curated_disagreement": null,
+  "notes": "This document answers one of the open questions for PolyAn: TP almost certainly means transparent. The product code begins 'TP' and the same sentence calls the beads 'transparent', and PolyAn's Bead-Dye cell for this row reads 'TP'. That is now two independent supports rather than the single inference recorded in bibliography.py, but it is still evidence rather than confirmation, so the shorthand table stays unchanged until PolyAn says so. Their SAV annotation matches the paper exactly."
+}

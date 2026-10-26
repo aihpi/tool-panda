@@ -1,0 +1,27 @@
+{
+  "document": "Riemenschneider_2023_ActaNeropathologica_3D-ALD-Beads",
+  "doi": "10.1186/s40478-023-01592-z",
+  "verdict": "identified",
+  "pages_read": [7],
+  "evidence": [
+    {
+      "page": 7,
+      "quote": "recombinant TDP-43-MBP-His6 fusion protein was captured  to  3D-Aldehyde  beads  (PolyAN,  Germany)  and incubated  for  90  min  with  hybridoma  supernatant  and Atto  488-coupled  isotype-specific  monoclonal  rat  antimouse IgG secondary antibodies."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": null,
+      "dye": null,
+      "surface": {"raw": "3D-Aldehyde", "catalog": "3D-Aldehyde", "family": "Aldehyde", "is_3d": true},
+      "format": null,
+      "notes": "The catalog value written verbatim, hyphen and capitalisation included -- as in Gerlach_2025's '3D-Carboxy' and unlike Kreft_2022's run-together '3Daldehyde'. Surface only."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "Red4 Multiplex", "Bead-Surface": "ALD", "Produktkategorie": "Multiplexed FCM"},
+  "curated_disagreement": null,
+  "notes": "This document is the one that complicates the Gerlach_2025 and Kreft_2022 disagreements, and it is worth reading alongside them.\n\nIt is another hybridoma-screening paper of the same family, and PolyAn's annotation for it says Bead-Surface ALD -- correctly filed, and correctly matching a paper that states 3D-Aldehyde rather than streptavidin. So PolyAn's rows are not uniformly the customer's usual product: here they recorded the paper's actual surface, departing from the SAV they gave the seven sibling papers. That makes Gerlach_2025 (paper says 3D-Carboxy, row says SAV) and Kreft_2022 (paper says 3D-Aldehyde, row says SAV) look more like individual errors than a systematic convention, and it strengthens the case for asking about those two specifically rather than discounting the whole column.\n\nTheir Red4 Multiplex dye annotation is not stated in the paper. Note also that ALD is one of the ambiguous shorthands, but here the text pins the 3D variant, so the ambiguity does not bite."
+}

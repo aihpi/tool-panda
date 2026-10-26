@@ -1,0 +1,121 @@
+{
+  "document": "Liebsch_2017_Microchim Acta",
+  "doi": "10.1007/s00604-017-2088-4",
+  "verdict": "identified",
+  "pages_read": [3, 5, 12],
+  "evidence": [
+    {
+      "page": 5,
+      "quote": "A set of 10 different polymethylmethacrylate microbead populations containing beads (appr. 10.000 beads per population) varying in size (diameters between 9 and 17 μ m) and proportion of encoded fluorescence dyes (PolyAn GmbH, Berlin, Germany, www.poly-an.de) were used [14]."
+    },
+    {
+      "page": 12,
+      "quote": "Uwe Schedler has a management role and is a shareholder of PolyAn GmbH. This company is a supplier for diagnostic manufacturers."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "between 9 and 17 μm", "catalog": null},
+      "dye": {"raw": "proportion of encoded fluorescence dyes", "catalog": "dual color"},
+      "surface": null,
+      "format": {"raw": "microbead", "catalog": "Microparticles"},
+      "notes": "A band across the ten populations, not one product's diameter. Six catalog values fall inside 9-17 µm (9, 10, 11, 12, 15, 16 µm) and the paper attributes none of them to a specific population, so catalog is null. Protein G is used as an adapter protein for the antisera but is coupled by the authors, so it is not the product surface -- the paper states no PolyAn surface at all."
+    },
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "between 9 and 17 μm", "catalog": null},
+      "dye": {"raw": "proportion of encoded fluorescence dyes", "catalog": "dual color"},
+      "surface": null,
+      "format": {"raw": "microbead", "catalog": "Microparticles"},
+      "notes": "Second of ten."
+    },
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "between 9 and 17 μm", "catalog": null},
+      "dye": {"raw": "proportion of encoded fluorescence dyes", "catalog": "dual color"},
+      "surface": null,
+      "format": {"raw": "microbead", "catalog": "Microparticles"},
+      "notes": "Third of ten."
+    },
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "between 9 and 17 μm", "catalog": null},
+      "dye": {"raw": "proportion of encoded fluorescence dyes", "catalog": "dual color"},
+      "surface": null,
+      "format": {"raw": "microbead", "catalog": "Microparticles"},
+      "notes": "Fourth of ten."
+    },
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "between 9 and 17 μm", "catalog": null},
+      "dye": {"raw": "proportion of encoded fluorescence dyes", "catalog": "dual color"},
+      "surface": null,
+      "format": {"raw": "microbead", "catalog": "Microparticles"},
+      "notes": "Fifth of ten."
+    },
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "between 9 and 17 μm", "catalog": null},
+      "dye": {"raw": "proportion of encoded fluorescence dyes", "catalog": "dual color"},
+      "surface": null,
+      "format": {"raw": "microbead", "catalog": "Microparticles"},
+      "notes": "Sixth of ten."
+    },
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "between 9 and 17 μm", "catalog": null},
+      "dye": {"raw": "proportion of encoded fluorescence dyes", "catalog": "dual color"},
+      "surface": null,
+      "format": {"raw": "microbead", "catalog": "Microparticles"},
+      "notes": "Seventh of ten."
+    },
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "between 9 and 17 μm", "catalog": null},
+      "dye": {"raw": "proportion of encoded fluorescence dyes", "catalog": "dual color"},
+      "surface": null,
+      "format": {"raw": "microbead", "catalog": "Microparticles"},
+      "notes": "Eighth of ten."
+    },
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "between 9 and 17 μm", "catalog": null},
+      "dye": {"raw": "proportion of encoded fluorescence dyes", "catalog": "dual color"},
+      "surface": null,
+      "format": {"raw": "microbead", "catalog": "Microparticles"},
+      "notes": "Ninth of ten."
+    },
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "between 9 and 17 μm", "catalog": null},
+      "dye": {"raw": "proportion of encoded fluorescence dyes", "catalog": "dual color"},
+      "surface": null,
+      "format": {"raw": "microbead", "catalog": "Microparticles"},
+      "notes": "Tenth of ten."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "Dual-color", "Bead-Surface": "", "Produktkategorie": "Multiplexed imaging"},
+  "curated_disagreement": null,
+  "notes": "The largest population count stated collectively in the corpus. Another VideoScan multiplex paper in the Grossmann/Dinter/Froemmel line, and a fifth document where PolyAn appears as an author affiliation and in a competing-interests statement as well as in the reagent sentence. The reagent sentence also contains the vendor's web address, so 'poly-an.de' is worth adding to the vendor patterns alongside 'PolyAn' and 'PolyAN'."
+}

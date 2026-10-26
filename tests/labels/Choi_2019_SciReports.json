@@ -1,0 +1,75 @@
+{
+  "document": "Choi_2019_SciReports",
+  "doi": "10.1038/s41598-019-41136-x",
+  "verdict": "identified",
+  "pages_read": [2, 3, 5, 6],
+  "evidence": [
+    {
+      "page": 5,
+      "quote": "Microbeads (size range 11.5-14 μ m) stained with two fluorescent dyes (PolyAn GmbH), or encoding dyes, with different ratios were prepared according to previously described methods 36 ."
+    },
+    {
+      "page": 3,
+      "quote": "Once all the microbeads were functionalised with target capture, target, and reporter, the five microbead populations were mixed together in one microwell for VideoScan measurements."
+    },
+    {
+      "page": 6,
+      "quote": "Streptavidin coated microbeads were loaded with biotinylated oligonucleotides complementary to the target sequence (capture oligonucleotide)."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0, 1, 2],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "11.5-14 μm", "catalog": null},
+      "dye": {"raw": "two fluorescent dyes ... with different ratios", "catalog": "dual color"},
+      "surface": {"raw": "Streptavidin coated", "catalog": "Streptavidin", "family": "Streptavidin", "is_3d": false},
+      "format": {"raw": "Microbeads", "catalog": "Microparticles"},
+      "notes": "The paper states five populations but describes them only collectively, so all five carry identical attributes here and nothing distinguishes them. '11.5-14 μm' is a band across the five, not one product's diameter -- the catalog's 12 µm is the only legal value inside it, but choosing that would assert a diameter the paper never gave for any individual population, so catalog stays null. Who applied the streptavidin is unclear: the cited method (ref 36) concerns quantifying carboxyl groups on a bead surface, which would make the PolyAn product carboxylated with streptavidin added by the authors. PolyAn's own annotation says SAV, favouring pre-coated. Recorded as the paper describes the beads, with the question left open."
+    },
+    {
+      "evidence": [1],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "11.5-14 μm", "catalog": null},
+      "dye": {"raw": "two fluorescent dyes ... with different ratios", "catalog": "dual color"},
+      "surface": {"raw": "Streptavidin coated", "catalog": "Streptavidin", "family": "Streptavidin", "is_3d": false},
+      "format": {"raw": "Microbeads", "catalog": "Microparticles"},
+      "notes": "Second of five; see the first population."
+    },
+    {
+      "evidence": [1],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "11.5-14 μm", "catalog": null},
+      "dye": {"raw": "two fluorescent dyes ... with different ratios", "catalog": "dual color"},
+      "surface": {"raw": "Streptavidin coated", "catalog": "Streptavidin", "family": "Streptavidin", "is_3d": false},
+      "format": {"raw": "Microbeads", "catalog": "Microparticles"},
+      "notes": "Third of five."
+    },
+    {
+      "evidence": [1],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "11.5-14 μm", "catalog": null},
+      "dye": {"raw": "two fluorescent dyes ... with different ratios", "catalog": "dual color"},
+      "surface": {"raw": "Streptavidin coated", "catalog": "Streptavidin", "family": "Streptavidin", "is_3d": false},
+      "format": {"raw": "Microbeads", "catalog": "Microparticles"},
+      "notes": "Fourth of five."
+    },
+    {
+      "evidence": [1],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "11.5-14 μm", "catalog": null},
+      "dye": {"raw": "two fluorescent dyes ... with different ratios", "catalog": "dual color"},
+      "surface": {"raw": "Streptavidin coated", "catalog": "Streptavidin", "family": "Streptavidin", "is_3d": false},
+      "format": {"raw": "Microbeads", "catalog": "Microparticles"},
+      "notes": "Fifth of five."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "Dual-color", "Bead-Surface": "SAV", "Produktkategorie": "Multiplexed imaging"},
+  "curated_disagreement": null,
+  "notes": "Five populations are recorded because the paper counts them, even though it gives no per-population attribute -- the count is itself an observation. Where a paper's 'N populations' are instead dye-ratio variants of one catalog product (Atiyas_2025, Egia-Mendikute_2021), they are recorded as one population, because the population is the product. All three of PolyAn's annotations agree with the paper."
+}

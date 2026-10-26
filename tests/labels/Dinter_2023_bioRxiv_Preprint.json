@@ -1,0 +1,89 @@
+{
+  "document": "Dinter_2023_bioRxiv_Preprint",
+  "doi": "10.1101/2023.01.10.523433",
+  "verdict": "identified",
+  "pages_read": [1, 2, 7],
+  "evidence": [
+    {
+      "page": 2,
+      "quote": "Microbeads were provided by PolyAn GmbH, Berlin, Germany."
+    },
+    {
+      "page": 2,
+      "quote": "We used six different poly(methylmethacrylat) (PMMA) microbead populations. Microbeads were coded with two fluorescence dyes (Rhodamine 6G and Coumarin 6) and different surface modifications (Table 1). MB1-MB4 are hydrophobic and MB5 and MB6 are hydrophilic, due to their surface modifications."
+    },
+    {
+      "page": 2,
+      "quote": "Microbeads | Surface Modification | Hydrophobicity | MB1 | C3 - alkyl-chains | hydrophobic | MB2 | C8 - alkyl-chains | hydrophobic | MB3 | C10 - alkyl-chains | hydrophobic | MB4 | C18 - alkyl-chains | hydrophobic | MB5 | poly OH-groups | hydrophilic | MB6 | COOH-groups | hydrophilic"
+    },
+    {
+      "page": 7,
+      "quote": "Uwe Schedler is managing director and shareholder of PolyAn GmbH. Thomas Thiele is the business unit director of PolyAn GmbH."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0, 1, 2],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": null,
+      "dye": {"raw": "two fluorescence dyes (Rhodamine 6G and Coumarin 6)", "catalog": "dual color"},
+      "surface": {"raw": "C3 - alkyl-chains", "catalog": null, "family": null, "is_3d": null},
+      "format": {"raw": "microbead", "catalog": "Microparticles"},
+      "notes": "MB1. The alkyl-chain surfaces are not catalog surface modifications at all, so family is null rather than a catalog family with an unknown variant -- the distinction matters: 'carboxylated' names a family the catalog has, 'C3 - alkyl-chains' names one it does not. The catalog does hold a single generic 'Hydrophobic surface' product, but equating a C3 alkyl chain with it would be a guess. These are research beads PolyAn supplied to co-authors for a surface-chemistry study, so most of them plausibly are not catalog products."
+    },
+    {
+      "evidence": [0, 1, 2],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": null,
+      "dye": {"raw": "two fluorescence dyes (Rhodamine 6G and Coumarin 6)", "catalog": "dual color"},
+      "surface": {"raw": "C8 - alkyl-chains", "catalog": null, "family": null, "is_3d": null},
+      "format": {"raw": "microbead", "catalog": "Microparticles"},
+      "notes": "MB2."
+    },
+    {
+      "evidence": [0, 1, 2],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": null,
+      "dye": {"raw": "two fluorescence dyes (Rhodamine 6G and Coumarin 6)", "catalog": "dual color"},
+      "surface": {"raw": "C10 - alkyl-chains", "catalog": null, "family": null, "is_3d": null},
+      "format": {"raw": "microbead", "catalog": "Microparticles"},
+      "notes": "MB3."
+    },
+    {
+      "evidence": [0, 1, 2],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": null,
+      "dye": {"raw": "two fluorescence dyes (Rhodamine 6G and Coumarin 6)", "catalog": "dual color"},
+      "surface": {"raw": "C18 - alkyl-chains", "catalog": null, "family": null, "is_3d": null},
+      "format": {"raw": "microbead", "catalog": "Microparticles"},
+      "notes": "MB4."
+    },
+    {
+      "evidence": [0, 1, 2],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": null,
+      "dye": {"raw": "two fluorescence dyes (Rhodamine 6G and Coumarin 6)", "catalog": "dual color"},
+      "surface": {"raw": "poly OH-groups", "catalog": null, "family": null, "is_3d": null},
+      "format": {"raw": "microbead", "catalog": "Microparticles"},
+      "notes": "MB5, hydrophilic. Hydroxyl groups are not a catalog surface modification either."
+    },
+    {
+      "evidence": [0, 1, 2],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": null,
+      "dye": {"raw": "two fluorescence dyes (Rhodamine 6G and Coumarin 6)", "catalog": "dual color"},
+      "surface": {"raw": "COOH-groups", "catalog": null, "family": "Carboxy", "is_3d": null},
+      "format": {"raw": "microbead", "catalog": "Microparticles"},
+      "notes": "MB6, the one population of the six whose surface is a catalog family: COOH is the Carboxy family, variant unstated. Note the paper writes it as the chemical group rather than the trade name, the same wording Anyaduba_2026 uses."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "Dual-color", "Bead-Surface": "", "Produktkategorie": "Multiplexed imaging"},
+  "curated_disagreement": null,
+  "notes": "A surface-chemistry study with two PolyAn directors as co-authors, so the vendor string appears in the affiliations and the conflict-of-interest statement as well as in the reagent list -- the same byline false-positive hazard as Brunner_2015. Five of the six surfaces are outside the catalog's vocabulary entirely, which is the right answer for research material and the reason family is null rather than guessed. The paper states no diameters. PolyAn's Dual-color annotation agrees; the dye chemicals differ from Dinter_2019's (Coumarin 6 here, Coumarin 334 there) though both resolve to the same catalog dual-colour coding."
+}

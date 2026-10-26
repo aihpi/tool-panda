@@ -1,0 +1,41 @@
+{
+  "document": "Nitta_2020_NatureCommun_Beads",
+  "doi": "10.1038/s41467-020-17285-3",
+  "verdict": "identified",
+  "pages_read": [9, 12],
+  "evidence": [
+    {
+      "page": 9,
+      "quote": "A 1/1.5 mixture of 6-µm polystyrene (PS) particles (Fluorescent Particles, Nile Red, 5.0 -7.9 µm, Spherotech) and 5-µm poly (methyl methacrylate) (PMMA) particles (Fluorescent Particles, PolyAn Green, 4.7 -5.3 µm, PolyAn) was injected from the sample inlet into the micro fl uidic chip."
+    },
+    {
+      "page": 12,
+      "quote": "the 5µm PolyAn Green-labeled PMMA microparticles and 6-µm Nile Red-labeled PS particles were both detected in the GFP channel while only the PS particles were detected in the TRITC channel"
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0, 1],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "5-µm (4.7 -5.3 µm)", "catalog": "5 µm"},
+      "dye": {"raw": "PolyAn Green", "catalog": "PolyAn Green"},
+      "surface": null,
+      "format": {"raw": "PMMA particles", "catalog": "Microparticles"},
+      "notes": "The paper gives a nominal size and a tolerance in the same breath -- '5-µm ... particles' with '4.7 -5.3 µm' in the parenthetical -- so the nominal value is what resolves and the range is its tolerance. That is the opposite of Choi_2019 or Liebsch_2017, where a range spans several populations and no nominal value is given. Distinguishing the two cases matters: here catalog can be filled, there it cannot."
+    },
+    {
+      "evidence": [0, 1],
+      "vendor": "Spherotech",
+      "product_number": null,
+      "diameter": {"raw": "6-µm (5.0 -7.9 µm)", "catalog": null},
+      "dye": {"raw": "Nile Red", "catalog": null},
+      "surface": null,
+      "format": {"raw": "polystyrene (PS) particles", "catalog": null},
+      "notes": "Spherotech polystyrene particles, described in the identical grammatical shape as PolyAn's within one sentence -- 'Fluorescent Particles, <dye>, <range>, <vendor>'. 6 µm is a catalog diameter for PolyAn, so attributing this row to PolyAn would produce a plausible-looking wrong answer; the substrate and the vendor are what rule it out."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "Green", "Bead-Surface": "", "Produktkategorie": "Cell sorting"},
+  "curated_disagreement": null,
+  "notes": "The tightest two-vendor sentence in the corpus: both products share a template and differ only in substrate, dye, size and vendor name. PolyAn's Green annotation agrees with the paper."
+}

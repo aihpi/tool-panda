@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.pytest_cache
+.DS_Store
+.info-material/
+.env
+.generated_system_prompt*.md

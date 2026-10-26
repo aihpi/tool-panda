@@ -1,0 +1,55 @@
+{
+  "document": "Ritzer_2017_NatureCommun",
+  "doi": "10.1038/s41467-017-00340-x",
+  "verdict": "polyan_unidentifiable",
+  "pages_read": [1, 2, 3, 5, 7, 8],
+  "evidence": [
+    {
+      "page": 3,
+      "quote": "The PCLs had an unnatural azido alanine at their C-terminus through which the PCL was coupled to ethinylfunctionalized polymethylmethacrylate (PMMA) microparticles through the copper(I) catalyzed variant of the azide-alkyne Huisgen cycloaddition 18 -20 ."
+    },
+    {
+      "page": 5,
+      "quote": "Blending of carboxy fl uoresceindecorated PMMA particles with diameters of 2, 5, or 17 µ m was homogenous."
+    },
+    {
+      "page": 8,
+      "quote": "F.S. and J.W.-A. were or are full time associates of Thommen Medical AG and U.S. and T.T. are full time associates of PolyAn GmbH."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0, 1],
+      "vendor": "unstated",
+      "product_number": null,
+      "diameter": {"raw": "2 µm", "catalog": "2 µm"},
+      "dye": null,
+      "surface": {"raw": "ethinylfunctionalized", "catalog": null, "family": "Alkyne", "is_3d": null},
+      "format": {"raw": "PMMA particles", "catalog": "Microparticles"},
+      "notes": "'Ethinyl' is ethynyl, i.e. an alkyne -- confirmed by the reaction it enables, an azide-alkyne Huisgen cycloaddition. The catalog holds Alkyne only as 3D-Alkyne, so if these are PolyAn beads the surface resolves to one product, and PolyAn's own annotation for the row is ALK. But the text never names a supplier, so vendor is 'unstated' and family is recorded without a catalog value."
+    },
+    {
+      "evidence": [0, 1],
+      "vendor": "unstated",
+      "product_number": null,
+      "diameter": {"raw": "5 µm", "catalog": "5 µm"},
+      "dye": null,
+      "surface": {"raw": "ethinylfunctionalized", "catalog": null, "family": "Alkyne", "is_3d": null},
+      "format": {"raw": "PMMA particles", "catalog": "Microparticles"},
+      "notes": "Second of the three sizes blended into the chewing-gum base."
+    },
+    {
+      "evidence": [0, 1],
+      "vendor": "unstated",
+      "product_number": null,
+      "diameter": {"raw": "17 µm", "catalog": null},
+      "dye": null,
+      "surface": {"raw": "ethinylfunctionalized", "catalog": null, "family": "Alkyne", "is_3d": null},
+      "format": {"raw": "PMMA particles", "catalog": "Microparticles"},
+      "notes": "17 µm is not a catalog diameter; the nearest are 16 µm and 20 µm."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "", "Bead-Surface": "ALK", "Produktkategorie": "---"},
+  "curated_disagreement": null,
+  "notes": "The same shape as Hennig_2015: PolyAn appears only as an author affiliation and in the competing-interests statement (Uwe Schedler and Thomas Thiele are named there as PolyAn associates), and the paper never says who supplied the particles. So the verdict reflects the publication -- PolyAn beads were almost certainly used, since PolyAn's own row records ALK -- while the populations record what the text supports.\n\nUnlike Hennig_2015, the surface here does map to catalog vocabulary, and unambiguously: Alkyne exists only in the 3D variant. So this document would be a clean identification if the vendor were stated, which makes it a good illustration of vendor attribution being the binding constraint rather than attribute vocabulary."
+}

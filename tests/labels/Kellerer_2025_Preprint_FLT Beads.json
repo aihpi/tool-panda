@@ -1,0 +1,127 @@
+{
+  "document": "Kellerer_2025_Preprint_FLT Beads",
+  "doi": "10.21203/rs.3.rs-6724982/v1",
+  "verdict": "identified",
+  "pages_read": [
+    15
+  ],
+  "evidence": [
+    {
+      "page": 15,
+      "quote": "For the resonant imaging and tracking experiments, two fluorescent lifetime beads were used with a mean diameter of 6 . 5 µm and fluorescence lifetimes of 1 . 7 ns (110 00 006, PolyAn) and 2 . 7 ns (110 10 006, PolyAn)."
+    },
+    {
+      "page": 15,
+      "quote": "For the FLCS measurements, Dragon Green beads (FSDG002, Bangs Laboratories Inc.) with a diameter of 190-210 nm, an absorption peak at 480 nm, and an emission peak at 520 nm were used, along with PolyAn Red beads (204 02 175, PolyAn) with a diameter of 151-200 nm and absorption/emission peaks at 510/570 nm."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [
+        0
+      ],
+      "vendor": "PolyAn",
+      "product_number": {
+        "raw": "110 00 006",
+        "catalog": "11000006"
+      },
+      "diameter": {
+        "raw": "6 . 5 µm",
+        "catalog": "6.5 µm"
+      },
+      "dye": null,
+      "surface": null,
+      "format": {
+        "raw": "beads",
+        "catalog": "Microparticles"
+      },
+      "lifetime": {
+        "raw": "1 . 7 ns"
+      },
+      "notes": "Product numbers in the spaced form. Docling also inserts spaces around every decimal point on this page -- '6 . 5 µm', '1 . 7 ns' -- so a number matcher keyed on a digit-dot-digit pattern finds neither the diameter nor the lifetime."
+    },
+    {
+      "evidence": [
+        0
+      ],
+      "vendor": "PolyAn",
+      "product_number": {
+        "raw": "110 10 006",
+        "catalog": "11010006"
+      },
+      "diameter": {
+        "raw": "6 . 5 µm",
+        "catalog": "6.5 µm"
+      },
+      "dye": null,
+      "surface": null,
+      "format": {
+        "raw": "beads",
+        "catalog": "Microparticles"
+      },
+      "lifetime": {
+        "raw": "2 . 7 ns"
+      },
+      "notes": "The catalog's FLT_2.7ns product, cited with the digits in the correct order -- unlike Kanno_2024."
+    },
+    {
+      "evidence": [
+        1
+      ],
+      "vendor": "PolyAn",
+      "product_number": {
+        "raw": "204 02 175",
+        "catalog": "20402175"
+      },
+      "diameter": {
+        "raw": "151-200 nm",
+        "catalog": "151-200 nm"
+      },
+      "dye": {
+        "raw": "PolyAn Red",
+        "catalog": "PolyAn Red"
+      },
+      "surface": null,
+      "format": {
+        "raw": "beads",
+        "catalog": "Submicron particles"
+      },
+      "spectra": {
+        "raw": "absorption/emission peaks at 510/570 nm"
+      },
+      "notes": "A submicron population in a paper PolyAn annotated as Micro only. The product number, the stated diameter range and the dye name all agree with catalog product 20402175 -- the diameter is even written exactly as the catalog's own interval string."
+    },
+    {
+      "evidence": [
+        1
+      ],
+      "vendor": "Bangs Laboratories",
+      "product_number": {
+        "raw": "FSDG002",
+        "catalog": null
+      },
+      "diameter": {
+        "raw": "190-210 nm",
+        "catalog": null
+      },
+      "dye": {
+        "raw": "Dragon Green",
+        "catalog": null
+      },
+      "surface": null,
+      "format": null,
+      "spectra": {
+        "raw": "absorption peak at 480 nm, emission peak at 520 nm"
+      },
+      "notes": "Dragon Green beads from a second supplier, described in the same sentence as PolyAn's and with a diameter range that overlaps the catalog's 151-200 nm. The product code has no catalog form."
+    }
+  ],
+  "curated": {
+    "Size": "Micro",
+    "Bead-Dye": "FLT",
+    "Bead-Surface": "",
+    "Produktkategorie": "FLIM / LT-FCM"
+  },
+  "curated_disagreement": "PolyAn's Size annotation says Micro, but the paper uses three PolyAn products of which one -- product 20402175, cited by number -- is submicron at 151-200 nm. Not a conflict about a single bead but an incomplete Size flag on a paper that used both formats. Worth noting because the same one-row-per-publication format handled Kalita_2025 correctly with 'Nano+Micro'. PolyAn (DG) confirmed the label was incomplete — they had recorded only the two FLT Microbeads and overlooked the Red Nanobead (20402175). Size should be Nano+Micro.",
+  "notes": "Four bead products across two suppliers, three of them cited by number. The paper's title and PolyAn's annotation both frame this as a lifetime-bead study, and the two lifetime beads are indeed FLT products, but the third PolyAn product is an ordinary PolyAn Red submicron bead used for a different measurement."
+}

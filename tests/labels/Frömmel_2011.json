@@ -1,0 +1,27 @@
+{
+  "document": "Frömmel_2011",
+  "doi": "10.13140/2.1.4032.6084",
+  "verdict": "identified",
+  "pages_read": [6],
+  "evidence": [
+    {
+      "page": 6,
+      "quote": "Die eingesetzten 10 bis 20 µm großen Mikropartikel sind durch ein spezifisches Mischungsverhältnis zweier Fluoreszenzfarbstoffe kodiert (PolyAn GmbH, Berlin, Deutschland), wodurch eine Abgrenzung unterschiedlicher Mikropartikelpopulationen möglich ist. Die Oberfläche ist carboxyliert."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "10 bis 20 µm", "catalog": null},
+      "dye": {"raw": "spezifisches Mischungsverhältnis zweier Fluoreszenzfarbstoffe", "catalog": "dual color"},
+      "surface": {"raw": "carboxyliert", "catalog": null, "family": "Carboxy", "is_3d": null},
+      "format": {"raw": "Mikropartikel", "catalog": "Microparticles"},
+      "notes": "A band across an unstated number of populations ('unterschiedlicher Mikropartikelpopulationen'), not one product's diameter, so catalog is null. The paper gives no count and no per-population attribute, which is why this is a single population rather than several."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "Dual-color", "Bead-Surface": "", "Produktkategorie": "Multiplexed imaging"},
+  "curated_disagreement": null,
+  "notes": "This document is written in German, which nothing in the handoff anticipates and which the extractor's vocabulary must cover: 'Mikropartikel' for the format, 'carboxyliert' for the Carboxy family, 'zweier Fluoreszenzfarbstoffe' for dual-colour coding, and 'bis' as the range separator in '10 bis 20 µm' where every other document writes a hyphen. An English-only synonym table finds the vendor name here and nothing else, and would report this paper as unidentifiable when in fact it states a format, a dye coding and a surface chemistry.\n\nAll three of PolyAn's annotations agree with the paper, and their Bead-Surface cell is empty although the text states carboxyliert. This is the companion of Frömmel_2013_ApplEnvironMicrobiology, which describes the same assay in English."
+}

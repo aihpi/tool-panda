@@ -1,0 +1,39 @@
+{
+  "document": "Knight_2026_OpticsExpress_FLT beads",
+  "doi": "10.1364/OE.581295",
+  "verdict": "identified",
+  "pages_read": [4],
+  "evidence": [
+    {
+      "page": 4,
+      "quote": "We utilized 6.5 µ mdiameter commercially available PMMA beads stained with organic dyes from PolyAn GmbH having specified lifetimes of ∼ 2.7 ns and ∼ 5.5 ns [22]."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "6.5 µm", "catalog": "6.5 µm"},
+      "dye": null,
+      "surface": null,
+      "format": {"raw": "PMMA beads", "catalog": "Microparticles"},
+      "lifetime": {"raw": "∼ 2.7 ns"},
+      "notes": "The lifetime is written with a tilde for 'approximately', which a numeric matcher has to tolerate. Diameter and lifetime together pin catalog product 11010006 (FLT_2.7ns, 6.5 µm, 3D-Carboxy) without the paper citing a number."
+    },
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "6.5 µm", "catalog": "6.5 µm"},
+      "dye": null,
+      "surface": null,
+      "format": {"raw": "PMMA beads", "catalog": "Microparticles"},
+      "lifetime": {"raw": "∼ 5.5 ns"},
+      "notes": "The FLT_5.5ns product on the same reasoning."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "FLT", "Bead-Surface": "", "Produktkategorie": "FLIM / LT-FCM"},
+  "curated_disagreement": null,
+  "notes": "Two attributes and both resolve, but only because lifetime is treated as an identifying attribute -- without it this document says nothing but '6.5 µm PMMA beads', which matches 20 catalog products. Note the wording is nearly identical to Kage_2018 ('commercially available PMMA beads stained with organic dyes from PolyAn GmbH'), and the reference [22] points at that paper: the lifetime-bead literature reuses one phrasing, so the same synonym rules will serve several documents."
+}

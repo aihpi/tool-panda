@@ -1,0 +1,27 @@
+{
+  "document": "Frömmel_2013_ApplEnvironMicrobiology",
+  "doi": "10.1128/AEM.01384-13",
+  "verdict": "identified",
+  "pages_read": [3, 4],
+  "evidence": [
+    {
+      "page": 4,
+      "quote": "Microbeads consisting of polymethylmethacrylate (PMMA) were thermotolerant, carboxylated, and coded by size (diameters, between 10 and 20 𝛍 m)andbytwofluorescence dyes (PolyAn GmbH, Germany)."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "between 10 and 20 𝛍m", "catalog": null},
+      "dye": {"raw": "two fluorescence dyes", "catalog": "dual color"},
+      "surface": {"raw": "carboxylated", "catalog": null, "family": "Carboxy", "is_3d": null},
+      "format": {"raw": "Microbeads", "catalog": "Microparticles"},
+      "notes": "A band across an unstated number of populations, so catalog is null for the diameter. The beads are 'coded by size', meaning the individual sizes carry the multiplex code, but the paper never lists them."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "Dual-color", "Bead-Surface": "", "Produktkategorie": "Multiplexed imaging"},
+  "curated_disagreement": null,
+  "notes": "The unit here is not the micro sign. Docling renders it as U+1D6CD MATHEMATICAL BOLD SMALL MU, a third variant after U+00B5 (micro sign) and U+03BC (Greek mu), both of which also occur elsewhere in the corpus -- Egia-Mendikute_2021 contains both. A regex matching only [µμ] misses every diameter in this document. Docling also drops the spaces after the unit, giving 'm)andbytwofluorescence dyes', so a word-boundary assumption fails here too.\n\nThe English companion to Frömmel_2011, describing the same multiplex PCR microparticle assay. All three of PolyAn's annotations agree; their Bead-Surface cell is empty although the paper states carboxylated. Evidence page corrected from 3 to 4 (2026-09-14): the paragraph begins on page 3, the quoted sentence is printed on page 4 according to the PDF text layer; the earlier page came from Docling attributing a cross-page paragraph to its first page."
+}

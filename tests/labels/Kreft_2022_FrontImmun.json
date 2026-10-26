@@ -1,0 +1,41 @@
+{
+  "document": "Kreft_2022_FrontImmun",
+  "doi": "10.3389/fimmu.2022.958952",
+  "verdict": "identified",
+  "pages_read": [
+    3
+  ],
+  "evidence": [
+    {
+      "page": 3,
+      "quote": "Hybridoma supernatants were screened 10 days later in a fl ow cytometry assay (iQue, Intellicyt; Sartorius, Göttingen, Germany) using BSA-coupled Gala 1,3Gal ( a -Gal-DI-BSA, 3-atom spacer, Dextra) captured on 3Daldehyde beads (PolyAN, Berlin, Germany)."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [
+        0
+      ],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": null,
+      "dye": null,
+      "surface": {
+        "raw": "3Daldehyde",
+        "catalog": "3D-Aldehyde",
+        "family": "Aldehyde",
+        "is_3d": true
+      },
+      "format": null,
+      "notes": "Written '3Daldehyde' -- no hyphen, no space, lowercase after the 3D -- where the catalog value is '3D-Aldehyde'. The text does pin the 3D variant, so unlike Deakin_2021's plain 'aldehyde functionalized' this one resolves to a single surface. Vendor spelled 'PolyAN' as in the other LMU papers."
+    }
+  ],
+  "curated": {
+    "Size": "Micro",
+    "Bead-Dye": "Red4 Multiplex",
+    "Bead-Surface": "SAV",
+    "Produktkategorie": "Multiplexed FCM"
+  },
+  "curated_disagreement": "PolyAn's annotation says the surface is SAV (Streptavidin) and the dye Red4 Multiplex. The paper says the beads are 3D-Aldehyde and names no dye. Streptavidin and 3D-Aldehyde are different, mutually exclusive surface modifications, so this is a contradiction rather than under-reporting. The second instance of exactly the Gerlach_2025 pattern. PolyAn (DG) reviewed this and acknowledged the Literaturliste annotation may be an error on their part: the paper clearly states 3D-Aldehyde beads, which DG considers the likely correct reading for this specific publication.",
+  "notes": "This is the same hybridoma-screening workflow, the same iQue instrument, the same 'PolyAN' spelling and the same Micro / Red4 Multiplex / SAV annotation as Held_2025, Joseph_2025, Laposchan_2025, Mahadevan_2026 and Gerlach_2025 -- six papers from one group. Four of them state streptavidin and match the annotation; two (this one and Gerlach_2025) state a carboxy or aldehyde surface instead and contradict it. That pattern strengthens the reading that the annotation describes the customer's usual product rather than each paper's, which is the question on paper_to_check.md.\n\nSeparately, this row is where the sheet's author surname is typed 'Fkreft' rather than 'Kreft' -- one of the concrete reasons documents are matched to rows by DOI and never by author and year."
+}

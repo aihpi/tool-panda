@@ -1,0 +1,41 @@
+{
+  "document": "Doveri_2025_JMaterChemB",
+  "doi": "10.1039/D4TB02790F",
+  "verdict": "polyan_unidentifiable",
+  "pages_read": [10, 12, 14],
+  "evidence": [
+    {
+      "page": 12,
+      "quote": "Polystyrene nanobeads (PS) were supplied by Alfatest (Roma Italy) and poly methylmetacrilate nanoparticles (PMMA) were acquired from PolyAn GmbH (Berlin Germany)."
+    },
+    {
+      "page": 10,
+      "quote": "The particles used for this part of the work were spherical, displayed colloidal stability and narrow size distributions, as demonstrated by PDI values below 0.1 and negative Z potentials, determined by MADLS analysis (full charact"
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0, 1],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": null,
+      "dye": null,
+      "surface": null,
+      "format": {"raw": "nanoparticles", "catalog": "Submicron particles"},
+      "notes": "Format is the only thing stated, which narrows the catalog to its 356 submicron products and pins none of them -- hence the unidentifiable verdict. The particles are characterised by size in the paper, but the numbers are in the electronic supplementary information, which is not part of this corpus, so no diameter can be read here. 'poly methylmetacrilate' is misspelled with the words split, which is worth noting for a matcher keyed on the substrate name."
+    },
+    {
+      "evidence": [0],
+      "vendor": "Alfatest",
+      "product_number": null,
+      "diameter": null,
+      "dye": null,
+      "surface": null,
+      "format": {"raw": "nanobeads", "catalog": "Submicron particles"},
+      "notes": "Polystyrene nanobeads from a second supplier, named in the same sentence as PolyAn's. Polystyrene is not PMMA, so these should resolve to nothing in PolyAn's catalog -- a clean test of vendor and substrate discrimination in one sentence."
+    }
+  ],
+  "curated": {"Size": "Nano", "Bead-Dye": "Nanobeads", "Bead-Surface": "---", "Produktkategorie": ""},
+  "curated_disagreement": null,
+  "notes": "PolyAn's Nano annotation agrees with the paper's 'nanoparticles'. Their Bead-Dye cell says 'Nanobeads', which is a format rather than a dye -- the same misfiling as in the Anyanwu row. This is a nanoplastics and light-scattering study, so the beads are size standards rather than assay reagents, which is why the paper says so little about them."
+}

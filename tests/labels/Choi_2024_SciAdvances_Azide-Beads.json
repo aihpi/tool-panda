@@ -1,0 +1,45 @@
+{
+  "document": "Choi_2024_SciAdvances_Azide-Beads",
+  "doi": "10.1126/sciadv.adl5815",
+  "verdict": "identified",
+  "pages_read": [4, 6, 8, 17],
+  "evidence": [
+    {
+      "page": 17,
+      "quote": "the required amount of azide-  coated poly(methacrylic acid) (PMMA) beads (12 μ m, PolyAn) for a 1:1 cell:bead ratio was washed 2 × with PBS + 2% BSA by centrifugation at 200 g for 3 min"
+    },
+    {
+      "page": 6,
+      "quote": "Azide-  PMMA [poly(methacrylic acid)] beads are functionalized by Cd40l (or BSA control)-tagged tGt."
+    },
+    {
+      "page": 8,
+      "quote": "onto which magnetic beads (2.8 μ m diameter) functionalized with Cd40l are added (right)."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0, 1],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "12 μm", "catalog": "12 µm"},
+      "dye": null,
+      "surface": {"raw": "azide-coated", "catalog": null, "family": "Azide", "is_3d": null},
+      "format": {"raw": "beads", "catalog": null},
+      "notes": "Azide is one of the three families the catalog holds in both plain and 3D form, so 'azide-coated' cannot narrow further and both remain candidates. The paper twice glosses PMMA as 'poly(methacrylic acid)', which is wrong -- PMMA is poly(methyl methacrylate), and poly(methacrylic acid) is a different polymer. The vendor and the acronym are right, so the beads are PolyAn's PMMA; the gloss is the authors' error and is recorded rather than corrected."
+    },
+    {
+      "evidence": [2],
+      "vendor": "unstated",
+      "product_number": null,
+      "diameter": {"raw": "2.8 μm", "catalog": null},
+      "dye": null,
+      "surface": null,
+      "format": null,
+      "notes": "Magnetic beads used in a separate force-application experiment, with no vendor named. PolyAn's catalog is entirely PMMA and holds no magnetic product, and 2.8 µm is not a catalog diameter, so this should resolve to nothing. Recorded because it is a bead with a stated diameter in a paper that also uses PolyAn beads."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "---", "Bead-Surface": "AZID", "Produktkategorie": "FCM"},
+  "curated_disagreement": null,
+  "notes": "PolyAn's AZID annotation matches the paper, and their '---' for dye is right -- the paper names no dye. This is the first AZID row in the corpus, and it confirms the correction to the handoff: AZID is ambiguous between Azide and 3D-Azide exactly as CAR is, so it belongs on the list of things to confirm with PolyAn. The paper also mentions CD40- and CD40L-bearing probe beads in its micropipette setup without naming vendors or sizes; those are not recorded because they carry no attribute at all."
+}

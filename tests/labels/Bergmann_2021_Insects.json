@@ -1,0 +1,89 @@
+{
+  "document": "Bergmann_2021_Insects",
+  "doi": "10.3390/insects12100951",
+  "verdict": "identified",
+  "pages_read": [
+    4,
+    5,
+    15
+  ],
+  "evidence": [
+    {
+      "page": 4,
+      "quote": "Solutions of LPS (516 µ g/mL or 51.6 µ g/mL, lipopolysaccharide from Escherichia coli O111:B4), MDP (580 µ g/mL, N-acetyl-L-alanyl-D-isoglutamine hydrate) and 4.6 × 10 5 2 µ mor a maximum of 460 20 µ mfluorescent beads (unmodified PMMA beads PolyAn Blue, PolyAn GmbH, Berlin, Germany) were injected in a volume of 193.2 nL in first instar locusts."
+    },
+    {
+      "page": 5,
+      "quote": "In one experiment, hemocytes were collected of first instar locusts injected with 4.6 × 10 5 fluorescent beads (2 µ munmodified PMMA beads PolyAn Blue, PolyAn GmbH, Berlin, Germany) 24 h post injection (hpi)."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [
+        0,
+        1
+      ],
+      "vendor": "PolyAn",
+      "product_number": {
+        "raw": null,
+        "catalog": "10589002"
+      },
+      "diameter": {
+        "raw": "2 µm",
+        "catalog": "2 µm"
+      },
+      "dye": {
+        "raw": "PolyAn Blue",
+        "catalog": "PolyAn Blue"
+      },
+      "surface": {
+        "raw": "unmodified",
+        "catalog": "unmodified",
+        "family": "unmodified",
+        "is_3d": false
+      },
+      "format": {
+        "raw": "PMMA beads",
+        "catalog": null
+      },
+      "notes": "Docling loses the spaces around the units on page 4, rendering '4.6 × 10^5 2 µm or a maximum of 460 20 µm fluorescent beads' as '4.6 × 10 5 2 µ mor a maximum of 460 20 µ mfluorescent beads'. Page 5 states '2 µm' for this population independently, which confirms the reading. A count and a diameter running together like this is a live false-positive risk for a size matcher. PolyAn (DG) confirmed product number 10589002 for 2 µm unmodified Blue."
+    },
+    {
+      "evidence": [
+        0
+      ],
+      "vendor": "PolyAn",
+      "product_number": {
+        "raw": null,
+        "catalog": "10589020"
+      },
+      "diameter": {
+        "raw": "20 µm",
+        "catalog": "20 µm"
+      },
+      "dye": {
+        "raw": "PolyAn Blue",
+        "catalog": "PolyAn Blue"
+      },
+      "surface": {
+        "raw": "unmodified",
+        "catalog": "unmodified",
+        "family": "unmodified",
+        "is_3d": false
+      },
+      "format": {
+        "raw": "PMMA beads",
+        "catalog": null
+      },
+      "notes": "The second size in the same page-4 sentence, injected at a lower count (a maximum of 460 beads). Only the 2 µm population recurs later in the paper. PolyAn (DG) confirmed product number 10589020 for 20 µm unmodified Blue."
+    }
+  ],
+  "curated": {
+    "Size": "Micro",
+    "Bead-Dye": "Blue",
+    "Bead-Surface": "",
+    "Produktkategorie": "Microscopy"
+  },
+  "curated_disagreement": null,
+  "notes": "A three-attribute identification: dye, diameter and surface are all stated, and 'unmodified' is itself a catalog surface value rather than an absence of one. PolyAn's Bead-Surface cell is empty even though the paper states it -- their sheet under-reports here rather than conflicting."
+}

@@ -1,0 +1,90 @@
+{
+  "document": "Braun_2024_Microplastics",
+  "doi": "10.3390/microplastics3020012",
+  "verdict": "identified",
+  "pages_read": [
+    3,
+    4,
+    6,
+    7
+  ],
+  "evidence": [
+    {
+      "page": 3,
+      "quote": "Fluorescent PMMA beads were purchased from PolyAn (Berlin, Germany). The fluorophore 'PolyAn Orange' was incorporated into the PMMA matrix during polymerization, preventing leaking. The beads were covered with carboxy groups, enabling coupling of proteins."
+    },
+    {
+      "page": 3,
+      "quote": "Nanobeads with 165 nm diameter and microbeads with 2 µ mdiameter were used in this study."
+    },
+    {
+      "page": 4,
+      "quote": "Due to aggregation, the determined size of the nanobeads (~0.6 µ m) differs by a factor of three from the starting material (Ø = 165 nm)."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [
+        0,
+        1,
+        2
+      ],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {
+        "raw": "165 nm",
+        "catalog": "151-200 nm"
+      },
+      "dye": {
+        "raw": "PolyAn Orange",
+        "catalog": "PolyAn Orange"
+      },
+      "surface": {
+        "raw": "covered with carboxy groups",
+        "catalog": "Carboxy",
+        "family": "Carboxy",
+        "is_3d": false
+      },
+      "format": {
+        "raw": "Nanobeads",
+        "catalog": "Submicron particles"
+      },
+      "notes": "165 nm is a point value and the catalog stores submicron sizes as intervals, so it lands inside exactly one of them: 151-200 nm. That is a lookup, not a rounding. The ~0.6 µm figure on page 4 is deliberately NOT recorded as a diameter -- it is the measured size of aggregates formed in cell culture, three times the product size, and treating it as a diameter would invent a bead the catalog has no equivalent for. PolyAn (DG) confirmed: Nanobeads always use plain (non-3D) surface, so is_3d=false and the catalog value is Carboxy."
+    },
+    {
+      "evidence": [
+        0,
+        1
+      ],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {
+        "raw": "2 µm",
+        "catalog": "2 µm"
+      },
+      "dye": {
+        "raw": "PolyAn Orange",
+        "catalog": "PolyAn Orange"
+      },
+      "surface": {
+        "raw": "covered with carboxy groups",
+        "catalog": "3D-Carboxy",
+        "family": "Carboxy",
+        "is_3d": true
+      },
+      "format": {
+        "raw": "microbeads",
+        "catalog": "Microparticles"
+      },
+      "notes": "Docling renders '2 µm diameter' as '2 µ mdiameter', running the unit into the following word -- the same artefact as in Bergmann_2021. PolyAn (DG) confirmed: Microbeads always use 3D surface, so is_3d=true and the catalog value is 3D-Carboxy."
+    }
+  ],
+  "curated": {
+    "Size": "Nano+Micro",
+    "Bead-Dye": "Orange",
+    "Bead-Surface": "",
+    "Produktkategorie": "Microscopy"
+  },
+  "curated_disagreement": null,
+  "notes": "The best agreement with PolyAn's annotation so far: their 'Nano+Micro' is exactly right, one submicron and one micron population, and their 'Orange' matches the named fluorophore. Their Bead-Surface cell is empty although the paper states carboxy groups. The paper writes the surface as chemistry ('covered with carboxy groups') rather than as a trade name, which is the wording the extractor's synonym table has to cover."
+}

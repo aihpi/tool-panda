@@ -1,0 +1,27 @@
+{
+  "document": "Held_2025_CellReports_Red4 Multiplex SAV_LMU München",
+  "doi": "10.1016/j.celrep.2024.115107",
+  "verdict": "identified",
+  "pages_read": [18],
+  "evidence": [
+    {
+      "page": 18,
+      "quote": "Hybridoma supernatants were screened in a flow cytometry assay (iQue, Intellicyt; Sartorius) for binding to biotinylated peptide coupled to streptavidin beads (PolyAN, Berlin)."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": null,
+      "dye": null,
+      "surface": {"raw": "streptavidin", "catalog": "Streptavidin", "family": "Streptavidin", "is_3d": false},
+      "format": null,
+      "notes": "Surface only. The vendor is written 'PolyAN' with a capital N -- a spelling the catalog and every other document write as 'PolyAn', so vendor matching has to be case-insensitive. Joseph_2025 from the same group spells it the same way."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "Red4 Multiplex", "Bead-Surface": "SAV", "Produktkategorie": "Multiplexed FCM"},
+  "curated_disagreement": null,
+  "notes": "One of three LMU Munich hybridoma-screening papers (with Joseph_2025 and Gerlach_2025) carrying the identical PolyAn annotation Micro / Red4 Multiplex / SAV. Here and in Joseph_2025 the SAV part is confirmed by the text; in Gerlach_2025 the paper says 3D-Carboxy instead, which is why that document carries a recorded disagreement and these two do not. Red4 and Micro are not stated in this paper -- extra information from PolyAn rather than a conflict."
+}

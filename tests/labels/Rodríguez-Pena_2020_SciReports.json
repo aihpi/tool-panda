@@ -1,0 +1,32 @@
+{
+  "document": "Rodríguez-Pena_2020_SciReports",
+  "doi": "10.1038/s41598-020-59673",
+  "verdict": "identified",
+  "pages_read": [3, 6],
+  "evidence": [
+    {
+      "page": 3,
+      "quote": "As final validation of the system in both modalities, the accuracy of the detection of 20 μ m PMMA fluorescence beads 105-70-020 ( PolyAn , Berlin, Germany) imaged both in phase-gradient contrast and fluorescence mode was calculated."
+    },
+    {
+      "page": 6,
+      "quote": "To this end, 20 μ m PMMA fluorescence beads 105-70-020 ( PolyAn , Ahrensburg, Germany) were used that are excited between 450-565 nm and emit between 540 and 620 nm."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0, 1],
+      "vendor": "PolyAn",
+      "product_number": {"raw": "105-70-020", "catalog": "10570020"},
+      "diameter": {"raw": "20 μm", "catalog": "20 µm"},
+      "dye": null,
+      "surface": null,
+      "format": {"raw": "PMMA fluorescence beads", "catalog": "Microparticles"},
+      "spectra": {"raw": "excited between 450-565 nm and emit between 540 and 620 nm"},
+      "notes": "The dashed product-number form, and a complete match: catalog product 10570020 is '20 µm, unmodified PMMA microparticles, PolyAn Pink' with excitation 450-565 nm and emission 540-620 nm -- the paper prints those exact ranges. So the diameter, the product number and both spectral ranges agree independently.\n\nNo dye or surface is stated in the text. Both are derivable from the product number (PolyAn Pink, unmodified) and are deliberately left out of the label, since that resolution belongs to the extractor and comes from the catalog rather than the paper. PolyAn's annotation says Pink, which is what the number decomposes to -- independent support."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "Pink", "Bead-Surface": "", "Produktkategorie": "Microscopy"},
+  "curated_disagreement": null,
+  "notes": "The paper gives PolyAn two different cities in the two mentions of the same product -- 'Berlin' on page 3 and 'Ahrensburg' on page 6. Berlin is right; Ahrensburg is where a different supplier sits. Harmless for matching, since the vendor name is what identifies them, but it is a reminder not to require a specific city.\n\nOne of the best identifications in the corpus, and useful as a positive control for the dashed number form specifically -- the only other document using it is Atiyas_2025."
+}

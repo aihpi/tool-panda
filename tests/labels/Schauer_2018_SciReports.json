@@ -1,0 +1,76 @@
+{
+  "document": "Schauer_2018_SciReports",
+  "doi": "10.1038/s41598-018-28102-9",
+  "verdict": "identified",
+  "pages_read": [
+    8
+  ],
+  "evidence": [
+    {
+      "page": 8,
+      "quote": "The cell suspension was mixed in a ratio of 1:30 (in numbers) with 1.4µ m or 2.2µ m Red4 streptavidin PMMA particles (1.5 × 10 3 particles/ µ l; PolyAn, Berlin) and incubated for 20 min at room temperature."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [
+        0
+      ],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {
+        "raw": "1.4µm",
+        "catalog": null
+      },
+      "dye": {
+        "raw": "Red4",
+        "catalog": "PolyAn Red4"
+      },
+      "surface": {
+        "raw": "streptavidin",
+        "catalog": "Streptavidin",
+        "family": "Streptavidin",
+        "is_3d": false
+      },
+      "format": {
+        "raw": "PMMA particles",
+        "catalog": "Microparticles"
+      },
+      "notes": "1.4 µm falls in the catalog's coverage gap between 551-600 nm and 2 µm -- the same size Kalita_2025 states, which is unlikely to be coincidence: both are bacteria-driven microswimmer papers from the same line of work, and Mostaghaci_2018 uses the 2.2 µm variant. So a 1.4 µm Red4 streptavidin bead appears to be a real product that the catalog does not list. PolyAn (DG) confirmed: 1.4 µm is a real product made on customer request, outside the standard catalog."
+    },
+    {
+      "evidence": [
+        0
+      ],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {
+        "raw": "2.2µm",
+        "catalog": null
+      },
+      "dye": {
+        "raw": "Red4",
+        "catalog": "PolyAn Red4"
+      },
+      "surface": {
+        "raw": "streptavidin",
+        "catalog": "Streptavidin",
+        "family": "Streptavidin",
+        "is_3d": false
+      },
+      "format": {
+        "raw": "PMMA particles",
+        "catalog": "Microparticles"
+      },
+      "notes": "The 2.2 µm variant, the same size Mostaghaci_2018 gives as an average diameter. Not a catalog value. PolyAn (DG) confirmed: 2.2 µm belongs to the 2 µm product class."
+    }
+  ],
+  "curated": {
+    "Size": "Micro",
+    "Bead-Dye": "Red4",
+    "Bead-Surface": "SAV",
+    "Produktkategorie": "FCM"
+  },
+  "curated_disagreement": null,
+  "notes": "Both of PolyAn's substantive annotations agree. Read together with Mostaghaci_2018 (2.2 µm) and Kalita_2025 (1.4 µm and 381 nm), three papers from the microswimmer literature consistently name Red4 streptavidin beads at 1.4 and 2.2 µm -- two sizes the catalog does not sell. That is a pattern rather than three separate measurement errors, and worth putting to PolyAn as one question."
+}

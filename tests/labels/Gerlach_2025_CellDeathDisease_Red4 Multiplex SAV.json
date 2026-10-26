@@ -1,0 +1,63 @@
+{
+  "document": "Gerlach_2025_CellDeathDisease_Red4 Multiplex SAV",
+  "doi": "10.1038/s41419-025-08030-z",
+  "verdict": "identified",
+  "pages_read": [
+    2,
+    4
+  ],
+  "evidence": [
+    {
+      "page": 2,
+      "quote": "Hybridoma supernatants were screened 10 day later in a fl ow cytometry assay (iQue, Intellicyt; Sartorius) for binding to CHCHD2 protein captured on beads (3D-Carboxy, PolyAn, Berlin)."
+    },
+    {
+      "page": 4,
+      "quote": "For optimal antibody binding to the beads, 1 μ g of the chosen antibody was incubated with Dynabeads Protein for 1 h at 4 °C."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [
+        0
+      ],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": null,
+      "dye": null,
+      "surface": {
+        "raw": "3D-Carboxy",
+        "catalog": "3D-Carboxy",
+        "family": "Carboxy",
+        "is_3d": true
+      },
+      "format": null,
+      "notes": "The paper writes the catalog's surface value verbatim, hyphen and capitalisation included -- the easiest surface match in the corpus and the second document (after Braun_2017) where the text itself pins the 3D variant rather than leaving it unknown. Nothing else about the beads is stated."
+    },
+    {
+      "evidence": [
+        1
+      ],
+      "vendor": "Thermo Fisher Scientific",
+      "product_number": null,
+      "diameter": null,
+      "dye": null,
+      "surface": {
+        "raw": "Dynabeads Protein G",
+        "catalog": null,
+        "family": null,
+        "is_3d": null
+      },
+      "format": null,
+      "notes": "Dynabeads Protein G, used for immunoprecipitation. Protein A/G is a real catalog surface, so 'Protein G' is a near-miss on PolyAn vocabulary attached to a different supplier's magnetic product -- worth recording precisely because it looks matchable and is not."
+    }
+  ],
+  "curated": {
+    "Size": "Micro",
+    "Bead-Dye": "Red4 Multiplex",
+    "Bead-Surface": "SAV",
+    "Produktkategorie": "Multiplexed FCM"
+  },
+  "curated_disagreement": "PolyAn's annotation says the surface is SAV (Streptavidin) and the dye is Red4 Multiplex. The paper says the beads are 3D-Carboxy and names no dye. A bead cannot be both Streptavidin and 3D-Carboxy -- they are different, mutually exclusive surface modifications -- so this is a genuine contradiction rather than one source under-reporting. A full-text search finds no Red4, no multiplex and no streptavidin bead anywhere in the paper; the only other beads are Dynabeads Protein G. Worth checking with PolyAn which product actually shipped for this study. PolyAn (DG) reviewed this and acknowledged the Literaturliste annotation may be an error on their part: the paper clearly states 3D-Carboxy beads, which DG considers the likely correct reading for this specific publication.",
+  "notes": "The first real contradiction with PolyAn's sheet in the corpus, and it has a plausible cause worth flagging: Held_2025 and Joseph_2025 are from the same LMU Munich group and carry the identical annotation (Micro / Red4 Multiplex / SAV), and both of those papers do use streptavidin beads. So PolyAn's row may describe what that customer generally buys rather than what this particular paper used. Note also that the document's own filename ends '_Red4 Multiplex SAV', which follows PolyAn's annotation and not the paper -- exactly why filename annotations are treated as hints and verified against the text."
+}

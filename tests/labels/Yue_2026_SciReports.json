@@ -1,0 +1,96 @@
+{
+  "document": "Yue_2026_SciReports",
+  "doi": "10.1038/s41598-026-44705-z",
+  "verdict": "identified",
+  "pages_read": [
+    6
+  ],
+  "evidence": [
+    {
+      "page": 6,
+      "quote": "In this study, four types of polystyrene (PS) microparticles with distinct diameters were used: A (9 µ m), B (12 µ m), C (16 µ m), and D (20 µ m). The particles were purchased from PolyAn GmbH (Germany)."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [
+        0
+      ],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {
+        "raw": "9 µm",
+        "catalog": "9 µm"
+      },
+      "dye": null,
+      "surface": null,
+      "format": {
+        "raw": "microparticles",
+        "catalog": "Microparticles"
+      },
+      "notes": "Class A. The paper calls these polystyrene while buying them from PolyAn, whose catalog is entirely PMMA -- the second substrate contradiction in the corpus after Kleine-Brueggeney_2021. All four diameters are catalog values, which argues the sizes are right and the material word is wrong. PolyAn (DG) confirmed: PolyAn sells exclusively PMMA beads; polystyrene is an author error."
+    },
+    {
+      "evidence": [
+        0
+      ],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {
+        "raw": "12 µm",
+        "catalog": "12 µm"
+      },
+      "dye": null,
+      "surface": null,
+      "format": {
+        "raw": "microparticles",
+        "catalog": "Microparticles"
+      },
+      "notes": "Class B. PolyAn (DG) confirmed: PolyAn sells exclusively PMMA beads; polystyrene is an author error."
+    },
+    {
+      "evidence": [
+        0
+      ],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {
+        "raw": "16 µm",
+        "catalog": "16 µm"
+      },
+      "dye": null,
+      "surface": null,
+      "format": {
+        "raw": "microparticles",
+        "catalog": "Microparticles"
+      },
+      "notes": "Class C. PolyAn (DG) confirmed: PolyAn sells exclusively PMMA beads; polystyrene is an author error."
+    },
+    {
+      "evidence": [
+        0
+      ],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {
+        "raw": "20 µm",
+        "catalog": "20 µm"
+      },
+      "dye": null,
+      "surface": null,
+      "format": {
+        "raw": "microparticles",
+        "catalog": "Microparticles"
+      },
+      "notes": "Class D. PolyAn (DG) confirmed: PolyAn sells exclusively PMMA beads; polystyrene is an author error."
+    }
+  ],
+  "curated": {
+    "Size": "Micro",
+    "Bead-Dye": "TP",
+    "Bead-Surface": "---",
+    "Produktkategorie": "Microfluidics/Sorting"
+  },
+  "curated_disagreement": null,
+  "notes": "The same four size classes A-D at 9, 12, 16 and 20 µm as Gouda_2024, with the same event-based-camera particle-classification setup and the same PolyAn annotation -- two papers from one group using one product set. Gouda_2024 calls them 'spherical micro-particles' and gives the sizes in a table; this one calls them polystyrene and gives them in prose. Between them they show the same product set described two ways, one of which misstates the material."
+}

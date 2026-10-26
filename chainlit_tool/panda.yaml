@@ -1,0 +1,91 @@
+# RAG config for PANDA: the bead literature and PolyAn's brochures, plus the
+# search_bead_literature tool. The template loads it from /app/extra_tools/panda.yaml
+# (see docker-compose.panda.yml). Paths are container paths: /panda-data is the
+# PANDA_DATA folder, read-only except docling/, which the chat fills with one Docling
+# JSON per PDF on first sight and reads from then on (the template's docling_json_dir).
+# tool-panda's pipeline reads docling/beads_literature/ only.
+name: panda
+language: de
+
+models:
+  chat_model: gemma-4-31b
+  fallback_chat_model: gpt-oss-120b
+  embed_model: octen-embedding-8b
+
+vector_store:
+  collection: panda
+
+# Kategorie is copied onto every chunk of a source and is what the profiles filter on.
+data_sources:
+  - name: beads_literature
+    path: /panda-data/documents/beads_literature
+    format: pdf
+    extra_metadata: { Kategorie: beads_literature }
+    pdf_options:
+      docling_json_dir: /panda-data/docling/beads_literature
+    chunking:
+      strategy: semantic
+  - name: brochures
+    path: /panda-data/documents/brochures
+    format: pdf
+    extra_metadata: { Kategorie: brochures }
+    pdf_options:
+      docling_json_dir: /panda-data/docling/brochures
+    chunking:
+      strategy: semantic
+
+retrieval:
+  top_k: 5
+  hybrid: true
+  fusion: rrf
+  prefetch_limit: 30
+  payload_indexes: [Kategorie]
+  filterable_fields: [source_file, Kategorie]
+
+# Roles in the chat. A role without a filter searches everything.
+profiles:
+  - id: alles
+    name: "Gesamter Bestand"
+    description: "Alle Paper, Broschüren und Flyer"
+  - id: paper
+    name: "Nur Paper"
+    description: "Nur die wissenschaftlichen Publikationen mit PolyAn Micro- und Nanobeads"
+    retrieval_filters: { Kategorie: beads_literature }
+  - id: broschueren
+    name: "Nur Broschüren und Flyer"
+    description: "Nur die PolyAn-eigenen Broschüren und Flyer"
+    retrieval_filters: { Kategorie: brochures }
+
+sources:
+  data_dir: /panda-data/documents    # citations are served from here and from every source path
+  served_extensions: [.pdf]
+
+tools:
+  enabled: [search, list_documents, fetch_document, expand_context, verify_claim, search_bead_literature]
+  descriptions:   # search keeps the template's built-in text
+    list_documents: "Nenne alle Dokumente in der Wissensbasis (exakter source_file, Titel, Umfang). Nutze dies, um Dokumentnamen aufzulösen oder zu fragen, welche Paper vorhanden sind."
+    fetch_document: "Lade ein komplettes Paper (alle Abschnitte in Reihenfolge) über seinen exakten source_file. Für Zusammenfassungen/Überblicke besser als die Suche. Hole den source_file zuerst über list_documents."
+    expand_context: "Erweitere einen Suchtreffer um seine Nachbarabschnitte (±window um section_index im angegebenen Dokument), wenn ein Treffer abgeschnitten wirkt."
+    verify_claim: "Prüfe, ob eine geplante Aussage durch die Wissensbasis gestützt wird; liefert Belegstellen und ein supported-Signal."
+    search_bead_literature: "Durchsuche die PolyAn-Beads-Literaturdatenbank: welche Paper welche Bead-Produkte verwendet haben. Breite Anfragen (höchstens eine Eigenschaft, keine Produkt-ID) geben eine kompakte Papierliste zurück; Zitate stehen dann nur im Tool-Schritt. Enge Anfragen (Produkt-ID oder mindestens zwei von Oberfläche, Durchmesser, Farbstoff) geben volle Details zurück, mit Zitat, Seite und dem Kennzeichen confirmed (true = die Produktnummer steht wörtlich im Paper). source = human heißt von PolyAn geprüft, model und rule sind maschinell extrahiert. Die Ergebnistabelle wird dem Nutzer im Tool-Schritt angezeigt; fasse in Worten zusammen, wie viele Paper passen, wie viele eine bestätigte Produktnummer haben und was auffällt. Gib die Tabelle nicht wieder. Nutze dieses Tool, wenn gefragt wird, welche Paper einen bestimmten Bead-Typ oder ein Produkt verwendet haben."
+
+# One judge call per answer while this is on.
+evaluation:
+  enabled: true
+  judge_model: gemma-4-31b
+
+prompt:
+  auto_generate: true
+  starter_questions:
+    de:
+      - "Welche Paper verwenden PolyAn-Beads mit der Artikelnummer 10512011?"
+      - "Welche Paper verwenden Streptavidin-beschichtete Beads?"
+      - "Welche Dokumente sind in der Wissensbasis?"
+    en:
+      - "Which papers used PolyAn beads with product number 10512011?"
+      - "Which papers used streptavidin-coated beads?"
+      - "Which documents are in the knowledge base?"
+
+app:
+  personalization_enabled: false
+  show_settings: true

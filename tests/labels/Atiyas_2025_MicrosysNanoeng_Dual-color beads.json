@@ -1,0 +1,36 @@
+{
+  "document": "Atiyas_2025_MicrosysNanoeng_Dual-color beads",
+  "doi": "10.1038/s41378-025-00918-2",
+  "verdict": "identified",
+  "pages_read": [2, 3, 9, 11, 13],
+  "evidence": [
+    {
+      "page": 11,
+      "quote": "The carboxyl-coated multiplexed beads were purchased from PolyAn (105-12-011, Berlin, Germany)."
+    },
+    {
+      "page": 9,
+      "quote": "In addition, we note that while this work aimed to quantify the fl uorescence of 11 µm, commercially available multiplexed beads, our system is compatible with detecting beads of smaller sizes (<3 µm) that are typically used in digital assays (SI Fig."
+    },
+    {
+      "page": 3,
+      "quote": "The droplets encapsulate dual fl uorescence encoded microbeads, which contain a blue ( λ Ex1/ λ Em1 = 448/488 nm) and a green dye ( λ Ex2/ λ Em2 = 534/548 nm), and the fl uorescent substrate in the droplet contains a far-red dye ( λ ExS / λ EmS = 654/667 nm) that fl uoresces upon reacting with HRP."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0, 1, 2],
+      "vendor": "PolyAn",
+      "product_number": {"raw": "105-12-011", "catalog": "10512011"},
+      "diameter": {"raw": "11 µm", "catalog": "11 µm"},
+      "dye": {"raw": "dual fl uorescence encoded ... a blue ... and a green dye", "catalog": "dual color"},
+      "surface": {"raw": "carboxyl-coated", "catalog": null, "family": "Carboxy", "is_3d": null},
+      "format": {"raw": "microbeads", "catalog": "Microparticles"},
+      "spectra": {"raw": "blue λEx1/λEm1 = 448/488 nm, green λEx2/λEm2 = 534/548 nm"},
+      "notes": "The study distinguishes five bead groups A-E by their blue:green dye ratio, but all five come from this one catalog product, so they are one population rather than five. The prose says only 'carboxyl-coated', which cannot separate Carboxy from 3D-Carboxy -- but the product number in the same sentence decomposes to 3D-Carboxy, so the extractor should resolve it where the prose alone could not. That resolution is deliberately not written into this label: it is derived from the catalog, not stated by the paper, and would have to be re-derived if the catalog changed."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "Dual-color", "Bead-Surface": "CAR", "Produktkategorie": "Multiplexed imaging"},
+  "curated_disagreement": null,
+  "notes": "The cleanest identification in this batch: a product number in one of the separator forms, plus an independently stated diameter and dye that both agree with what the number decomposes to. PolyAn's three annotations all agree with the paper. Useful as a positive control -- an extractor that cannot get this document right has a basic fault. Evidence page corrected from 2 to 3 (2026-09-14): the paragraph begins on page 2, the quoted sentence is printed on page 3 according to the PDF text layer; the earlier page came from Docling attributing a cross-page paragraph to its first page."
+}

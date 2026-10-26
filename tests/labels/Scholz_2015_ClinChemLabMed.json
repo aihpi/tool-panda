@@ -1,0 +1,39 @@
+{
+  "document": "Scholz_2015_ClinChemLabMed",
+  "doi": "10.1515/cclm-2015-0083",
+  "verdict": "polyan_unidentifiable",
+  "pages_read": [2, 3, 4],
+  "evidence": [
+    {
+      "page": 3,
+      "quote": "CytoBead  ANA  (GA  Generic  Assays)  is  a  multiplex  IIF  test  that combines the screening of ANA on HEp-2 cells and their confirmation  with  multiplex  microparticle  immunoassay  using  9 μ m  and 15 μ m  red  fluorescent  microbeads  (excitation  610  nm/emission 690 nm)."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "unstated",
+      "product_number": null,
+      "diameter": {"raw": "9 μm", "catalog": "9 µm"},
+      "dye": {"raw": "red fluorescent", "catalog": null},
+      "surface": null,
+      "format": {"raw": "microbeads", "catalog": "Microparticles"},
+      "spectra": {"raw": "excitation 610 nm/emission 690 nm"},
+      "notes": "The 9 µm bead of the CytoBead ANA kit, carrying autoantigens applied within the kit rather than a PolyAn surface."
+    },
+    {
+      "evidence": [0],
+      "vendor": "unstated",
+      "product_number": null,
+      "diameter": {"raw": "15 μm", "catalog": "15 µm"},
+      "dye": {"raw": "red fluorescent", "catalog": null},
+      "surface": null,
+      "format": {"raw": "microbeads", "catalog": "Microparticles"},
+      "spectra": {"raw": "excitation 610 nm/emission 690 nm"},
+      "notes": "The 15 µm bead of the same kit."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "Red (CytoBead)", "Bead-Surface": "", "Produktkategorie": "Multiplexed imaging"},
+  "curated_disagreement": null,
+  "notes": "One of the five documents with no PolyAn mention anywhere in the text. But the bead specification is unmistakable: 9 µm and 15 µm red beads at excitation 610 nm and emission 690 nm, inside a GA Generic Assays CytoBead kit -- character for character the same beads that Abdukhakimova_2021 and Grossmann_2016 describe while naming PolyAn as the manufacturer.\n\nSo the corpus itself supplies the attribution that this document withholds, which is a genuinely different situation from Hennig_2015 and Ritzer_2017, where the evidence is PolyAn's co-authorship. Here two sibling papers describe the identical product pair and name the supplier. Vendor is still recorded as 'unstated' because that is what this text says, and the verdict reflects the publication; an extractor reading this document alone and returning no PolyAn bead is behaving correctly.\n\nPolyAn's 'Red (CytoBead)' annotation is the same one they gave the two sibling papers."
+}

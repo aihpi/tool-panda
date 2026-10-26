@@ -1,0 +1,43 @@
+{
+  "document": "Grossmann_2016_AutoimmunHighlights",
+  "doi": "10.1007/s13317-016-0073-2",
+  "verdict": "identified",
+  "pages_read": [2],
+  "evidence": [
+    {
+      "page": 2,
+      "quote": "The CytoBead CeliAK immunoassay (GA Generic Assays GmbH) uses a combination of monkey-esophagus cryostat tissue sections and autoantigen-coated fluorescent microbeads (Red 550, excitation 610 nm and emission 690 nm; sizes 9, 15 l m; PolyAn GmbH, Berlin, Germany) on slides with compartmented wells for simultaneous autoAb analysis (Fig. 1)."
+    },
+    {
+      "page": 2,
+      "quote": "The 9l m beads were covalently coated with recombinant TG2 (DiaRect AG, Freiburg, Germany) and the 15l m beads with recombinant DG"
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0, 1],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "9 l m", "catalog": "9 µm"},
+      "dye": {"raw": "Red 550", "catalog": null},
+      "surface": null,
+      "format": {"raw": "microbeads", "catalog": "Microparticles"},
+      "spectra": {"raw": "excitation 610 nm and emission 690 nm"},
+      "notes": "The same CytoBead CeliAK kit and the same bead description as Abdukhakimova_2021, down to the dye name and the spectra -- two papers four years apart quoting one supplier's boilerplate. 'Red 550' is not a catalog dye, so the spectra are again the only resolvable dye evidence. The autoantigen coating (TG2 here) is applied within the kit, not a PolyAn surface modification, so surface is left unstated.\n\nDocling substitutes the letter 'l' for the micro sign, and worse than in Grossmann_2011 it also drops the space: '9l m beads' and '15l m beads'. A diameter matcher has to cope with the number, the unit and the following word all fused."
+    },
+    {
+      "evidence": [0, 1],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "15 l m", "catalog": "15 µm"},
+      "dye": {"raw": "Red 550", "catalog": null},
+      "surface": null,
+      "format": {"raw": "microbeads", "catalog": "Microparticles"},
+      "spectra": {"raw": "excitation 610 nm and emission 690 nm"},
+      "notes": "The 15 µm population, carrying deamidated gliadin. Same dye and spectra as the 9 µm one."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "Red (CytoBead)", "Bead-Surface": "", "Produktkategorie": "Multiplexed imaging"},
+  "curated_disagreement": null,
+  "notes": "PolyAn's 'Red (CytoBead)' annotation is identical to their Abdukhakimova_2021 row and fits the kit framing. Reading this document alongside Abdukhakimova_2021 is worthwhile: the beads reach both studies inside the same third-party assay, so the two publications describe one product pair, and PolyAn annotated them consistently."
+}

@@ -1,0 +1,28 @@
+{
+  "document": "Egia-Mendikute_2021_CommunBiology_Red4 Multiplex SAV",
+  "doi": "10.1038/s42003-021-02011-6",
+  "verdict": "identified",
+  "pages_read": [6],
+  "evidence": [
+    {
+      "page": 6,
+      "quote": "PMMA (polymethyl methacrylate) 8.2 μ m microbeads coated with streptavidin were purchased from PolyAn (Cat#10652009). Each type of microbead presented a different fl uorescence intensity (Red4 dye, excitation: 590 -680 nm/emission: 660 -780 nm)."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": {"raw": "10652009", "catalog": "10652009"},
+      "diameter": {"raw": "8.2 μm", "catalog": null},
+      "dye": {"raw": "Red4 dye", "catalog": "PolyAn Red4"},
+      "surface": {"raw": "coated with streptavidin", "catalog": "Streptavidin", "family": "Streptavidin", "is_3d": false},
+      "format": {"raw": "microbeads", "catalog": "Microparticles"},
+      "spectra": {"raw": "excitation: 590 -680 nm/emission: 660 -780 nm"},
+      "notes": "Four independent pieces of evidence and three of them agree exactly. The product number is a real catalog product -- '8.5 µm, Streptavidin PolyAn Red4 Multiplex Beads, 10 populations (peaks)' -- whose dye, surface and format all match the prose, and whose catalog excitation (590-680 nm) and emission (660-780 nm) are the very numbers the paper prints.\n\nThe stated diameter is the one thing that does not fit: 8.2 µm against the catalog's 8.5 µm for that product. It is not a catalog diameter, so it resolves to nothing. The right behaviour is a flagged mismatch, not a silent correction in either direction -- and this document is the clearest case in the corpus that a diameter disagreeing with an otherwise perfect identification is worth surfacing rather than smoothing over."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "Red4 Multiplex", "Bead-Surface": "", "Produktkategorie": "Multiplexed FCM"},
+  "curated_disagreement": null,
+  "notes": "One population, not several. The paper says 'Each type of microbead presented a different fluorescence intensity', and the catalog product it cites is itself a ten-population multiplex kit -- so the intensity variants are peaks within one product rather than distinct products. PolyAn's 'Red4 Multiplex' annotation names that product almost exactly, though their Bead-Surface cell is empty where the paper states streptavidin. Recording 'Cat#' as a product-number cue is worth noting: this is a fifth surface form for the same eight digits, after the bare number, the dashed and spaced forms, and Brock_2024's custom code."
+}

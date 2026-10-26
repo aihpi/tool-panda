@@ -1,0 +1,27 @@
+{
+  "document": "Mahadevan_2026_bioRxiv__Red4 Multiplex SAV_LMU München",
+  "doi": "10.64898/2026.01.09.698691",
+  "verdict": "identified",
+  "pages_read": [18],
+  "evidence": [
+    {
+      "page": 18,
+      "quote": "Hybridoma  supernatants  were screened in a flow cytometry assay (iQue, Intellicyt; Sartorius) for binding to biotinylated peptides coupled  to  streptavidin  beads  (PolyAN,  Berlin)."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": null,
+      "dye": null,
+      "surface": {"raw": "streptavidin", "catalog": "Streptavidin", "family": "Streptavidin", "is_3d": false},
+      "format": null,
+      "notes": "Surface only, spelled 'PolyAN'. Docling doubles the spaces between words on this page, so quote matching has to normalise whitespace."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "Red4 Multiplex", "Bead-Surface": "SAV", "Produktkategorie": "Multiplexed FCM"},
+  "curated_disagreement": null,
+  "notes": "The sixth and last LMU Munich hybridoma paper in the corpus, with the same sentence, spelling and annotation as Held_2025, Joseph_2025 and Laposchan_2025. Four of the six state streptavidin and agree with PolyAn's SAV; Gerlach_2025 says 3D-Carboxy and Kreft_2022 says 3D-Aldehyde, and both carry recorded disagreements."
+}

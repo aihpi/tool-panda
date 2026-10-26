@@ -1,0 +1,62 @@
+{
+  "document": "Zytowski_2024_PlantCellEnvironment_PMMA Nanobeads_Leipzig",
+  "doi": "10.1111/pce.15115",
+  "verdict": "identified",
+  "pages_read": [
+    3
+  ],
+  "evidence": [
+    {
+      "page": 3,
+      "quote": "The size distribution of the PS particles and the zeta potential was measured by micromod in deionized water with a Zetasizer NanoZS90 (MALVERN Instruments Ltd.), for the PMMA particles the data was obtained from the certificate of analysis for the used particle batch (PolyAn, REF: 20702425, LOT: PFA201104K)."
+    },
+    {
+      "page": 3,
+      "quote": "The fluorescent dyes are embedded directly into the MNPs for a homogeneous distribution of the dye and reduction of leaching (product description PolyAn)."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [
+        0,
+        1
+      ],
+      "vendor": "PolyAn",
+      "product_number": {
+        "raw": "20702425",
+        "catalog": null
+      },
+      "diameter": null,
+      "dye": null,
+      "surface": null,
+      "format": {
+        "raw": "PMMA particles",
+        "catalog": "Submicron particles"
+      },
+      "notes": "A new kind of product-number case, and the reason segment-wise decomposition matters even when nothing looks broken: 20702425 is absent from the catalog, yet every one of its three segments resolves cleanly -- family 207 is submicron PolyAn Orange, surface 24 is Carboxy, and size 425 is the 401-450 nm interval. Contrast Alpsoy_2023's 10670009, where the surface segment resolves to nothing, and Kanno_2024's transpositions, where the lifetimes revealed the intended products.\n\nSo this is most likely a discontinued or custom product rather than a citation error, and PolyAn's own annotation supports that: their row reads Nano, Orange, CAR, which is exactly what the number decomposes to. Recorded with catalog null because the ID is not in the catalog; the decomposition is the extractor's to perform.\n\nThe reference is written 'REF: 20702425, LOT: PFA201104K', so a product-number matcher has to handle a 'REF:' cue and ignore the adjacent lot code -- a sixth surface form after the bare, dashed, spaced, 'Art.' and 'Cat#' variants. PolyAn (DG) confirmed: 20702425 is a real product (401-450 nm Orange Carboxy Nanobeads) that exists but is currently absent from the public catalog. The catalog's fluorescent nanobeads stop at 351-400 nm for reasons DG is investigating."
+    },
+    {
+      "evidence": [
+        0
+      ],
+      "vendor": "micromod",
+      "product_number": null,
+      "diameter": null,
+      "dye": null,
+      "surface": null,
+      "format": {
+        "raw": "PS particles",
+        "catalog": null
+      },
+      "notes": "Polystyrene particles from micromod, whose size and zeta potential the paper measured itself. Recorded so the PS particles are not absorbed into the PolyAn population; the paper compares the two materials throughout."
+    }
+  ],
+  "curated": {
+    "Size": "Nano",
+    "Bead-Dye": "Orange",
+    "Bead-Surface": "CAR",
+    "Produktkategorie": "Microscopy"
+  },
+  "curated_disagreement": null,
+  "notes": "The last document of the corpus alphabetically, and one of the more interesting: the product number decomposes fully but is not a listed product, and PolyAn's three annotations match the decomposition exactly. Worth asking them whether 20702425 was withdrawn or is custom.\n\nThe sheet dates this publication 2025 while the filename says 2024 -- another of the year mismatches behind matching by DOI. Note also that the paper's second quote cites PolyAn's 'product description' as a source, which is a documentation reference rather than a product mention."
+}

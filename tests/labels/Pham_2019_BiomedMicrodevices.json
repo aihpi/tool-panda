@@ -1,0 +1,27 @@
+{
+  "document": "Pham_2019_BiomedMicrodevices",
+  "doi": "10.1007/s10544-019-0376",
+  "verdict": "identified",
+  "pages_read": [2],
+  "evidence": [
+    {
+      "page": 2,
+      "quote": "Fluorescent streptavidin PMMA beads (PolyAn GmbH, Red 25, 5.9 μ mdiameter) were used as substrates to integrate cAb into microfluidic chips."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "5.9 μm", "catalog": null},
+      "dye": {"raw": "Red 25", "catalog": null},
+      "surface": {"raw": "streptavidin", "catalog": "Streptavidin", "family": "Streptavidin", "is_3d": false},
+      "format": {"raw": "PMMA beads", "catalog": "Microparticles"},
+      "notes": "The same product as Pham_2018, in a sentence that differs only in the word 'substrates' for 'carriers' and in Docling running the unit into the next word ('5.9 μ mdiameter')."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "Red", "Bead-Surface": "SAV", "Produktkategorie": "Microfluidics/LFA"},
+  "curated_disagreement": null,
+  "notes": "The follow-up paper to Pham_2018 from the same group, reusing the identical bead sentence. Two publications describing one product, so an extractor that gets one right should get both -- useful as a consistency check rather than as independent evidence."
+}

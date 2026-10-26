@@ -1,0 +1,50 @@
+{
+  "document": "Mostaghaci_2018_AdvScience",
+  "doi": "10.1002/advs.201700058",
+  "verdict": "identified",
+  "pages_read": [
+    8
+  ],
+  "evidence": [
+    {
+      "page": 8,
+      "quote": "The PMMA microparticles that were used to fabricate the bacteriabots were purchased from PolyAn (Berlin, Germany)  and have  an  average  diameter  of  2.2 µ m.  The  particles  were  made  of poly(methyl methacrylate), functionalized with streptavidin on the surface  and  contained  Red4  fluorescent  dye."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [
+        0
+      ],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {
+        "raw": "2.2 µm",
+        "catalog": null
+      },
+      "dye": {
+        "raw": "Red4",
+        "catalog": "PolyAn Red4"
+      },
+      "surface": {
+        "raw": "functionalized with streptavidin",
+        "catalog": "Streptavidin",
+        "family": "Streptavidin",
+        "is_3d": false
+      },
+      "format": {
+        "raw": "microparticles",
+        "catalog": "Microparticles"
+      },
+      "notes": "Two of three attributes resolve; the diameter does not. 2.2 µm is described as an 'average diameter' and the catalog's nearest value is 2 µm, but 2.2 is not a catalog diameter and is not rounded to one. Same shape as Egia-Mendikute_2021's 8.2 µm against a catalog 8.5 µm: a measured value close to a nominal one. PolyAn (DG) confirmed: 2.2 µm belongs to the 2 µm product class (catalog nominal size 2 µm)."
+    }
+  ],
+  "curated": {
+    "Size": "Micro",
+    "Bead-Dye": "Red4",
+    "Bead-Surface": "SAV",
+    "Produktkategorie": "---"
+  },
+  "curated_disagreement": null,
+  "notes": "Both of PolyAn's substantive annotations agree with the paper. Note the sheet dates this publication 2017 while the filename says 2018 -- the paper is Advanced Science 2017 published in a 2018 issue -- which is one of the year mismatches that make author-and-year matching unusable.\n\nThe substrate is stated twice in one sentence, as 'PMMA microparticles' and again as 'made of poly(methyl methacrylate)', so this document is a good test that redundant substrate statements do not produce duplicate populations."
+}

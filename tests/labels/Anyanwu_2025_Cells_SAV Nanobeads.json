@@ -1,0 +1,81 @@
+{
+  "document": "Anyanwu_2025_Cells_SAV Nanobeads",
+  "doi": "10.3390/cells14080568",
+  "verdict": "identified",
+  "pages_read": [
+    5
+  ],
+  "evidence": [
+    {
+      "page": 5,
+      "quote": "Two fluorescent PolyAn Nanobeads with Streptavidinfunctionality were used for Sandwich incubation of ColEVs samples with 2 biotinylated antibodies-recombinant Escherichia coli multi-drug efflux pump subunit AcrA (acrA) and human CD9, which is a known marker of EVs."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [
+        0
+      ],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {
+        "raw": "5 µm",
+        "catalog": "5 µm"
+      },
+      "dye": {
+        "raw": "PolyAn Orange",
+        "catalog": "PolyAn Orange"
+      },
+      "surface": {
+        "raw": "Streptavidin",
+        "catalog": "Streptavidin",
+        "family": "Streptavidin",
+        "is_3d": false
+      },
+      "format": {
+        "raw": "Nanobeads",
+        "catalog": "Microparticles"
+      },
+      "notes": "The paper says 'Two ... Nanobeads' without distinguishing them, so both populations carry identical attributes here; the supplementary file names their dyes. Streptavidin exists in the catalog only as a plain variant, so is_3d is false rather than unknown -- the ambiguity that affects Carboxy, Aldehyde and Azide does not arise."
+    },
+    {
+      "evidence": [
+        0
+      ],
+      "vendor": "PolyAn",
+      "product_number": {
+        "raw": null,
+        "catalog": null,
+        "candidate": "10603005",
+        "candidate_note": "Simple Red4 SAV 5µm (not the multiplex kit 10652005). PolyAn (DG): no multiplexing in this paper."
+      },
+      "diameter": {
+        "raw": "5 µm",
+        "catalog": "5 µm"
+      },
+      "dye": {
+        "raw": "PolyAn Red4",
+        "catalog": "PolyAn Red4"
+      },
+      "surface": {
+        "raw": "Streptavidin",
+        "catalog": "Streptavidin",
+        "family": "Streptavidin",
+        "is_3d": false
+      },
+      "format": {
+        "raw": "Nanobeads",
+        "catalog": "Microparticles"
+      },
+      "notes": "The second of the two, identified as PolyAn Red4 in the supplementary file."
+    }
+  ],
+  "curated": {
+    "Size": "Nano",
+    "Bead-Dye": "Nanobeads",
+    "Bead-Surface": "SAV",
+    "Produktkategorie": "FCM"
+  },
+  "curated_disagreement": null,
+  "notes": "The main text gives surface and format but no dye or size; the specific evidence is in the supplementary file, labelled separately as Anyanwu_2025_Cells_SAV Nanobeads_SuppInf under this same DOI. PolyAn's SAV and Nano annotations agree with the main text. Their Bead-Dye cell says 'Nanobeads', which is a format rather than a dye and omits the Orange and Red4 the supplement names -- under-reporting rather than contradiction. PolyAn (DG) confirmed: the paper incorrectly calls these 'Nanobeads' — they are 5 µm Microbeads. The 'Size, 5 µm' heading in the supplement is correct; the word 'Nanobeads' is an author error."
+}

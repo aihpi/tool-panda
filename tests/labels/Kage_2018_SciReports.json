@@ -1,0 +1,84 @@
+{
+  "document": "Kage_2018_SciReports",
+  "doi": "10.1038/s41598-018-35137",
+  "verdict": "identified",
+  "pages_read": [2, 3, 11],
+  "evidence": [
+    {
+      "page": 2,
+      "quote": "As lifetime encoded systems, we employed commercially available PMMA beads stained with organic dyes from PolyAn GmbH, Germany, and tailor-made melamine beads with a polyelectrolyte-based layer-by-layer (LbL) coating, loaded with CdSe/CdS/ZnS core/shell quantum dots (QDs) and a final poly(sodium 4-styrensulfonate) (PSS) layer provided by the research group of Sukhanova and Nabiev 34,35 ."
+    },
+    {
+      "page": 3,
+      "quote": "LT code | Luminophore | D / μ m | λ ex /nm | Em. range/nm | λ det /nm | τ /ns | A | Red5 400% | 6.5 | 488 | 602-800 | 645 LP | 1.72 | B | Red/Red5 100:300% | 6.3 | 488 | 545-800 | 645 LP | 2.71 | C | Red 50% (400% * ) | 9 (6.9 * ) | 488 | 559-718 | 590 LP | 5.54 | D | Pink 400% | 6.8 | 488 | 528-708 | 645 LP | 7.91 | E | CdSe/CdS/ZnS QDs | 6.2 ± 0.6 | 488 | 621-680 | 645 LP | 22.6"
+    },
+    {
+      "page": 3,
+      "quote": "The luminophore designation are trade names of PolyAn GmbH and the percentages denote the loading concentration"
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0, 1, 2],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "6.5", "catalog": "6.5 µm"},
+      "dye": {"raw": "Red5 400%", "catalog": "PolyAn Red5"},
+      "surface": null,
+      "format": {"raw": "PMMA beads", "catalog": "Microparticles"},
+      "spectra": {"raw": "λex 488 nm, Em. range 602-800 nm, λdet 645 LP"},
+      "lifetime": {"raw": "1.72 ns"},
+      "notes": "LT code A, and the clearest case in the corpus of two catalog attributes pointing at different products.\n\nThe paper states the luminophore is 'Red5' and says explicitly that these are PolyAn trade names, so the dye maps lexically to the catalog value 'PolyAn Red5'. But the measured lifetime of 1.72 ns and the 6.5 µm diameter together match catalog product 11000006 -- '6.5 µm, 3D-Carboxy Fluorescence Lifetime Beads, \"1.7 ns\"' -- whose catalog dye value is FLT_1.7ns, not PolyAn Red5. All four catalog FLT products are 6.5 µm and 3D-Carboxy, with lifetimes 1.7, 2.7, 5.5 and 7.9 ns, which are exactly this table's four PolyAn codes.\n\nSo resolving on the dye name lands on the wrong product family, and resolving on lifetime lands on the right one. Both are recorded and neither is resolved here."
+    },
+    {
+      "evidence": [0, 1, 2],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "6.3", "catalog": null},
+      "dye": {"raw": "Red/Red5 100:300%", "catalog": null},
+      "surface": null,
+      "format": {"raw": "PMMA beads", "catalog": "Microparticles"},
+      "spectra": {"raw": "λex 488 nm, Em. range 545-800 nm, λdet 645 LP"},
+      "lifetime": {"raw": "2.71 ns"},
+      "notes": "LT code B, a mixture of two dyes at a stated ratio, so no single catalog dye value applies. 6.3 µm is not a catalog diameter. Its 2.71 ns lifetime matches catalog FLT_2.7ns, which the catalog lists at 6.5 µm."
+    },
+    {
+      "evidence": [0, 1, 2],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "9 (6.9 *)", "catalog": null},
+      "dye": {"raw": "Red 50% (400% *)", "catalog": "PolyAn Red"},
+      "surface": null,
+      "format": {"raw": "PMMA beads", "catalog": "Microparticles"},
+      "spectra": {"raw": "λex 488 nm, Em. range 559-718 nm, λdet 645 LP"},
+      "lifetime": {"raw": "5.54 ns"},
+      "notes": "LT code C. The diameter cell holds two values -- 9 µm and, for the second dye loading, 6.9 µm -- so the cell describes two beads. 9 µm is a catalog diameter and 6.9 µm is not, but recording either alone would misstate the cell, so catalog is null and the raw keeps both. Lifetime 5.54 ns matches catalog FLT_5.5ns."
+    },
+    {
+      "evidence": [0, 1, 2],
+      "vendor": "PolyAn",
+      "product_number": null,
+      "diameter": {"raw": "6.8", "catalog": null},
+      "dye": {"raw": "Pink 400%", "catalog": "PolyAn Pink"},
+      "surface": null,
+      "format": {"raw": "PMMA beads", "catalog": "Microparticles"},
+      "spectra": {"raw": "λex 488 nm, Em. range 528-708 nm, λdet 645 LP"},
+      "lifetime": {"raw": "7.91 ns"},
+      "notes": "LT code D. Lifetime 7.91 ns matches catalog FLT_7.9ns; the dye name maps to PolyAn Pink, a different product family again."
+    },
+    {
+      "evidence": [0, 1],
+      "vendor": "Sukhanova and Nabiev research group",
+      "product_number": null,
+      "diameter": {"raw": "6.2 ± 0.6", "catalog": null},
+      "dye": {"raw": "CdSe/CdS/ZnS QDs", "catalog": null},
+      "surface": {"raw": "polyelectrolyte-based layer-by-layer (LbL) coating, poly(sodium 4-styrensulfonate) (PSS) layer", "catalog": null, "family": null, "is_3d": null},
+      "format": null,
+      "lifetime": {"raw": "22.6 ns"},
+      "notes": "LT code E: tailor-made melamine beads loaded with quantum dots, from an academic group rather than a supplier. Melamine is not PMMA and the diameter 6.2 µm sits in the same table column as the four PolyAn beads, so this row is exactly the kind of neighbour a table-reading extractor could wrongly attribute to PolyAn."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "FLT", "Bead-Surface": "", "Produktkategorie": "FLIM / LT-FCM"},
+  "curated_disagreement": null,
+  "notes": "This document resolves the FLT open question from bibliography.py. PolyAn's 'FLT' shorthand corresponds to the catalog's four FLT_*ns dye values -- and here the correspondence is verifiable: the paper's four PolyAn lifetime codes measure 1.72, 2.71, 5.54 and 7.91 ns, and the catalog's four FLT products are nominally 1.7, 2.7, 5.5 and 7.9 ns, all 6.5 µm and 3D-Carboxy. FLT is therefore a family of four products rather than one, which is what the shorthand table already says, now with evidence.\n\nThe lifetime attribute is recorded because of this document: it is the only stated attribute here that identifies the right product, since three of the four diameters miss the catalog and every dye name points to a different family. The paper states no surface for the PolyAn beads."
+}

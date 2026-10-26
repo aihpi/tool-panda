@@ -1,0 +1,50 @@
+{
+  "document": "Kanno_2024_NatureCommun_FLT",
+  "doi": "10.1038/s41467-024-51125-y",
+  "verdict": "identified",
+  "pages_read": [4],
+  "evidence": [
+    {
+      "page": 4,
+      "quote": "we measured a mixture of 6.5μ m polymer beads, each characterized by fl uorescence lifetime values of 1.72 ns, 2.71 ns, and 5.54 ns (PolyAn 11000006, 11001006, 11002006) 35 ."
+    }
+  ],
+  "populations": [
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": {"raw": "11000006", "catalog": "11000006"},
+      "diameter": {"raw": "6.5μm", "catalog": "6.5 µm"},
+      "dye": null,
+      "surface": null,
+      "format": {"raw": "polymer beads", "catalog": "Microparticles"},
+      "lifetime": {"raw": "1.72 ns"},
+      "notes": "The one of three cited numbers that is a real catalog product: FLT_1.7ns, 6.5 µm, 3D-Carboxy. Its lifetime and diameter both agree."
+    },
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": {"raw": "11001006", "catalog": null},
+      "diameter": {"raw": "6.5μm", "catalog": "6.5 µm"},
+      "dye": null,
+      "surface": null,
+      "format": {"raw": "polymer beads", "catalog": "Microparticles"},
+      "lifetime": {"raw": "2.71 ns"},
+      "notes": "Not a catalog product. The catalog's 2.7 ns bead is 11010006, and 11001006 is that number with the two surface-segment digits transposed. The stated lifetime of 2.71 ns matches FLT_2.7ns, so the intended product is not in doubt -- but the number is not corrected here. Lin_2024 cites the same three products with the digits the right way round, which is independent confirmation that this is a typo in this paper rather than a product the catalog lacks."
+    },
+    {
+      "evidence": [0],
+      "vendor": "PolyAn",
+      "product_number": {"raw": "11002006", "catalog": null},
+      "diameter": {"raw": "6.5μm", "catalog": "6.5 µm"},
+      "dye": null,
+      "surface": null,
+      "format": {"raw": "polymer beads", "catalog": "Microparticles"},
+      "lifetime": {"raw": "5.54 ns"},
+      "notes": "The same transposition: the catalog's 5.5 ns bead is 11020006. Lifetime 5.54 ns matches FLT_5.5ns."
+    }
+  ],
+  "curated": {"Size": "Micro", "Bead-Dye": "FLT", "Bead-Surface": "", "Produktkategorie": "FLIM / Imaging flow cytometry"},
+  "curated_disagreement": null,
+  "notes": "The strongest argument in the corpus for decomposing product numbers by segment rather than looking them up whole. Two of three cited numbers are absent from the catalog, both because of a digit transposition in the surface segment -- and the segments that do resolve (family 110, size 006) plus the stated lifetimes identify the intended products unambiguously. A matcher that only accepts exact catalog IDs finds one product here instead of three; one that silently corrects digits would be right this time and wrong the moment a real product differs by one digit, as with Alpsoy_2023's 10670009."
+}

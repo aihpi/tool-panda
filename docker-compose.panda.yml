@@ -1,0 +1,24 @@
+# Plugs PANDA into pilotproject-rag-template. Not used on its own.
+#
+# In the template's apps/chainlit/.env add:
+#   COMPOSE_FILE=docker-compose.yml:../../../tool-panda/docker-compose.panda.yml
+#   PANDA_DATA=/absolute/path/to/panda-data
+# Every `docker compose` and `make` call of the template then includes this file.
+# Host paths below resolve against apps/chainlit/, not against this file.
+services:
+  chainlit:
+    volumes:
+      - ${PANDA_DATA:?set PANDA_DATA in apps/chainlit/.env}:/panda-data:ro
+      # The one place the chat writes: converted papers, one JSON per PDF.
+      - ${PANDA_DATA:?set PANDA_DATA in apps/chainlit/.env}/docling:/panda-data/docling
+      - ../../../tool-panda/chainlit_tool/:/app/extra_tools/
+    environment:
+      PANDA_DB_PATH: /panda-data/bead_db/panda.db
+      RAG_CONFIG: extra_tools/panda.yaml
+  ingest:
+    volumes:
+      - ${PANDA_DATA:?set PANDA_DATA in apps/chainlit/.env}:/panda-data:ro
+      - ${PANDA_DATA:?set PANDA_DATA in apps/chainlit/.env}/docling:/panda-data/docling
+      - ../../../tool-panda/chainlit_tool/:/app/extra_tools/
+    environment:
+      RAG_CONFIG: extra_tools/panda.yaml
