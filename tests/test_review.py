@@ -187,7 +187,7 @@ def test_backlog_is_a_partition_of_the_unfinished_papers(data):
 
 
 def test_stems_with_spaces_and_umlauts(data):
-    stem = "Frömmel_2011_Beads kein PolyAn"
+    stem = "Rödiger_2014_Microchim Acta"
     data(stem, model=[POP])
     path = review.draft(stem)
     assert path.name == f"{stem}.json"

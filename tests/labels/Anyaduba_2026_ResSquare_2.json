@@ -1,5 +1,5 @@
 {
-  "document": "Anyaduba_2026_ResSquare_Surface‑Engineered Primer Immobilization",
+  "document": "Anyaduba_2026_ResSquare_2",
   "doi": "10.21203/rs.3.rs-9369758/v1",
   "verdict": "identified",
   "pages_read": [5, 7],
@@ -37,5 +37,5 @@
   ],
   "curated": {"Size": "Micro", "Bead-Dye": "TP", "Bead-Surface": "CAR", "Produktkategorie": "Microscopy"},
   "curated_disagreement": null,
-  "notes": "The companion paper to Anyaduba_2026_ResSquare_Particle-based Biosensing, with the same two suppliers and the same carboxyl wording. PolyAn's CAR annotation agrees with the paper; their Micro and TP annotations state a format and a dye the text never gives. Format is recorded with catalog null because 'PMMA beads' names the substrate, not micron vs submicron."
+  "notes": "The companion paper to Anyaduba_2026_ResSquare_1, with the same two suppliers and the same carboxyl wording. PolyAn's CAR annotation agrees with the paper; their Micro and TP annotations state a format and a dye the text never gives. Format is recorded with catalog null because 'PMMA beads' names the substrate, not micron vs submicron."
 }

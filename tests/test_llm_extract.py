@@ -37,9 +37,9 @@ def test_llm_extract_normalizes_surface_and_diameter():
     }])
 
     with patch("panda_db.llm_extract.litellm.completion", return_value=mock_response):
-        result = extract("Kage_2020_SciReports", catalog)
+        result = extract("Kage_2020_SciReports_2", catalog)
 
-    assert result["document"] == "Kage_2020_SciReports"
+    assert result["document"] == "Kage_2020_SciReports_2"
     assert len(result["populations"]) == 1
 
     pop = result["populations"][0]
@@ -54,7 +54,7 @@ def test_llm_extract_no_tool_calls_returns_empty():
     mock_response = _make_response([])  # empty list = no beads found
 
     with patch("panda_db.llm_extract.litellm.completion", return_value=mock_response):
-        result = extract("Kage_2020_SciReports", catalog)
+        result = extract("Kage_2020_SciReports_2", catalog)
 
     assert result["populations"] == []
 
@@ -73,7 +73,7 @@ def test_llm_extract_pins_product_number():
     }])
 
     with patch("panda_db.llm_extract.litellm.completion", return_value=mock_response):
-        result = extract("Kage_2020_SciReports", catalog)
+        result = extract("Kage_2020_SciReports_2", catalog)
 
     pop = result["populations"][0]
     assert pop["candidate_products"] == [known_id]
@@ -90,7 +90,7 @@ def test_json_in_the_answer_text_is_read_when_there_is_no_tool_call():
     )
 
     with patch("panda_db.llm_extract.litellm.completion", return_value=response):
-        result = extract("Kage_2020_SciReports", catalog)
+        result = extract("Kage_2020_SciReports_2", catalog)
 
     assert result["populations"][0]["dye"]["catalog"] == "PolyAn Red4"
 
@@ -102,7 +102,7 @@ def test_a_wrongly_named_tool_call_falls_back_to_the_answer_text():
     response.choices[0].message.content = '{"populations": [{"page": 1, "quote": "q", "dye_raw": "Red4"}]}'
 
     with patch("panda_db.llm_extract.litellm.completion", return_value=response):
-        result = extract("Kage_2020_SciReports", catalog)
+        result = extract("Kage_2020_SciReports_2", catalog)
 
     assert result["populations"][0]["dye"]["catalog"] == "PolyAn Red4"
 
@@ -115,7 +115,7 @@ def test_a_cut_off_answer_is_reported_and_not_written(tmp_path, monkeypatch, cap
     response = _make_response([])
     response.choices[0].finish_reason = "length"
     with patch("panda_db.llm_extract.litellm.completion", return_value=response):
-        assert extract("Kage_2020_SciReports", catalog)["truncated"] is True
+        assert extract("Kage_2020_SciReports_2", catalog)["truncated"] is True
 
     monkeypatch.setattr(config, "DOCLING_DIR", tmp_path / "docling")
     monkeypatch.setattr(config, "LLM_EXTRACTED_DIR", tmp_path / "out")
@@ -138,15 +138,15 @@ def test_the_request_caps_the_answer_and_sizes_the_context_for_ollama(monkeypatc
         return _make_response([])
 
     with patch("panda_db.llm_extract.litellm.completion", side_effect=fake):
-        extract("Kage_2020_SciReports", catalog)
+        extract("Kage_2020_SciReports_2", catalog)
         assert seen["max_tokens"] == m._MAX_TOKENS and seen["tools"] and "num_ctx" not in seen
 
         monkeypatch.setattr(m, "_MODEL", "ollama/qwen2.5:7b-instruct")
-        extract("Kage_2020_SciReports", catalog)
+        extract("Kage_2020_SciReports_2", catalog)
         assert seen["num_ctx"] > m._MAX_TOKENS
 
         monkeypatch.setattr(m, "_JSON_SCHEMA", True)
-        extract("Kage_2020_SciReports", catalog)
+        extract("Kage_2020_SciReports_2", catalog)
         assert "tools" not in seen and seen["response_format"]["type"] == "json_schema"
 
 
