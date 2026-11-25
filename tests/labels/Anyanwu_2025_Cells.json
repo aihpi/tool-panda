@@ -1,5 +1,5 @@
 {
-  "document": "Anyanwu_2025_Cells_SAV Nanobeads",
+  "document": "Anyanwu_2025_Cells",
   "doi": "10.3390/cells14080568",
   "verdict": "identified",
   "pages_read": [
@@ -77,5 +77,5 @@
     "Produktkategorie": "FCM"
   },
   "curated_disagreement": null,
-  "notes": "The main text gives surface and format but no dye or size; the specific evidence is in the supplementary file, labelled separately as Anyanwu_2025_Cells_SAV Nanobeads_SuppInf under this same DOI. PolyAn's SAV and Nano annotations agree with the main text. Their Bead-Dye cell says 'Nanobeads', which is a format rather than a dye and omits the Orange and Red4 the supplement names -- under-reporting rather than contradiction. PolyAn (DG) confirmed: the paper incorrectly calls these 'Nanobeads' — they are 5 µm Microbeads. The 'Size, 5 µm' heading in the supplement is correct; the word 'Nanobeads' is an author error."
+  "notes": "The main text gives surface and format but no dye or size; the specific evidence is in the supplementary file, labelled separately as Anyanwu_2025_Cells_SuppInf under this same DOI. PolyAn's SAV and Nano annotations agree with the main text. Their Bead-Dye cell says 'Nanobeads', which is a format rather than a dye and omits the Orange and Red4 the supplement names -- under-reporting rather than contradiction. PolyAn (DG) confirmed: the paper incorrectly calls these 'Nanobeads' — they are 5 µm Microbeads. The 'Size, 5 µm' heading in the supplement is correct; the word 'Nanobeads' is an author error."
 }

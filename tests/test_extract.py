@@ -25,7 +25,7 @@ def _all_candidates(result: dict) -> set[str]:
 
 def test_atiyas_product_number(catalog):
     """Paper cites '105-12-011', which normalises to '10512011'."""
-    result = extract("Atiyas_2025_MicrosysNanoeng_Dual-color beads", catalog)
+    result = extract("Atiyas_2025_MicrosysNanoengs", catalog)
     assert "10512011" in _all_candidates(result)
 
 
@@ -39,7 +39,7 @@ def test_bergmann_attribute_match(catalog):
 
 def test_kage_surface_found(catalog):
     """Paper uses Protein A/G beads; at least one population must detect that surface."""
-    result = extract("Kage_2020_SciReports", catalog)
+    result = extract("Kage_2020_SciReports_2", catalog)
     assert any(
         pop["surface"] and pop["surface"]["catalog"] == "Protein A/G"
         for pop in result["populations"]
@@ -54,7 +54,7 @@ def test_lin_product_number(catalog):
 
 def test_egia_product_number(catalog):
     """Paper cites '10652009'; that ID exists in the catalog."""
-    result = extract("Egia-Mendikute_2021_CommunBiology_Red4 Multiplex SAV", catalog)
+    result = extract("Egia-Mendikute_2021_CommunBiology", catalog)
     assert "10652009" in _all_candidates(result)
 
 

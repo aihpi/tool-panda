@@ -22,7 +22,7 @@ from panda_db import config
 
 
 def load(stem: str) -> DoclingDocument:
-    """Load a converted document by filename stem, e.g. 'Kage_2020_SciReports'."""
+    """Load a converted document by filename stem, e.g. 'Kage_2020_SciReports_2'."""
     return DoclingDocument.load_from_json(config.DOCLING_DIR / f"{stem}.json")
 
 

@@ -88,7 +88,7 @@ The reverse case, `raw: null` with a value, exists since PolyAn reviewed the lab
 
 ## Conventions
 
-Filename annotations in the document stems (`_Red4 Multiplex SAV`, `_kein PolyAn`, `_3D-ALD-Beads`) are somebody's prior annotation, not evidence. They are verified against the text like anything else, and disagreement is recorded.
+When the labels were written, the document stems carried filename annotations (`_Red4 Multiplex SAV`, `_kein PolyAn`, `_3D-ALD-Beads`); some `notes` still refer to them. They were treated as somebody's prior annotation, not evidence: verified against the text like anything else, and disagreement is recorded.
 
 A paper naming a second vendor's beads in the same paragraph gets those recorded as populations with `vendor` set to that vendor, so the extractor can be scored on not confusing them.
 

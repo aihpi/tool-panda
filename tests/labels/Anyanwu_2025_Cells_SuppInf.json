@@ -1,5 +1,5 @@
 {
-  "document": "Anyanwu_2025_Cells_SAV Nanobeads_SuppInf",
+  "document": "Anyanwu_2025_Cells_SuppInf",
   "doi": "10.3390/cells14080568",
   "verdict": "identified",
   "pages_read": [
@@ -100,5 +100,5 @@
     "Produktkategorie": "FCM"
   },
   "curated_disagreement": "PolyAn (DG) confirmed: 5 µm is correct and 'Nanobeads' is an author error in the paper. The supplement's own 'Size, 5 µm' heading overrides the 'Nanobeads' wording.",
-  "notes": "This is supplementary material to Anyanwu_2025_Cells_SAV Nanobeads and carries that publication's DOI, so the two aggregate to one publication. It holds the only specific bead evidence in the pair: the main text gives neither dye nor size. The spectra are recorded because they are independent evidence for the dye identification and could confirm or refute it against the catalog's excitation and emission ranges."
+  "notes": "This is supplementary material to Anyanwu_2025_Cells and carries that publication's DOI, so the two aggregate to one publication. It holds the only specific bead evidence in the pair: the main text gives neither dye nor size. The spectra are recorded because they are independent evidence for the dye identification and could confirm or refute it against the catalog's excitation and emission ranges."
 }

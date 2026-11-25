@@ -16,7 +16,7 @@ model     73/79      6      92%      0
 
 "Wrong extractions" means: the pipeline extracted something even though we know the paper has no PolyAn beads (PolyAn is just a co-author institution, not a supplier).
 
-**Rule misses (25 papers):** Anyaduba_2026_Particle-based, Anyanwu_2025, Awan_2019, Braun_2017, Choi_2019, Dinter_2023, Gouda_2024, Hennig_2015, Kage_2018, Kim_2025, Knight_2026, Kolenda_2018, Kreft_2022, Liebsch_2017, Nawaz_2020, Olowe_2019, Picazo-Bueno, Ritzer_2017, Rödiger_2013, Rödiger_2014, Schiebel_2017, Scholz_2015, Sowa_2016, Yue_2026, Zhang_2018.
+**Rule misses (25 papers):** Anyaduba_2026_ResSquare_1, Anyanwu_2025, Awan_2019, Braun_2017, Choi_2019, Dinter_2023, Gouda_2024, Hennig_2015, Kage_2018, Kim_2025, Knight_2026, Kolenda_2018, Kreft_2022, Liebsch_2017, Nawaz_2020, Olowe_2019, Picazo-Bueno, Ritzer_2017, Rödiger_2013, Rödiger_2014, Schiebel_2017, Scholz_2015, Sowa_2016, Yue_2026, Zhang_2018.
 
 **Model misses (6 papers):**
 - `Hennig_2015`, `Scholz_2015`, `Zhang_2018` -- PolyAn only appears in the author affiliation line. Neither pipeline is able to figure out which beads were used from that alone.
