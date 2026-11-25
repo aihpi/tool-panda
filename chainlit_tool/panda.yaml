@@ -1,9 +1,9 @@
 # RAG config for PANDA: the bead literature and PolyAn's brochures, plus the
-# search_bead_literature tool. The template loads it from /app/extra_tools/panda.yaml
+# search_<line>_literature tools, one per product line. The template loads it from /app/extra_tools/panda.yaml
 # (see docker-compose.panda.yml). Paths are container paths: /panda-data is the
 # PANDA_DATA folder, read-only except docling/, which the chat fills with one Docling
 # JSON per PDF on first sight and reads from then on (the template's docling_json_dir).
-# tool-panda's pipeline reads docling/beads_literature/ only.
+# tool-panda's pipeline reads docling/<line>_literature/ of each product line.
 name: panda
 language: de
 
@@ -61,13 +61,13 @@ sources:
   served_extensions: [.pdf]
 
 tools:
-  enabled: [search, list_documents, fetch_document, expand_context, verify_claim, search_bead_literature]
+  enabled: [search, list_documents, fetch_document, expand_context, verify_claim, search_beads_literature]
   descriptions:   # search keeps the template's built-in text
     list_documents: "Nenne alle Dokumente in der Wissensbasis (exakter source_file, Titel, Umfang). Nutze dies, um Dokumentnamen aufzulösen oder zu fragen, welche Paper vorhanden sind."
     fetch_document: "Lade ein komplettes Paper (alle Abschnitte in Reihenfolge) über seinen exakten source_file. Für Zusammenfassungen/Überblicke besser als die Suche. Hole den source_file zuerst über list_documents."
     expand_context: "Erweitere einen Suchtreffer um seine Nachbarabschnitte (±window um section_index im angegebenen Dokument), wenn ein Treffer abgeschnitten wirkt."
     verify_claim: "Prüfe, ob eine geplante Aussage durch die Wissensbasis gestützt wird; liefert Belegstellen und ein supported-Signal."
-    search_bead_literature: "Durchsuche die PolyAn-Beads-Literaturdatenbank: welche Paper welche Bead-Produkte verwendet haben. Breite Anfragen (höchstens eine Eigenschaft, keine Produkt-ID) geben eine kompakte Papierliste zurück; Zitate stehen dann nur im Tool-Schritt. Enge Anfragen (Produkt-ID oder mindestens zwei von Oberfläche, Durchmesser, Farbstoff) geben volle Details zurück, mit Zitat, Seite und dem Kennzeichen confirmed (true = die Produktnummer steht wörtlich im Paper). source = human heißt von PolyAn geprüft, model und rule sind maschinell extrahiert. Die Ergebnistabelle wird dem Nutzer im Tool-Schritt angezeigt; fasse in Worten zusammen, wie viele Paper passen, wie viele eine bestätigte Produktnummer haben und was auffällt. Gib die Tabelle nicht wieder. Nutze dieses Tool, wenn gefragt wird, welche Paper einen bestimmten Bead-Typ oder ein Produkt verwendet haben."
+    search_beads_literature: "Durchsuche die PolyAn-Beads-Literaturdatenbank: welche Paper welche Bead-Produkte verwendet haben. Breite Anfragen (höchstens eine Eigenschaft, keine Produkt-ID) geben eine kompakte Papierliste zurück; Zitate stehen dann nur im Tool-Schritt. Enge Anfragen (Produkt-ID oder mindestens zwei von Oberfläche, Durchmesser, Farbstoff) geben volle Details zurück, mit Zitat, Seite und dem Kennzeichen confirmed (true = die Produktnummer steht wörtlich im Paper). source = human heißt von PolyAn geprüft, model und rule sind maschinell extrahiert. Die Ergebnistabelle wird dem Nutzer im Tool-Schritt angezeigt; fasse in Worten zusammen, wie viele Paper passen, wie viele eine bestätigte Produktnummer haben und was auffällt. Gib die Tabelle nicht wieder. Nutze dieses Tool, wenn gefragt wird, welche Paper einen bestimmten Bead-Typ oder ein Produkt verwendet haben."
 
 # One judge call per answer while this is on.
 evaluation:

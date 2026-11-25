@@ -2,17 +2,17 @@
 
 Three readings of a paper can exist, one JSON each with the same structure:
 
-    bead_db/human_extracted/<stem>.json   written and edited by a person
-    bead_db/build/llm_extracted/<stem>.json   the model's reading
-    bead_db/build/extracted/<stem>.json       the rule-based reading
+    product_literature/<line>/human_extracted/<stem>.json       written and edited by a person
+    product_literature/<line>/build/llm_extracted/<stem>.json   the model's reading
+    product_literature/<line>/build/extracted/<stem>.json       the rule-based reading
 
 The database loads exactly one of them per paper: the human file when it is
 finished (``reviewed_by`` filled in), else the model file, else the rule file,
 skipping empty ones. A human file carries raw values and may leave ``catalog``
 out; the loader fills it in (see ``extract.resolve_population``).
 
-    uv run python -m panda_db.review              # the backlog, by priority
-    uv run python -m panda_db.review "<stem>"     # write a draft to edit
+    uv run python -m panda_db.review              # the backlog of every product line, by priority
+    uv run python -m panda_db.review "<stem>"     # write a draft to edit (the line is found by the stem)
 """
 
 import json
@@ -20,8 +20,7 @@ import sys
 from functools import lru_cache
 from pathlib import Path
 
-from panda_db import config
-from panda_db.catalog import Catalog
+from panda_db.config import ProductLine, product_lines, selected_lines
 
 _COMPUTED = ("candidate_products", "candidate_count", "source")
 
@@ -37,32 +36,36 @@ _GROUPS = (
 
 
 @lru_cache(maxsize=None)
-def catalog() -> Catalog:
-    """The catalog, loaded once per process; shared with the review app."""
-    return Catalog.load()
-
-
-@lru_cache(maxsize=None)
-def _vocabulary() -> dict[str, set[str]]:
+def _vocabulary(line: ProductLine) -> dict[str, set[str]]:
     """Legal catalogue values per attribute, from the definition."""
-    c = catalog()
+    c = line.catalog
     return {a.name: set(c.values(a.name)) for a in c.attributes.values() if a.kind != "free"}
 
 
-def _human_path(stem: str) -> Path:
-    return config.HUMAN_EXTRACTED_DIR / f"{stem}.json"
+def _human_path(stem: str, line: ProductLine) -> Path:
+    return line.human_extracted_dir / f"{stem}.json"
 
 
-def load_human(path: Path) -> dict:
+def line_of(stem: str) -> ProductLine:
+    """The product line that has a converted paper of this name."""
+    lines = [line for line in product_lines() if (line.metadata_dir / f"{stem}.json").is_file()]
+    if not lines:
+        raise SystemExit(f"no converted paper named {stem!r} in any product line; make check lists the data folder")
+    if len(lines) > 1:
+        raise SystemExit(f"{stem!r} is a paper in {', '.join(l.name for l in lines)}; set PRODUCT_LINE to pick one")
+    return lines[0]
+
+
+def load_human(path: Path, line: ProductLine) -> dict:
     """Read and check a human file. Raises ValueError naming the file and the problem."""
     try:
         doc = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
         raise ValueError(f"{path.name}: not valid JSON ({e})") from None
-    return check(doc, path.name)
+    return check(doc, path.name, line)
 
 
-def check(doc, name: str) -> dict:
+def check(doc, name: str, line: ProductLine) -> dict:
     """Validate a human file's content in place; the same rules for the editor route and the app."""
     pops = doc.get("populations") if isinstance(doc, dict) else None
     if not isinstance(pops, list):
@@ -72,7 +75,7 @@ def check(doc, name: str) -> dict:
     for i, pop in enumerate(pops, 1):
         if not isinstance(pop, dict) or not isinstance(pop.get("page"), int) or not (pop.get("quote") or "").strip():
             raise ValueError(f"{name}: population {i} needs an integer 'page' and a non-empty 'quote'")
-        for attr in catalog().attributes.values():
+        for attr in line.catalog.attributes.values():
             value = pop.get(attr.name)
             if attr.kind == "free":
                 # Raw only: a plain string is accepted and stored as {"raw": ...}.
@@ -85,21 +88,21 @@ def check(doc, name: str) -> dict:
             elif isinstance(value, dict):
                 value.setdefault("raw", None)
                 cat = value.get("catalog")
-                if cat is not None and cat not in _vocabulary()[attr.name]:
+                if cat is not None and cat not in _vocabulary(line)[attr.name]:
                     raise ValueError(f"{name}: population {i}: {attr.name} catalog value {cat!r} is not in the catalog")
             else:
                 raise ValueError(f"{name}: population {i}: '{attr.name}' must be null or an object with 'raw'")
     return doc
 
 
-def _human(stem: str) -> tuple[str | None, dict | None, str | None]:
+def _human(stem: str, line: ProductLine) -> tuple[str | None, dict | None, str | None]:
     """(state, doc, error): state is None (no file), 'draft', 'finished' or 'broken'."""
-    path = _human_path(stem)
+    path = _human_path(stem, line)
     if not path.exists():
         return None, None, None
-    catalog()  # a broken definition is one loud error here, not a warning per human file
+    line.catalog  # a broken definition is one loud error here, not a warning per human file
     try:
-        doc = load_human(path)
+        doc = load_human(path, line)
     except ValueError as e:
         return "broken", None, str(e)
     return ("finished" if doc.get("reviewed_by") else "draft"), doc, None
@@ -116,40 +119,40 @@ def _populations(path: Path) -> list[dict]:
         return []
 
 
-def _machine(stem: str) -> tuple[str | None, list[dict]]:
+def _machine(stem: str, line: ProductLine) -> tuple[str | None, list[dict]]:
     """(source, populations) of the first machine reading that found something."""
-    for folder, source in ((config.LLM_EXTRACTED_DIR, "model"), (config.EXTRACTED_DIR, "rule")):
+    for folder, source in ((line.llm_extracted_dir, "model"), (line.extracted_dir, "rule")):
         pops = _populations(folder / f"{stem}.json")
         if pops:
             return source, pops
     return None, []
 
 
-def reading(stem: str) -> tuple[str | None, list[dict]]:
+def reading(stem: str, line: ProductLine) -> tuple[str | None, list[dict]]:
     """The reading the database loads for this paper: (source, populations)."""
-    state, doc, error = _human(stem)
+    state, doc, error = _human(stem, line)
     if state == "finished":
         return "human", doc["populations"]
     if state == "broken":
         print(f"  WARNING {error}; the machine reading is used until the file is fixed")
-    return _machine(stem)
+    return _machine(stem, line)
 
 
-def backlog() -> tuple[dict[str, list[str]], dict[str, str]]:
+def backlog(line: ProductLine) -> tuple[dict[str, list[str]], dict[str, str]]:
     """(groups, errors): papers grouped by what a reviewer should do first, each paper once,
     and the error text per broken human file."""
-    stems = sorted(p.stem for p in config.METADATA_DIR.glob("*.json")) if config.METADATA_DIR.exists() else []
+    stems = sorted(p.stem for p in line.metadata_dir.glob("*.json")) if line.metadata_dir.exists() else []
     known = set(stems)
     groups: dict[str, list[str]] = {label: [] for label, _names in _GROUPS}
     errors: dict[str, str] = {}
-    if config.HUMAN_EXTRACTED_DIR.exists():
+    if line.human_extracted_dir.exists():
         groups["human file without a converted paper of that name"] = sorted(
-            p.stem for p in config.HUMAN_EXTRACTED_DIR.glob("*.json") if p.stem not in known)
+            p.stem for p in line.human_extracted_dir.glob("*.json") if p.stem not in known)
     for stem in stems:
-        state, _doc, error = _human(stem)
+        state, _doc, error = _human(stem, line)
         if state == "finished":
             continue
-        model, rule = (bool(_populations(folder / f"{stem}.json")) for folder in (config.LLM_EXTRACTED_DIR, config.EXTRACTED_DIR))
+        model, rule = (bool(_populations(folder / f"{stem}.json")) for folder in (line.llm_extracted_dir, line.extracted_dir))
         if state == "broken":
             groups["human file broken"].append(stem)
             errors[stem] = error
@@ -164,13 +167,13 @@ def backlog() -> tuple[dict[str, list[str]], dict[str, str]]:
     return groups, errors
 
 
-def print_backlog(names: bool = False) -> None:
+def print_backlog(line: ProductLine, names: bool = False) -> None:
     """One line per group with its count; the urgent groups always name their papers."""
-    groups, errors = backlog()
+    groups, errors = backlog(line)
     if not any(groups.values()):
-        print("  review backlog: empty")
+        print(f"  {line.name} review backlog: empty")
         return
-    print("  review backlog (make review lists it, make review STEM=\"<stem>\" writes a draft):")
+    print(f"  {line.name} review backlog (make review lists it, make review STEM=\"<stem>\" writes a draft):")
     for label, always in _GROUPS:
         stems = groups[label]
         if not stems:
@@ -181,17 +184,17 @@ def print_backlog(names: bool = False) -> None:
         print(line)
 
 
-def draft(stem: str) -> Path:
+def draft(stem: str, line: ProductLine) -> Path:
     """Write human_extracted/<stem>.json from the model reading (rule if the model found nothing).
 
     Raises FileExistsError when a human file exists and KeyError when no converted paper has that stem.
     """
-    path = _human_path(stem)
+    path = _human_path(stem, line)
     if path.exists():
         raise FileExistsError(f"{path} exists; delete it first to start the review over")
-    if not (config.METADATA_DIR / f"{stem}.json").exists():
-        raise KeyError(f"no converted paper named {stem!r}; make check lists the data folder")
-    _source, pops = _machine(stem)
+    if not (line.metadata_dir / f"{stem}.json").exists():
+        raise KeyError(f"no converted paper named {stem!r} in {line.name}; make check lists the data folder")
+    _source, pops = _machine(stem, line)
     doc = {
         "document": stem,
         "reviewed_by": None,
@@ -210,8 +213,9 @@ if __name__ == "__main__":
     stem = sys.argv[1].strip() if len(sys.argv) > 1 else ""
     if stem:
         try:
-            print(f"draft written: {draft(stem)}\n  edit it, fill in reviewed_by, then make update")
+            print(f"draft written: {draft(stem, line_of(stem))}\n  edit it, fill in reviewed_by, then make update")
         except (FileExistsError, KeyError) as e:
             raise SystemExit(e.args[0])
     else:
-        print_backlog(names=True)
+        for _line in selected_lines():
+            print_backlog(_line, names=True)

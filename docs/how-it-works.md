@@ -3,36 +3,39 @@
 ## Components
 
 - **Chat**: the [Modular RAG Template](https://github.com/aihpi/pilotproject-rag-template). Indexes the PDFs, answers questions with citations, calls tools. Contains no PolyAn-specific code.
-- **tool-panda** (this repository): the `search_bead_literature` tool, the pipeline that builds the database it queries, and the configuration that connects both to the template (`docker-compose.panda.yml`, `chainlit_tool/panda.yaml`).
+- **tool-panda** (this repository): one `search_<line>_literature` tool per product line, the pipeline that builds the database they query, and the configuration that connects both to the template (`docker-compose.panda.yml`, `chainlit_tool/panda.yaml`).
 - **Data folder**: PDFs, converted papers, product catalog and database. A folder outside both repositories; the environment variable `PANDA_DATA` holds its absolute path (in this repository's `.env` and in the template's `apps/chainlit/.env`). All paths below are relative to it.
 
 ```
 PANDA_DATA/
   documents/<source>/            one folder per document set of the chat, each a data_sources entry in panda.yaml
-    beads_literature/            the papers; the only folder the pipeline reads (input)
+    <line>_literature/           the papers of a product line, e.g. beads_literature/; the pipeline reads these (input)
   docling/<source>/              converted documents, one JSON and one .stamp per PDF (written by the chat)
-  bead_db/
-    catalogue.yaml                     catalogue definition: the CSV to read, the attributes, their synonyms (input; make check places the repository's copy)
-    PolyAn_Katalog_Bead-Produkte.csv   product catalog (input)
-    panda.db                           database (output)
-    build/                             pipeline cache: metadata/, extracted/, llm_extracted/
-    human_extracted/                   reviewed papers, one JSON each, written by the review app or by hand (input)
+  product_literature/
+    product_literature.db        database of all product lines (output)
+    <line>/                      one folder per product line, e.g. beads/
+      catalogue.yaml                     catalogue definition: the CSV to read, the attributes, their synonyms (input; make check places the repository's copy)
+      PolyAn_Katalog_Bead-Produkte.csv   product catalog (input), named in catalogue.yaml
+      build/                             pipeline cache: metadata/, extracted/, llm_extracted/
+      human_extracted/                   reviewed papers, one JSON each, written by the review app or by hand (input)
 ```
+
+A product line is a folder `product_literature/<line>/` with a `catalogue.yaml`; its papers are in `documents/<line>_literature/`. The name is lower case letters, digits and `_`. `PRODUCT_LINE=<line>` before a command restricts it to one line.
 
 ## Data flow
 
 ```mermaid
 flowchart LR
-    pdf[documents/beads_literature/*.pdf]
-    csv[bead_db/PolyAn_Katalog_Bead-Produkte.csv]
-    yaml[bead_db/catalogue.yaml]
-    json[docling/beads_literature/*.json + .stamp]
+    pdf[documents/line_literature/*.pdf]
+    csv[product_literature/line/CSV]
+    yaml[product_literature/line/catalogue.yaml]
+    json[docling/line_literature/*.json + .stamp]
     index[(chat search index)]
     meta[build/metadata/]
     ext[build/extracted/]
     llm[build/llm_extracted/]
-    human[bead_db/human_extracted/]
-    db[(bead_db/panda.db)]
+    human[product_literature/line/human_extracted/]
+    db[(product_literature/product_literature.db)]
     answer[chat answer]
 
     pdf -->|chat converts with Docling| json
@@ -50,16 +53,16 @@ flowchart LR
     llm -->|else| db
     human -->|finished| db
     csv --> db
-    db -->|search_bead_literature| answer
+    db -->|search_line_literature| answer
     index -->|search| answer
 ```
 
-The arrows from the converted JSON into `build/` and from `build/` into `panda.db` are the four steps of `make update`; the chat performs the conversion and indexing.
+The arrows from the converted JSON into `build/` and from `build/` into the database are the four steps of `make update`, run for every product line; the chat performs the conversion and indexing.
 
-1. A PDF is placed in `documents/beads_literature/` in the data folder.
-2. The running chat converts it with Docling to `docling/beads_literature/<stem>.json`, a structured representation of the paper with page numbers. A `<stem>.json.stamp` beside it records the Docling version, the conversion settings and a checksum of the PDF (SHA-256). The checksum is a fingerprint computed from the file's bytes; it changes whenever the content changes, so a replaced PDF is detected even if its modification time is not newer. The paper is converted again when any of the three changes. The chat indexes the converted text.
-3. `make update` runs four steps. The first three write to `bead_db/build/` and skip papers that already have output. The fourth rebuilds the mentions in `panda.db` from one reading per paper: the finished human file, else the model output, else the rule output.
-4. The chat tool queries `bead_db/panda.db` read-only.
+1. A PDF is placed in `documents/<line>_literature/` in the data folder.
+2. The running chat converts it with Docling to `docling/<line>_literature/<stem>.json`, a structured representation of the paper with page numbers. A `<stem>.json.stamp` beside it records the Docling version, the conversion settings and a checksum of the PDF (SHA-256). The checksum is a fingerprint computed from the file's bytes; it changes whenever the content changes, so a replaced PDF is detected even if its modification time is not newer. The paper is converted again when any of the three changes. The chat indexes the converted text.
+3. `make update` runs four steps. The first three run per product line, write to `product_literature/<line>/build/` and skip papers that already have output. The fourth rebuilds the whole database from the files of all lines, with one reading per paper: the finished human file, else the model output, else the rule output.
+4. The chat tools query `product_literature/product_literature.db` read-only.
 
 ## Pipeline steps
 
@@ -84,14 +87,16 @@ The arrows from the converted JSON into `build/` and from `build/` into `panda.d
 
 ### db (`panda_db/db.py`)
 
-- Creates `bead_db/panda.db` if missing and loads the catalog and the metadata files. Products and papers are inserted once and never updated.
-- Deletes all mentions and reloads them, one reading per paper, in this order of precedence: `human_extracted/<stem>.json` when `reviewed_by` is filled in, else `llm_extracted/<stem>.json`, else `extracted/<stem>.json`. Empty readings are skipped. `source` records which one was taken.
+- Rebuilds `product_literature/product_literature.db` completely on every run, in one transaction: all tables are dropped, created again and loaded. A run that fails halfway leaves the previous database unchanged, and readers see the old content until the new one is committed. About 0.4 s for the 84 bead papers.
+- Per product line: stores the definition (tables `product_line`, `attribute`) and the products of the CSV (`product`, `product_value`).
+- Loads one paper row per DOI from the metadata files of all lines.
+- Loads the mentions per line, one reading per paper, in this order of precedence: `human_extracted/<stem>.json` when `reviewed_by` is filled in, else `llm_extracted/<stem>.json`, else `extracted/<stem>.json`. Empty readings are skipped. `source` records which one was taken.
 - Human populations pass through the same resolution as the model output (`extract.resolve_population`): an attribute with `raw` but no `catalog` key gets its catalog value from the finders, a present `catalog` value is kept, candidate products are computed.
 - Prints the review backlog at the end, see [Review](#review).
 
 ## Review
 
-`bead_db/human_extracted/<stem>.json` is the reviewed reading of one paper; the steps and worked examples are in [Review](review.md). A text editor and the local review app (`make review-app`, `panda_db/review_app.py`) are two clients of the same file. It has the structure of `build/llm_extracted/<stem>.json` without the computed fields:
+`product_literature/<line>/human_extracted/<stem>.json` is the reviewed reading of one paper; the steps and worked examples are in [Review](review.md). A text editor and the local review app (`make review-app`, `panda_db/review_app.py`) are two clients of the same file. It has the structure of `build/llm_extracted/<stem>.json` without the computed fields:
 
 ```json
 {
@@ -130,18 +135,18 @@ The arrows from the converted JSON into `build/` and from `build/` into `panda.d
 
 | Group | Meaning |
 |---|---|
-| human file without a converted paper of that name | Filename does not match a stem in `docling/beads_literature/`. |
+| human file without a converted paper of that name | Filename does not match a stem in `docling/<line>_literature/`. |
 | human file broken | Not valid JSON or a population without `page` or `quote`; the error is shown. |
 | nothing found by either extractor | Most likely a miss: papers are added because they use PolyAn beads. |
 | rule found something, model nothing | Suspicious either way. |
 | draft not finished | A human file with empty `reviewed_by`. |
 | not reviewed, model reading in use | The ordinary backlog. |
 
-`make update` and `make check` print the same groups with counts, and the names for the first four. The review app writes a draft when a paper without a file is opened; `make review STEM="<stem>"` does the same from the terminal and refuses if the file already exists. Both take the model reading, the rule reading when the model found nothing, an empty list when neither did.
+`make update` and `make check` print the same groups with counts per product line, and the names for the first four. The review app writes a draft when a paper without a file is opened; `make review STEM="<stem>"` does the same from the terminal, finds the line by the stem and refuses if the file already exists. The review app edits one line: the only one, or the one named in `PRODUCT_LINE`. Both take the model reading, the rule reading when the model found nothing, an empty list when neither did.
 
 ## Adding and removing papers
 
-- A PDF copied into `documents/beads_literature/` is noticed by the chat within seconds on Linux and macOS (file-change events) and within a few minutes on Windows (periodic re-check), converted, and indexed. `make update` adds it to the database.
+- A PDF copied into `documents/<line>_literature/` is noticed by the chat within seconds on Linux and macOS (file-change events) and within a few minutes on Windows (periodic re-check), converted, and indexed. `make update` adds it to the database.
 - Deleting a converted JSON makes the chat convert that paper again. A JSON without a `.stamp` (hand-converted) is left alone until deleted.
 - Deleting a PDF and its JSON removes the paper from the chat index within seconds; `make update` removes its build files and rebuilds the mentions without it. A human file for the paper stays where it is.
 - The chat container writes as root on Linux, so files in `docling/` belong to root.
@@ -150,21 +155,50 @@ The arrows from the converted JSON into `build/` and from `build/` into `panda.d
 
 ## Catalogue and definition
 
-- `bead_db/catalogue.yaml` is the catalogue definition: which CSV holds the products, which column is the id, the vendor words, and one entry per attribute the pipeline extracts, each with a kind, a column, a description and synonyms. `panda_db/catalog.py` reads both files; nothing about the attributes is written in the code. The CSV is the source of every vocabulary: a value is recognised by its catalogue spelling, and by the synonyms when papers say it differently.
+- `product_literature/<line>/catalogue.yaml` is the catalogue definition of a product line: which CSV holds the products, which column is the id, the vendor words, and one entry per attribute the pipeline extracts, each with a kind, a column, a description and synonyms. `panda_db/catalog.py` reads both files; nothing about the attributes is written in the code. The CSV is the source of every vocabulary: a value is recognised by its catalogue spelling, and by the synonyms when papers say it differently.
 - A definition that does not fit the CSV stops the pipeline at load with the attribute named.
 - How the file is written from a CSV, and what each key does: [Extraction](extraction.md#from-the-csv-to-the-definition-file).
 
 ## Database schema
 
-SQLite. All SQL is in `panda_db/db.py`.
+SQLite. All SQL that writes is in `panda_db/db.py`; the chat tool only reads.
+
+Properties are stored one row per property, not one column per property, so every product line fits the same tables. The definition files are stored too, so the chat tool needs nothing but the database.
 
 ```mermaid
 erDiagram
+    product_line ||--o{ attribute : "product_line"
+    product_line ||--o{ product : "product_line"
+    product ||--o{ product_value : "product_id"
     paper ||--o{ mention : "paper_id"
+    product_line ||--o{ mention : "product_line"
+    mention ||--o{ mention_value : "mention_id"
     mention ||--|{ evidence : "mention_id"
     mention ||--o{ mention_product : "mention_id"
     product ||--o{ mention_product : "product_id"
 
+    product_line {
+        text name PK
+        text description
+    }
+    attribute {
+        text product_line PK, FK
+        text name PK
+        text kind
+        text description
+        int position
+        int is_primary
+    }
+    product {
+        text id PK
+        text product_line FK
+        text title
+    }
+    product_value {
+        text product_id PK, FK
+        text attribute PK
+        text value PK
+    }
     paper {
         int id PK
         text doi UK
@@ -173,35 +207,20 @@ erDiagram
         text journal
         text first_author
     }
-    product {
-        text id PK "8 digits"
-        text catalogue
-        text title
-        text format
-        text surface
-        text diameter
-        text dye
-        int is_current
-    }
     mention {
         int id PK
         int paper_id FK
+        text product_line FK
         text vendor
-        text diameter_raw
-        text diameter_catalog
-        text dye_raw
-        text dye_catalog
-        text surface_raw
-        text surface_catalog
-        text product_number_raw
-        text product_number_catalog
-        text format_raw
-        text format_catalog
-        text spectra_raw
-        text lifetime_raw
         int candidate_count
         text source "rule, model, human"
         text note
+    }
+    mention_value {
+        int mention_id FK
+        text attribute
+        text raw
+        text catalog
     }
     evidence {
         int id PK
@@ -218,27 +237,42 @@ erDiagram
 
 | Table | One row per | Columns |
 |---|---|---|
+| `product_line` | product line | `name`, `description` |
+| `attribute` | attribute of a line's definition | `product_line`, `name`, `kind`, `description`, `position` (order in the definition), `is_primary` |
+| `product` | catalog product | `id`, `product_line`, `title` |
+| `product_value` | property of a product | `product_id`, `attribute`, `value`; no row for a blank CSV cell |
 | `paper` | DOI | `doi`, `title`, `year`, `journal`, `first_author` |
-| `product` | catalog product | `id`, `catalogue`, `title`, `format`, `surface`, `diameter`, `dye`, `is_current` |
-| `mention` | bead population found in one paper by the reading that counts for it | `paper_id`, `vendor`, `diameter_raw`, `diameter_catalog`, `dye_raw`, `dye_catalog`, `surface_raw`, `surface_catalog`, `product_number_raw`, `product_number_catalog`, `format_raw`, `format_catalog`, `spectra_raw`, `lifetime_raw`, `candidate_count`, `source`, `note` |
+| `mention` | product population found in one paper by the reading that counts for it | `paper_id`, `product_line`, `vendor`, `candidate_count`, `source`, `note` |
+| `mention_value` | property of a mention | `mention_id`, `attribute`, `raw`, `catalog`; a row only when the reading states the property |
 | `evidence` | quote supporting a mention | `mention_id`, `source_file`, `page`, `quote` |
 | `mention_product` | candidate product of a mention | `mention_id`, `product_id` |
 
-- `*_raw` holds the value as written in the paper, with a diameter's unit spelled `µm` or `nm`; `*_catalog` holds the resolved catalog value.
+- `raw` holds the value as written in the paper, with a diameter's unit spelled `µm` or `nm`; `catalog` holds the resolved catalog value.
 - `candidate_count` is the number of rows in `mention_product` for the mention. 1 means a single identified product.
-- `source` is `human`, `model` or `rule`: which reading of the paper was loaded. One paper has mentions from one source only.
+- `source` is `human`, `model` or `rule`: which reading of the paper was loaded. One paper has mentions from one source per line.
 - `note` is the population's `notes` from a human file.
-- `paper` and `product` use `INSERT OR IGNORE`: new rows are added, existing rows are not updated.
-- Indexes: `mention(paper_id)`, `mention(candidate_count)`, `mention_product(product_id)`.
+- A paper used by two product lines is one `paper` row with mentions of both lines.
+- Product ids must be unique across lines; a collision stops the build with the line named.
+
+Views: two per product line, generated from its attributes. A view is a saved query that reads like a table.
+
+| View | Columns |
+|---|---|
+| `product_<line>` | `id`, `title`, one column per attribute with a CSV column, e.g. `product_beads.surface` |
+| `mention_<line>` | `id`, `paper_id`, `vendor`, `candidate_count`, `source`, `note`, `<attribute>_raw` and `<attribute>_catalog` per attribute (`_raw` only for kind `free`), e.g. `mention_beads.surface_catalog` |
+
+For beads the views have the columns the database had before product lines (`surface_catalog`, `diameter_raw`, ...).
 
 ## The chat tool
 
-`chainlit_tool/panda_db.py` registers `search_bead_literature` through the template's `register_tool` decorator.
+`chainlit_tool/panda_db.py` registers one tool per product line through the template's `register_tool` decorator, named `search_<line>_literature` (`search_beads_literature` for beads).
 
-- Parameters: `surface`, `diameter`, `dye`, `product_id`, `limit`. The first three are enums read from the database when the schema is built.
+- The lines are the folders next to the database with a `catalogue.yaml`, read when the chat starts, so the tools exist even before the first `make update`. Each name needs an entry in `tools.enabled` in `panda.yaml`.
+- Parameters: the line's primary attributes of kind `text` and `diameter` in definition order, each with the catalog values as enum, plus `product_id` and `limit`. The enums are read from the database when the schema is built at chat start; a new value needs a chat restart. Without a database the tool has only `product_id` and `limit` and its call returns an error naming `make update`.
 - Queries with at most one attribute and no `product_id` return a list of papers grouped by DOI and attributes.
 - Queries with a `product_id` or two or more attributes return full detail including quotes and a `confirmed` flag (true when the product number appears in the paper text).
-- The result table is displayed in the chat's tool step. The tool description instructs the model to summarise rather than repeat it.
+- The SQL reads the line's view `mention_<line>`.
+- The result table is displayed in the chat's tool step. The tool description instructs the model to summarise rather than repeat it; `tools.descriptions` in `panda.yaml` overrides the built-in description per tool name.
 - The database is opened with `mode=ro`. The default rollback journal is used because WAL mode requires write access to the mount.
 
 ## Connection to the template
@@ -249,6 +283,6 @@ erDiagram
 
 ## Evaluation
 
-- `tests/labels/` contains one label per paper, written by a large language model (Claude Opus 5) and checked in part by a PolyAn employee: the bead attributes stated in the paper and the quotes they appear in. See `tests/labels/README.md` for the format.
-- `uv run --env-file .env python -m panda_db.compare` scores both extractors against the labels and regenerates `tests/extraction_comparison.md`.
+- `tests/labels/<line>/` contains one label per paper of a product line (beads only so far), written by a large language model (Claude Opus 5) and checked in part by a PolyAn employee: the bead attributes stated in the paper and the quotes they appear in. See `tests/labels/README.md` for the format.
+- `uv run --env-file .env python -m panda_db.compare` scores both extractors against the labels of every line that has them and regenerates `tests/extraction_comparison.md`.
 - The labels are test fixtures. The database does not read them.

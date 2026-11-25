@@ -57,12 +57,12 @@ Any location, for example `/home/<name>/panda-data` or `C:/Users/<name>/panda-da
 
 ```
 panda-data/
-  documents/beads_literature/         PDFs, one per paper
-  docling/                            empty; the chat fills it
-  bead_db/PolyAn_Katalog_Bead-Produkte.csv
+  documents/beads_literature/                          PDFs, one per paper
+  docling/                                             empty; the chat fills it
+  product_literature/beads/PolyAn_Katalog_Bead-Produkte.csv
 ```
 
-The folder from PolyAn's share already has this layout. `make check` in step 5 verifies it, creates missing folders and places the catalogue definition `bead_db/catalogue.yaml` from the repository's `catalogues/beads.yaml`.
+`make check` in step 5 verifies it, creates missing folders and places the catalogue definition `product_literature/beads/catalogue.yaml` from the repository's `catalogues/beads.yaml`. A data folder that still has `bead_db/` from before product lines is moved once, see [Moving from `bead_db/`](extending.md#moving-from-bead_db).
 
 ## 4. Configure the template
 
@@ -97,7 +97,7 @@ The output must show, for the services `chainlit` and `ingest`, the mounts `/pan
 
 ### Documents on a Windows share
 
-If the PDFs live on a Windows file server instead of a local folder, the template can mount that share straight onto PANDA's documents path. `PANDA_DATA` itself stays on local disk: `docling/` and `bead_db/` are written to, and a read-only share cannot hold them.
+If the PDFs live on a Windows file server instead of a local folder, the template can mount that share straight onto PANDA's documents path. `PANDA_DATA` itself stays on local disk: `docling/` and `product_literature/` are written to, and a read-only share cannot hold them.
 
 Four more lines in the same `.env`, and the template's SMB override added to `COMPOSE_FILE`:
 
@@ -112,7 +112,7 @@ SMB_MOUNT_TARGET=/panda-data/documents/beads_literature
 - `SMB_MOUNT_TARGET` moves the mount off the template's default `/data/documents`, which `panda.yaml` never reads, onto the path it does read. Without it the share is mounted and nothing is indexed from it, with no error.
 - `documents/beads_literature/` has to exist under `PANDA_DATA` before the first start. Docker cannot create a mount point inside the read-only `/panda-data`, and the container then refuses to start, naming the path. `make check` creates the folder.
 - **PDFs in subfolders of the share are not found.** `panda.yaml` uses `glob: "*.pdf"`, which does not descend. Change it to `**/*.pdf` if the share is organised in folders.
-- The share is mounted read-only, so papers are added on the server as before. `make update` still runs locally against `bead_db/`.
+- The share is mounted read-only, so papers are added on the server as before. `make update` still runs locally against `product_literature/`.
 
 Setting the share up on the Windows side, meaning the read-only account, both permission layers and the firewall, is the template's [Documents on a Windows share (SMB)](https://aihpi.github.io/pilotproject-rag-template/adding-data/#documents-on-a-windows-share-smb).
 
@@ -167,7 +167,7 @@ The first start converts every PDF (about 30 seconds per paper) and indexes it (
 docker compose logs -f ingest
 ```
 
-Then open <http://localhost:8000>. The starter questions come from `chainlit_tool/panda.yaml`; "Which papers used streptavidin-coated beads?" calls `search_bead_literature`.
+Then open <http://localhost:8000>. The starter questions come from `chainlit_tool/panda.yaml`; "Which papers used streptavidin-coated beads?" calls `search_beads_literature`.
 
 ## 7. Build the database
 
@@ -177,7 +177,7 @@ In `tool-panda/`, after the conversion in step 6 has finished:
 make update     # uv run --env-file .env python -m panda_db.run_pipeline
 ```
 
-Creates `panda-data/bead_db/panda.db`. The chat tool reads it on the next question; no restart is needed.
+Creates `panda-data/product_literature/product_literature.db`. The chat tool reads it on the next question. After the very first build, restart the chat once (`make down`, `make up`): the search fields and their value lists are read from the database when the chat starts.
 
 ## Files involved
 
@@ -186,7 +186,7 @@ Creates `panda-data/bead_db/panda.db`. The chat tool reads it on the next questi
 | `apps/chainlit/.env` | template | `COMPOSE_FILE` and `PANDA_DATA`, the only edit in the template checkout |
 | `docker-compose.panda.yml` | tool-panda | Compose override: mounts the data folder and `chainlit_tool/`, sets `RAG_CONFIG` and `PANDA_DB_PATH` |
 | `chainlit_tool/panda.yaml` | tool-panda | RAG configuration the chat runs with: data source, chunking, enabled tools, starter questions |
-| `chainlit_tool/panda_db.py` | tool-panda | The `search_bead_literature` tool, loaded by the template from `/app/extra_tools/` |
+| `chainlit_tool/panda_db.py` | tool-panda | One `search_<line>_literature` tool per product line, loaded by the template from `/app/extra_tools/` |
 | `.env` | tool-panda | `PANDA_DATA` and gateway settings for the pipeline |
 | `panda_db/config.py` | tool-panda | Derives every pipeline path from `PANDA_DATA` |
 

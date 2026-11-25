@@ -39,7 +39,8 @@ import urllib.request
 import pypdfium2 as pdfium
 from docling_core.types.doc.document import ContentLayer, DoclingDocument
 
-from panda_db import config, docling_io
+from panda_db import docling_io
+from panda_db.config import ProductLine, selected_lines
 
 _DOI = r"10\.\d{4,9}/(?:(?![\"'<>)\]])[\x21-\x7e])+"
 _ANY_DOI = re.compile(_DOI, re.I)
@@ -84,8 +85,8 @@ def dois_in_text(text: str) -> list[str]:
     return seen
 
 
-def _doi_from_pdf(stem: str) -> str | None:
-    pdf = config.PDF_DIR / f"{stem}.pdf"
+def _doi_from_pdf(stem: str, line: ProductLine) -> str | None:
+    pdf = line.pdf_dir / f"{stem}.pdf"
     if not pdf.exists():
         return None
     for value in pdfium.PdfDocument(str(pdf)).get_metadata_dict().values():
@@ -208,9 +209,9 @@ def record(stem: str, doi: str | None, work: dict | None, doi_source: str, fallb
 
 # --- pipeline step -----------------------------------------------------------
 
-def metadata_for(stem: str) -> dict:
-    doc = docling_io.load(stem)
-    doi, source, work = _doi_from_pdf(stem), "pdf", None
+def metadata_for(stem: str, line: ProductLine) -> dict:
+    doc = docling_io.load(stem, line)
+    doi, source, work = _doi_from_pdf(stem, line), "pdf", None
     if doi:
         work = _by_doi(doi)
     if work is None:
@@ -231,16 +232,16 @@ def metadata_for(stem: str) -> dict:
     return record(stem, doi, work, source, title)
 
 
-def build_all(force: bool = False) -> None:
-    """Write build/metadata/<stem>.json for every converted paper that lacks a verified one."""
-    config.METADATA_DIR.mkdir(parents=True, exist_ok=True)
-    stems = sorted(p.stem for p in config.DOCLING_DIR.glob("*.json"))
+def build_all(line: ProductLine, force: bool = False) -> None:
+    """Write build/metadata/<stem>.json for every converted paper of a line that lacks a verified one."""
+    line.metadata_dir.mkdir(parents=True, exist_ok=True)
+    stems = sorted(p.stem for p in line.docling_dir.glob("*.json"))
     done = 0
     for stem in stems:
-        out = config.METADATA_DIR / f"{stem}.json"
+        out = line.metadata_dir / f"{stem}.json"
         if out.exists() and not force and json.loads(out.read_text(encoding="utf-8")).get("verified"):
             continue
-        meta = metadata_for(stem)
+        meta = metadata_for(stem, line)
         out.write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
         done += 1
         if meta["doi"] is None:
@@ -249,8 +250,9 @@ def build_all(force: bool = False) -> None:
             print(f"  WARNING {stem}: DOI {meta['doi']} not confirmed by Crossref, kept as found")
         else:
             print(f"  {stem}: {meta['doi']} ({meta['doi_source']})")
-    print(f"Metadata: {done} written, {len(stems) - done} already present -> {config.METADATA_DIR}")
+    print(f"Metadata: {done} written, {len(stems) - done} already present -> {line.metadata_dir}")
 
 
 if __name__ == "__main__":
-    build_all(force="--force" in sys.argv)
+    for _line in selected_lines():
+        build_all(_line, force="--force" in sys.argv)

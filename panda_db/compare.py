@@ -12,8 +12,7 @@ Usage:
 import json
 from pathlib import Path
 
-from panda_db import config
-from panda_db.catalog import Catalog
+from panda_db.config import ProductLine, selected_lines
 
 _FP_VERDICTS = {"no_polyan", "polyan_non_bead"}
 
@@ -38,16 +37,16 @@ def _is_clean_id(s: str | None, length: int) -> bool:
     return bool(s) and len(s) == length and s.isdigit()
 
 
-def compare() -> None:
-    catalog = Catalog.load()
+def compare(line: ProductLine) -> None:
+    catalog = line.catalog
     # The attributes the extractors identify a product by; the product number is scored on its own below.
     scored = [a.name for a in catalog.primary if a.kind in ("text", "diameter")]
     labels: dict[str, dict] = {
         p.stem: json.loads(p.read_text(encoding="utf-8"))
-        for p in sorted(config.LABELS_DIR.glob("*.json"))
+        for p in sorted(line.labels_dir.glob("*.json"))
     }
-    rule = _load_dir(config.EXTRACTED_DIR)
-    model = _load_dir(config.LLM_EXTRACTED_DIR)
+    rule = _load_dir(line.extracted_dir)
+    model = _load_dir(line.llm_extracted_dir)
 
     all_stems = sorted(labels)
 
@@ -190,4 +189,7 @@ def compare() -> None:
 
 
 if __name__ == "__main__":
-    compare()
+    for _line in selected_lines():
+        if _line.labels_dir.is_dir():
+            print(f"# {_line.name}\n")
+            compare(_line)

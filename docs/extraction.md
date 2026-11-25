@@ -37,7 +37,7 @@ Every other column is ignored. The values in the attribute columns are the vocab
 
 ## From the CSV to the definition file
 
-`bead_db/catalogue.yaml` tells the pipeline which CSV to read and which columns are attributes. The beads file is versioned as `catalogues/beads.yaml` in the repository; `make check` copies it into the data folder when it is missing. Writing one for another catalogue is five decisions.
+`product_literature/<line>/catalogue.yaml` tells the pipeline which CSV to read and which columns are attributes, one file per product line. The beads file is versioned as `catalogues/beads.yaml` in the repository; `make check` copies it into the data folder when it is missing. Writing one for another catalogue is five decisions.
 
 1. **Name the files and the vendor.** `name` and `description` are used in the instruction to the model. `vendor_words` are the words that mark a mention of the vendor in a paper; the rule extractor looks only at text near them. `catalog`, `id_column` and `title_column` name the CSV and its two fixed columns.
 
@@ -122,6 +122,6 @@ What the model writes is raw wording. The pipeline then resolves it exactly as i
 
 ## Measuring a change
 
-`tests/labels/` holds one reference reading per paper, produced by a large language model (Claude Opus 5) reading the papers while the extractors were built, and checked in part by a PolyAn employee. They are not verified ground truth everywhere; they are the best reading available and the fixed yardstick. `uv run --env-file .env python -m panda_db.compare` scores both extractors against them: papers detected, attribute values found, product numbers found. Any change to the definition, the rules or the model is judged by that scorecard, not by reading a few outputs.
+`tests/labels/<line>/` holds one reference reading per paper, produced by a large language model (Claude Opus 5) reading the papers while the extractors were built, and checked in part by a PolyAn employee. They are not verified ground truth everywhere; they are the best reading available and the fixed yardstick. `uv run --env-file .env python -m panda_db.compare` scores both extractors against them: papers detected, attribute values found, product numbers found. Any change to the definition, the rules or the model is judged by that scorecard, not by reading a few outputs.
 
 The routine for a change without touching the live data: a throwaway data folder with the papers linked in and the catalogue, definition, metadata and human files copied; `extract --force` and `llm_extract` there; `compare`; and `panda_db.db` to rebuild the database and diff it against the live one. Labels change only after re-reading a paper, never to improve a score.

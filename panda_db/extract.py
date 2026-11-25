@@ -17,7 +17,8 @@ import re
 import sys
 from functools import lru_cache
 
-from panda_db import config, docling_io
+from panda_db import docling_io
+from panda_db.config import ProductLine, selected_lines
 from panda_db.catalog import Attribute, Catalog
 
 # Diameter patterns. Both µ (U+00B5) and μ (U+03BC) appear in the wild, and
@@ -288,11 +289,12 @@ def resolve_population(pop: dict, catalog: Catalog) -> dict:
 # Public API
 # ---------------------------------------------------------------------------
 
-def extract(stem: str, catalog: Catalog) -> dict:
-    """Extract product populations from one document. Returns the output dict."""
+def extract(stem: str, line: ProductLine) -> dict:
+    """Extract product populations from one document of a product line. Returns the output dict."""
+    catalog = line.catalog
     number = next((a for a in catalog.primary if a.kind == "product_number"), None)
     others = [a for a in catalog.primary if a.kind != "product_number"]
-    page_texts = docling_io.pages(docling_io.load(stem))
+    page_texts = docling_io.pages(docling_io.load(stem, line))
     populations = []
 
     for page_num, page_text in sorted(page_texts.items()):
@@ -326,22 +328,21 @@ def extract(stem: str, catalog: Catalog) -> dict:
     return {"document": stem, "populations": populations}
 
 
-def extract_all(catalog: Catalog | None = None, force: bool = False) -> None:
-    """Extract every converted paper that has no output yet (all of them with force)."""
-    if catalog is None:
-        catalog = Catalog.load()
-    config.EXTRACTED_DIR.mkdir(parents=True, exist_ok=True)
-    stems = sorted(p.stem for p in config.DOCLING_DIR.glob("*.json"))
+def extract_all(line: ProductLine, force: bool = False) -> None:
+    """Extract every converted paper of a line that has no output yet (all of them with force)."""
+    line.extracted_dir.mkdir(parents=True, exist_ok=True)
+    stems = sorted(p.stem for p in line.docling_dir.glob("*.json"))
     ran = 0
     for stem in stems:
-        out = config.EXTRACTED_DIR / f"{stem}.json"
+        out = line.extracted_dir / f"{stem}.json"
         if out.exists() and not force:
             continue
-        result = extract(stem, catalog)
+        result = extract(stem, line)
         out.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
         ran += 1
-    print(f"Rule extraction: {ran} ran, {len(stems) - ran} skipped -> {config.EXTRACTED_DIR}")
+    print(f"Rule extraction: {ran} ran, {len(stems) - ran} skipped -> {line.extracted_dir}")
 
 
 if __name__ == "__main__":
-    extract_all(force="--force" in sys.argv)
+    for _line in selected_lines():
+        extract_all(_line, force="--force" in sys.argv)

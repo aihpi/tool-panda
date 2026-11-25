@@ -1,6 +1,6 @@
 """The product catalogue as an in-memory lookup, shaped by a definition file.
 
-``bead_db/catalogue.yaml`` names the CSV and declares the attributes the
+``product_literature/<line>/catalogue.yaml`` names the CSV and declares the attributes the
 pipeline extracts, each with a kind:
 
     text            column values plus synonyms, matched as whole words
@@ -16,12 +16,12 @@ from __future__ import annotations
 
 import csv
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
 
-from panda_db import config
 
 # Catalogue diameters come in two shapes: an exact micron value or a submicron
 # range. Both the micro sign and a Greek mu occur in the wild, so accept either.
@@ -101,6 +101,9 @@ class Catalog:
             raise ValueError("vendor_words must name at least one word, the extractors look for it")
         if not products:
             raise ValueError("the catalogue CSV has no rows")
+        if len(self.by_id) != len(products):
+            twice = sorted(i for i, n in Counter(p.id for p in products).items() if n > 1)
+            raise ValueError(f"product id(s) twice in the catalogue CSV: {twice[:5]}")
         lengths = {len(p.id) for p in products}
         if len(lengths) != 1:
             raise ValueError(f"product ids of unequal length: {sorted(lengths)}")
@@ -119,9 +122,8 @@ class Catalog:
                     raise ValueError(f"{a.name}: synonym value(s) not in column {a.column!r}: {bad}")
 
     @classmethod
-    def load(cls, path: Path | None = None) -> Catalog:
+    def load(cls, path: Path) -> Catalog:
         """Read the definition, then the CSV it names."""
-        path = path or config.CATALOGUE_YAML
         spec = _spec(path)
         if missing := [k for k in ("name", "catalog", "id_column", "title_column", "attributes") if k not in spec]:
             raise ValueError(f"{path.name}: missing {', '.join(missing)}")
@@ -202,10 +204,9 @@ def _spec(path: Path) -> dict:
     return spec
 
 
-def csv_path(definition: Path | None = None) -> Path | None:
+def csv_path(definition: Path) -> Path | None:
     """The CSV a definition names, without loading the catalogue; None when the
     definition is missing or names no file. For make check, which reports both."""
-    definition = definition or config.CATALOGUE_YAML
     if not definition.is_file():
         return None
     spec = _spec(definition)
@@ -240,11 +241,14 @@ def _attribute(name: str, raw: dict) -> Attribute:
 
 
 def _summary() -> None:
-    catalog = Catalog.load()
-    print(f"{catalog.name}: {len(catalog.products)} products, {len(catalog.by_id)} distinct ids of {catalog.id_length} digits")
-    for a in catalog.attributes.values():
-        n = len(catalog.values(a.name)) if a.kind != "free" else "-"
-        print(f"  {a.name:16} {a.kind:15} {n:>4} values{'  (secondary)' if a.secondary else ''}")
+    from panda_db.config import selected_lines
+
+    for line in selected_lines():
+        catalog = line.catalog
+        print(f"{line.name}: {len(catalog.products)} products, {len(catalog.by_id)} distinct ids of {catalog.id_length} digits")
+        for a in catalog.attributes.values():
+            n = len(catalog.values(a.name)) if a.kind != "free" else "-"
+            print(f"  {a.name:16} {a.kind:15} {n:>4} values{'  (secondary)' if a.secondary else ''}")
 
 
 if __name__ == "__main__":

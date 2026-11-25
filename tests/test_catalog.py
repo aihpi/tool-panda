@@ -10,13 +10,13 @@ not fit the CSV is refused with the problem named.
 
 import pytest
 
-from panda_db import config
+from panda_db.config import ProductLine
 from panda_db.catalog import Catalog, parse_diameter
 
 
 @pytest.fixture(scope="module")
 def catalog() -> Catalog:
-    return Catalog.load()
+    return ProductLine("beads").catalog
 
 
 def test_every_id_is_a_distinct_eight_digit_string(catalog):
@@ -97,7 +97,7 @@ def test_parse_diameter_rejects_what_it_cannot_represent():
 
 def test_a_definition_that_does_not_fit_the_csv_is_refused(tmp_path):
     """Every load-time check names the attribute and the problem."""
-    csv_path = config.CATALOGUE_YAML.parent / "PolyAn_Katalog_Bead-Produkte.csv"
+    csv_path = ProductLine("beads").folder / "PolyAn_Katalog_Bead-Produkte.csv"
     cases = {
         "surface: {kind: text, column: Surface modification, synonyms: {sav: Streptavidine}}": "synonym value",
         "surface: {kind: text, column: Coating}": "column 'Coating'",
@@ -129,3 +129,12 @@ def test_a_definition_that_does_not_fit_the_csv_is_refused(tmp_path):
     path.write_text("name: t\ncatalog: x.csv\nid_column: ID\ntitle_column: Title\nattributes: {}\n", encoding="utf-8")
     with pytest.raises(ValueError, match="at least one attribute"):
         Catalog.load(path)
+
+
+def test_a_product_id_twice_in_the_csv_is_named(tmp_path):
+    from tests.conftest import _WIDGETS_YAML
+
+    (tmp_path / "catalogue.yaml").write_text(_WIDGETS_YAML, encoding="utf-8")
+    (tmp_path / "widgets.csv").write_text("ID;Title;Color\n90000001;A;Red\n90000001;B;Blue\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="twice.*90000001"):
+        Catalog.load(tmp_path / "catalogue.yaml")

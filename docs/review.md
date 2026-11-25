@@ -1,6 +1,6 @@
 # Reviewing a paper
 
-The extractors read every paper twice, once with rules and once with a language model, and write what they find into `bead_db/build/`. A review checks that reading against the paper and records the correct one in `bead_db/human_extracted/<stem>.json`. Once that file is marked reviewed, it is the only reading of the paper the database uses, and the chat marks its results as `source = human`.
+The extractors read every paper twice, once with rules and once with a language model, and write what they find into `product_literature/<line>/build/`. A review checks that reading against the paper and records the correct one in `product_literature/<line>/human_extracted/<stem>.json`. Once that file is marked reviewed, it is the only reading of the paper the database uses, and the chat marks its results as `source = human`.
 
 Paths are relative to the data folder `PANDA_DATA`. The stem is the PDF's filename without `.pdf`. Commands run in `tool-panda/` after the one-time setup in the [README](../README.md#adding-a-paper); on Windows without `make`, the equivalent `uv run --env-file .env python -m panda_db.review_app` and `... panda_db.review` commands are listed there.
 
@@ -29,7 +29,7 @@ A reviewed paper can be reopened from the "Reviewed" list at the bottom of the b
 If the app does not start or a file needs a repair the app refuses, the same review is done in a text editor. The file format is in [Editing the file](#editing-the-file).
 
 1. `make review` prints the backlog in the terminal.
-2. `make review STEM="<stem>"` writes `bead_db/human_extracted/<stem>.json` as a draft. Always quote the stem, many contain spaces. An existing file is never overwritten; delete it first for a fresh draft, or edit it in place.
+2. `make review STEM="<stem>"` writes `product_literature/<line>/human_extracted/<stem>.json` as a draft; the line is found by the stem. Always quote the stem, many contain spaces. An existing file is never overwritten; delete it first for a fresh draft, or edit it in place.
 3. Edit the file: delete, correct and add populations until the list says what the paper says.
 4. Write initials into `reviewed_by`. Without it the file is a draft and changes nothing.
 5. `make update`. A file that cannot be read is reported with the reason and the paper keeps the machine reading until it is fixed.
@@ -114,7 +114,7 @@ What an edit looks like:
 Each of `product_number`, `diameter`, `dye` and `surface` is either `null` (the paper does not state it) or an object with two fields:
 
 - `raw`: the paper's wording. `"12 µm"`, `"streptavidin-coated"`, `"Red4"`, `"105-42-012"`. A diameter's unit is spelled `µm` or `nm` even where the converted text shows `µ m`; the quote stays verbatim.
-- `catalog`: the value in PolyAn's catalog, spelled exactly as in `bead_db/PolyAn_Katalog_Bead-Produkte.csv`. `"12 µm"`, `"Streptavidin"`, `"PolyAn Red4"`, `"10542012"`.
+- `catalog`: the value in PolyAn's catalog, spelled exactly as in `product_literature/beads/PolyAn_Katalog_Bead-Produkte.csv`. `"12 µm"`, `"Streptavidin"`, `"PolyAn Red4"`, `"10542012"`.
 
 Three ways to fill them:
 
@@ -147,7 +147,7 @@ When `catalog` has a value, `family` and `is_3d` follow from it and need not be 
 
 ## The first 84 drafts
 
-`human_extracted/` was seeded once from the labels in `tool-panda/tests/labels/`, written by a large language model (Claude Opus 5) while HPI built the extractors and checked in part by a PolyAn employee. Every one of the 84 papers has a draft with `reviewed_by` empty. Each draft's file `notes` starts with the label's verdict:
+`human_extracted/` was seeded once from the labels in `tool-panda/tests/labels/beads/`, written by a large language model (Claude Opus 5) while HPI built the extractors and checked in part by a PolyAn employee. Every one of the 84 papers has a draft with `reviewed_by` empty. Each draft's file `notes` starts with the label's verdict:
 
 | Verdict | Meaning |
 |---|---|
@@ -176,5 +176,5 @@ The first five can only happen when editing the file by hand; the app composes t
 ## After the review
 
 - The chat tool reports `source = human` for the paper and the tool description tells the model that this means confirmed by PolyAn.
-- The file is the record. `panda.db` can be deleted and rebuilt at any time without losing a review; `build/` can be deleted too.
+- The file is the record. The database is rebuilt from the files on every `make update` and can be deleted at any time without losing a review; `build/` can be deleted too.
 - The machine readings in `build/extracted/` and `build/llm_extracted/` stay as they are, for the scorecard in `tests/extraction_comparison.md`.

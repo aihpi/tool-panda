@@ -13,8 +13,9 @@ import json
 
 import pytest
 
-from panda_db import config
+from panda_db import labels as labels_module
 from panda_db.catalog import Catalog
+from panda_db.config import LABELS_ROOT, ProductLine
 from tests.conftest import needs_docling
 
 VERDICTS = {"identified", "polyan_unidentifiable", "polyan_non_bead", "no_polyan"}
@@ -29,20 +30,20 @@ IDENTIFYING = ("product_number", "diameter", "dye", "surface")
 
 @pytest.fixture(scope="module")
 def catalog() -> Catalog:
-    return Catalog.load()
+    return ProductLine("beads").catalog
 
 
 @pytest.fixture(scope="module")
 def labels() -> dict[str, dict]:
     return {
         path.stem: json.loads(path.read_text(encoding="utf-8"))
-        for path in sorted(config.LABELS_DIR.glob("*.json"))
+        for path in sorted((LABELS_ROOT / "beads").glob("*.json"))
     }
 
 
 @pytest.fixture(scope="module")
 def documents() -> set[str]:
-    return {path.stem for path in config.DOCLING_DIR.glob("*.json")}
+    return {path.stem for path in ProductLine("beads").docling_dir.glob("*.json")}
 
 
 def _vocabulary(catalog: Catalog, attribute: str) -> set[str]:
@@ -99,7 +100,7 @@ def test_every_quote_appears_verbatim_on_the_page_it_cites(labels):
     for stem, label in labels.items():
         if not label["evidence"]:
             continue
-        pages = docling_io.pages(docling_io.load(stem))
+        pages = docling_io.pages(docling_io.load(stem, ProductLine("beads")))
         for item in label["evidence"]:
             page = pages.get(item["page"], "")
             with_next = page + " " + pages.get(item["page"] + 1, "")
@@ -234,3 +235,8 @@ def test_a_disagreement_is_stated_in_words_when_present(labels):
     for stem, label in labels.items():
         disagreement = label["curated_disagreement"]
         assert disagreement is None or disagreement.strip(), f"{stem}: empty disagreement"
+
+
+def test_the_beads_labels_live_in_their_line_folder():
+    assert ProductLine("beads").labels_dir == LABELS_ROOT / "beads"
+    assert len(labels_module.load(ProductLine("beads").labels_dir)) == 84

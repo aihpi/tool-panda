@@ -30,7 +30,8 @@ import sys
 
 import litellm
 
-from panda_db import config, docling_io
+from panda_db import docling_io
+from panda_db.config import ProductLine, selected_lines
 from panda_db.catalog import Catalog
 from panda_db.extract import resolve_population
 
@@ -169,14 +170,15 @@ def _normalize_population(args: dict, catalog: Catalog) -> dict:
     return {**resolve_population(pop, catalog), "source": "model"}
 
 
-def extract(stem: str, catalog: Catalog) -> dict:
+def extract(stem: str, line: ProductLine) -> dict:
     """Extract populations from one paper using an LLM.
 
     Returns a dict in the same format as panda_db.extract.extract(), plus a
     top-level "model" field recording which model was used.
     """
+    catalog = line.catalog
     prompt, schema = _prompt(catalog, _JSON_SCHEMA), _schema(catalog)
-    page_texts = docling_io.pages(docling_io.load(stem))
+    page_texts = docling_io.pages(docling_io.load(stem, line))
     user_message = "\n\n".join(
         f"[Page {page}]\n{text.strip()}" for page, text in sorted(page_texts.items()) if text.strip()
     )
@@ -222,8 +224,8 @@ def extract(stem: str, catalog: Catalog) -> dict:
     return {"document": stem, "model": _MODEL, "populations": populations}
 
 
-def extract_all(catalog: Catalog | None = None, force: bool = False) -> None:
-    """Run LLM extraction on all papers in DOCLING_DIR.
+def extract_all(line: ProductLine, force: bool = False) -> None:
+    """Run LLM extraction on all converted papers of a product line.
 
     Skips papers that already have an output file unless force=True.
     """
@@ -233,13 +235,12 @@ def extract_all(catalog: Catalog | None = None, force: bool = False) -> None:
     if not (_API_KEY or _BASE_URL):
         print("LLM extraction: skipped, no gateway configured (PAPER_EXTRACTION_BASE_URL / _API_KEY, or LITELLM_*)")
         return
-    if catalog is None:
-        catalog = Catalog.load()
-    config.LLM_EXTRACTED_DIR.mkdir(parents=True, exist_ok=True)
-    stems = sorted(p.stem for p in config.DOCLING_DIR.glob("*.json"))
+    catalog = line.catalog
+    line.llm_extracted_dir.mkdir(parents=True, exist_ok=True)
+    stems = sorted(p.stem for p in line.docling_dir.glob("*.json"))
     skipped, shown = 0, False
     for stem in stems:
-        out = config.LLM_EXTRACTED_DIR / f"{stem}.json"
+        out = line.llm_extracted_dir / f"{stem}.json"
         if out.exists() and not force:
             skipped += 1
             continue
@@ -248,18 +249,19 @@ def extract_all(catalog: Catalog | None = None, force: bool = False) -> None:
             print(f"LLM extraction with {_MODEL}, instruction:\n{_prompt(catalog, _JSON_SCHEMA)}\n", flush=True)
             shown = True
         print(f"  {stem}...", flush=True)
-        result = extract(stem, catalog)
+        result = extract(stem, line)
         if result.pop("truncated", False):
             print(f"  WARNING {stem}: the answer was cut off at {_MAX_TOKENS} tokens and is not written; "
                   "raise PAPER_EXTRACTION_MAX_TOKENS and run again")
             continue
         out.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
     ran = len(stems) - skipped
-    print(f"LLM extraction: {ran} ran, {skipped} skipped -> {config.LLM_EXTRACTED_DIR}")
+    print(f"LLM extraction: {ran} ran, {skipped} skipped -> {line.llm_extracted_dir}")
 
 
 if __name__ == "__main__":
-    if "--prompt" in sys.argv:
-        print(_prompt(Catalog.load(), _JSON_SCHEMA))  # the instruction as the model sees it, no model call
-    else:
-        extract_all(force="--force" in sys.argv)
+    for _line in selected_lines():
+        if "--prompt" in sys.argv:
+            print(_prompt(_line.catalog, _JSON_SCHEMA))  # the instruction as the model sees it, no model call
+        else:
+            extract_all(_line, force="--force" in sys.argv)

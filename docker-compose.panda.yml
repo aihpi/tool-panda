@@ -13,7 +13,7 @@ services:
       - ${PANDA_DATA:?set PANDA_DATA in apps/chainlit/.env}/docling:/panda-data/docling
       - ../../../tool-panda/chainlit_tool/:/app/extra_tools/
     environment:
-      PANDA_DB_PATH: /panda-data/bead_db/panda.db
+      PANDA_DB_PATH: /panda-data/product_literature/product_literature.db
       RAG_CONFIG: extra_tools/panda.yaml
   ingest:
     volumes:
@@ -21,4 +21,7 @@ services:
       - ${PANDA_DATA:?set PANDA_DATA in apps/chainlit/.env}/docling:/panda-data/docling
       - ../../../tool-panda/chainlit_tool/:/app/extra_tools/
     environment:
+      # The tools are registered from the line folders next to the database, also here:
+      # panda.yaml enables them, and an enabled tool that is not registered stops the start.
+      PANDA_DB_PATH: /panda-data/product_literature/product_literature.db
       RAG_CONFIG: extra_tools/panda.yaml

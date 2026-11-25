@@ -10,15 +10,14 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from panda_db import config
-from panda_db.catalog import Catalog
+from panda_db.config import ProductLine, selected_lines
 
 
-def load(path: Path | None = None) -> dict[str, dict]:
+def load(path: Path) -> dict[str, dict]:
     """Every label, keyed by document stem."""
     return {
         p.stem: json.loads(p.read_text(encoding="utf-8"))
-        for p in sorted((path or config.LABELS_DIR).glob("*.json"))
+        for p in sorted(path.glob("*.json"))
     }
 
 
@@ -41,9 +40,9 @@ def disagreements(labels: dict[str, dict]) -> dict[str, str]:
     }
 
 
-def _summary() -> None:
-    labels = load()
-    print(f"{len(labels)} labelled documents\n")
+def _summary(line: ProductLine) -> None:
+    labels = load(line.labels_dir)
+    print(f"{line.name}: {len(labels)} labelled documents\n")
 
     for verdict, n in Counter(l["verdict"] for l in labels.values()).most_common():
         print(f"  {n:3}  {verdict}")
@@ -58,7 +57,7 @@ def _summary() -> None:
     print(f"\n{len(mine)} PolyAn populations, {len(others)} from other or unstated vendors")
 
     print("\nPolyAn populations stating each attribute (resolved to a catalog value):")
-    for attribute in (a.name for a in Catalog.load().attributes.values() if a.kind != "free"):
+    for attribute in (a.name for a in line.catalog.attributes.values() if a.kind != "free"):
         stated = [p for _, p in mine if p.get(attribute)]
         resolved = [p for p in stated if p[attribute]["catalog"] is not None]
         print(f"  {attribute:15} {len(stated):3} stated, {len(resolved):3} resolved")
@@ -70,4 +69,6 @@ def _summary() -> None:
 
 
 if __name__ == "__main__":
-    _summary()
+    for _line in selected_lines():
+        if _line.labels_dir.is_dir():
+            _summary(_line)

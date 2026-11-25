@@ -1,6 +1,6 @@
 # Reference labels
 
-One JSON file per converted document (`docling/beads_literature/` in the data folder), named for its stem. They were written by a large language model (Claude Opus 5) reading the papers while the extractors were built, and checked in part by a PolyAn employee. They are not verified ground truth everywhere, they are not rebuildable from source, and they are the fixed yardstick: everything the extractor does is scored against them by `panda_db.compare`.
+One folder per product line, `beads/` for the beads. One JSON file per converted document (`docling/beads_literature/` in the data folder), named for its stem. They were written by a large language model (Claude Opus 5) reading the papers while the extractors were built, and checked in part by a PolyAn employee. They are not verified ground truth everywhere, they are not rebuildable from source, and they are the fixed yardstick: everything the extractor does is scored against them by `panda_db.compare`.
 
 They are test fixtures and nothing else. The database is built from the PDFs and the catalog alone, so a new paper needs no label to enter it. A label is written when someone checks a paper by hand and wants the extractors measured against that reading.
 

@@ -8,6 +8,7 @@ three attributes (diameter, dye, surface) narrow the catalog to a single product
 import pytest
 
 from panda_db.catalog import Catalog
+from panda_db.config import ProductLine
 from panda_db.extract import extract
 from tests.conftest import needs_docling
 
@@ -16,7 +17,7 @@ pytestmark = needs_docling
 
 @pytest.fixture(scope="module")
 def catalog() -> Catalog:
-    return Catalog.load()
+    return ProductLine("beads").catalog
 
 
 def _all_candidates(result: dict) -> set[str]:
@@ -25,13 +26,13 @@ def _all_candidates(result: dict) -> set[str]:
 
 def test_atiyas_product_number(catalog):
     """Paper cites '105-12-011', which normalises to '10512011'."""
-    result = extract("Atiyas_2025_MicrosysNanoengs", catalog)
+    result = extract("Atiyas_2025_MicrosysNanoengs", ProductLine("beads"))
     assert "10512011" in _all_candidates(result)
 
 
 def test_bergmann_attribute_match(catalog):
     """Paper has two bead sizes (2 µm and 20 µm), both Blue, both unmodified."""
-    result = extract("Bergmann_2021_Insects", catalog)
+    result = extract("Bergmann_2021_Insects", ProductLine("beads"))
     cands = _all_candidates(result)
     assert "10589002" in cands   # 2 µm Blue unmodified
     assert "10589020" in cands   # 20 µm Blue unmodified
@@ -39,7 +40,7 @@ def test_bergmann_attribute_match(catalog):
 
 def test_kage_surface_found(catalog):
     """Paper uses Protein A/G beads; at least one population must detect that surface."""
-    result = extract("Kage_2020_SciReports_2", catalog)
+    result = extract("Kage_2020_SciReports_2", ProductLine("beads"))
     assert any(
         pop["surface"] and pop["surface"]["catalog"] == "Protein A/G"
         for pop in result["populations"]
@@ -48,13 +49,13 @@ def test_kage_surface_found(catalog):
 
 def test_lin_product_number(catalog):
     """Paper cites '11000006' (FLT A lifetime beads)."""
-    result = extract("Lin_2024_SciReports", catalog)
+    result = extract("Lin_2024_SciReports", ProductLine("beads"))
     assert "11000006" in _all_candidates(result)
 
 
 def test_egia_product_number(catalog):
     """Paper cites '10652009'; that ID exists in the catalog."""
-    result = extract("Egia-Mendikute_2021_CommunBiology", catalog)
+    result = extract("Egia-Mendikute_2021_CommunBiology", ProductLine("beads"))
     assert "10652009" in _all_candidates(result)
 
 
@@ -90,20 +91,19 @@ def test_docling_gap_in_unit_is_a_diameter_but_micromolar_is_not(catalog):
     assert _find_diameter("incubated with 10 µ M biotin", catalog) is None
 
 
-def test_extract_all_skips_existing_output_unless_forced(tmp_path, monkeypatch, catalog):
-    from panda_db import config, extract as m
+def test_extract_all_skips_existing_output_unless_forced(tmp_path, monkeypatch):
+    from panda_db import extract as m
 
-    monkeypatch.setattr(config, "DOCLING_DIR", tmp_path / "docling")
-    monkeypatch.setattr(config, "EXTRACTED_DIR", tmp_path / "extracted")
-    config.DOCLING_DIR.mkdir()
-    config.EXTRACTED_DIR.mkdir()
+    line = ProductLine("beads", data=tmp_path)
+    line.docling_dir.mkdir(parents=True)
+    line.extracted_dir.mkdir(parents=True)
     for stem in ("done", "new"):
-        (config.DOCLING_DIR / f"{stem}.json").write_text("{}")
-    (config.EXTRACTED_DIR / "done.json").write_text('{"document": "done", "populations": []}')
+        (line.docling_dir / f"{stem}.json").write_text("{}")
+    (line.extracted_dir / "done.json").write_text('{"document": "done", "populations": []}')
     ran = []
-    monkeypatch.setattr(m, "extract", lambda stem, catalog: ran.append(stem) or {"document": stem, "populations": []})
+    monkeypatch.setattr(m, "extract", lambda stem, line: ran.append(stem) or {"document": stem, "populations": []})
 
-    m.extract_all(catalog)
+    m.extract_all(line)
     assert ran == ["new"]
-    m.extract_all(catalog, force=True)
+    m.extract_all(line, force=True)
     assert ran == ["new", "done", "new"]

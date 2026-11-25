@@ -1,4 +1,4 @@
-"""A local editor for bead_db/human_extracted/<stem>.json.
+"""A local editor for product_literature/<line>/human_extracted/<stem>.json.
 
     uv run python -m panda_db.review_app [--port 8765]      (make review-app)
 
@@ -18,7 +18,8 @@ from pathlib import Path
 from urllib.parse import unquote
 from webbrowser import open as open_browser
 
-from panda_db import config, docling_io, review
+from panda_db import docling_io, review
+from panda_db.config import ProductLine, selected_lines
 
 _HTML = Path(__file__).with_name("review_app.html")
 
@@ -27,46 +28,58 @@ def _flat(text: str) -> str:
     return " ".join(text.split())
 
 
+def single_line() -> ProductLine:
+    """The product line the app edits: PRODUCT_LINE, or the only one there is."""
+    lines = selected_lines()
+    if len(lines) != 1:
+        # ponytail: one line per app run; a line selector in the page comes with phase 2
+        raise SystemExit(f"product lines: {', '.join(l.name for l in lines) or 'none'}; "
+                         "set PRODUCT_LINE to the one to review, a line selector comes with phase 2")
+    return lines[0]
+
+
 @lru_cache(maxsize=None)
-def vocabulary() -> dict[str, list[str]]:
+def vocabulary(line: ProductLine) -> dict[str, list[str]]:
     """Catalogue values for the dropdowns, one list per attribute that has values."""
-    c = review.catalog()
+    c = line.catalog
     return {a.name: c.values(a.name) for a in c.attributes.values() if a.kind != "free"}
 
 
 @lru_cache(maxsize=8)
-def _pages(stem: str) -> dict[int, str]:
-    return docling_io.pages(docling_io.load(stem))
+def _pages(stem: str, line: ProductLine) -> dict[int, str]:
+    return docling_io.pages(docling_io.load(stem, line))
 
 
-def _known(stem: str) -> str:
+def _known(stem: str, line: ProductLine) -> str:
     """The stem, if it names a converted paper and nothing else (no path segments)."""
-    if "/" in stem or "\\" in stem or not stem or not (config.METADATA_DIR / f"{stem}.json").is_file():
+    if "/" in stem or "\\" in stem or not stem or not (line.metadata_dir / f"{stem}.json").is_file():
         raise KeyError(stem)
     return stem
 
 
 def backlog_payload() -> dict:
     """The backlog groups, the broken files' errors, and the finished papers (those in no group)."""
-    groups, errors = review.backlog()
+    line = single_line()
+    groups, errors = review.backlog(line)
     listed = {s for stems in groups.values() for s in stems}
-    stems = sorted(p.stem for p in config.METADATA_DIR.glob("*.json"))
+    stems = sorted(p.stem for p in line.metadata_dir.glob("*.json"))
     return {"groups": groups, "errors": errors, "reviewed": [s for s in stems if s not in listed]}
 
 
 def paper_payload(stem: str) -> dict:
     """The human file (a draft is written first if none exists), the page texts, the vocabulary."""
-    path = config.HUMAN_EXTRACTED_DIR / f"{_known(stem)}.json"
+    line = single_line()
+    path = line.human_extracted_dir / f"{_known(stem, line)}.json"
     if not path.exists():
         try:
-            review.draft(stem)
+            review.draft(stem, line)
         except FileExistsError:  # another tab opened the same paper a moment ago
             pass
     try:
-        doc = review.load_human(path)
+        doc = review.load_human(path, line)
     except ValueError as e:
         raise ValueError(f"{e}; fix it in a text editor first") from None
-    return {"doc": doc, "pages": {str(n): text for n, text in _pages(stem).items()}, "vocabulary": vocabulary()}
+    return {"doc": doc, "pages": {str(n): text for n, text in _pages(stem, line).items()}, "vocabulary": vocabulary(line)}
 
 
 def save(stem: str, doc: dict) -> list[str]:
@@ -76,15 +89,16 @@ def save(stem: str, doc: dict) -> list[str]:
     model's quotes are often slightly off, and retyping them all before a
     first save would block the review. The reviewer sees which ones to fix.
     """
-    name = f"{_known(stem)}.json"
-    review.check(doc, name)
-    pages = _pages(stem)
+    line = single_line()
+    name = f"{_known(stem, line)}.json"
+    review.check(doc, name, line)
+    pages = _pages(stem, line)
     warnings = [
         f"population {i}: the quote was not found on page {pop['page']}"
         for i, pop in enumerate(doc["populations"], 1)
         if _flat(pop["quote"]) not in _flat(pages.get(pop["page"], "") + " " + pages.get(pop["page"] + 1, ""))
     ]
-    path = config.HUMAN_EXTRACTED_DIR / name
+    path = line.human_extracted_dir / name
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(doc, indent=2, ensure_ascii=False), encoding="utf-8")
     return warnings
@@ -130,7 +144,8 @@ class _Handler(BaseHTTPRequestHandler):
             elif path.startswith("/api/paper/"):
                 self._json(200, paper_payload(path[len("/api/paper/"):]))
             elif path.startswith("/pdf/"):
-                pdf = config.PDF_DIR / f"{_known(path[len('/pdf/'):])}.pdf"
+                line = single_line()
+                pdf = line.pdf_dir / f"{_known(path[len('/pdf/'):], line)}.pdf"
                 if not pdf.is_file():
                     raise KeyError(pdf.name)
                 self._send(200, pdf.read_bytes(), "application/pdf")
@@ -172,9 +187,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Local editor for the reviewed papers.")
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
+    line = single_line()
     server = ThreadingHTTPServer(("127.0.0.1", args.port), _Handler)
     url = f"http://127.0.0.1:{args.port}/"
-    print(f"review app on {url}  (Ctrl-C stops it; run make update afterwards)")
+    print(f"review app for {line.name} on {url}  (Ctrl-C stops it; run make update afterwards)")
     open_browser(url)
     try:
         server.serve_forever()
