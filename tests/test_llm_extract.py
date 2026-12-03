@@ -170,3 +170,17 @@ def test_without_a_model_the_step_is_skipped(monkeypatch, capsys):
     with patch("litellm.completion", side_effect=AssertionError("must not be called")):
         m.extract_all(ProductLine("beads"))
     assert "skipped, no model" in capsys.readouterr().out
+
+
+def test_the_definition_names_what_the_prompt_calls_a_mention(tmp_path):
+    """A slide paper about cells must not be asked for "populations"; beads keep the word."""
+    from panda_db.llm_extract import _prompt, _tool
+    from tests.conftest import _WIDGETS_YAML
+
+    (tmp_path / "catalogue.yaml").write_text(_WIDGETS_YAML + "mention_noun: product\n", encoding="utf-8")
+    (tmp_path / "widgets.csv").write_text("ID;Title;Color\n90000001;A;Red\n", encoding="utf-8")
+    catalog = Catalog.load(tmp_path / "catalogue.yaml")
+    text = (_prompt(catalog) + _prompt(catalog, json_mode=True) + json.dumps(_tool(catalog)))
+    text = text.replace("record_populations", "").replace('"populations"', "")
+    assert "population" not in text and "distinct products" in text
+    assert "distinct populations" in _prompt(ProductLine("beads").catalog)

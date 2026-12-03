@@ -217,3 +217,26 @@ def test_a_stem_names_its_line(two_lines, monkeypatch):
     assert review.line_of(two_lines.widget_paper).name == "widgets"
     with pytest.raises(SystemExit, match="no-such-paper"):
         review.line_of("no-such-paper")
+
+
+def test_a_catalog_product_number_with_spaces_is_kept_as_digits():
+    """A reviewer pastes `105 12 011` as printed in a catalogue; the catalogue keeps the digits."""
+    from panda_db import review
+
+    line = ProductLine("beads")
+    pid = line.catalog.products[0].id
+    doc = {"populations": [{"page": 1, "quote": "x", "product_number": {"raw": None, "catalog": f"{pid[:3]} {pid[3:5]} {pid[5:]}"}}]}
+    assert review.check(doc, "t.json", line)["populations"][0]["product_number"]["catalog"] == pid
+
+
+def test_check_messages_use_the_lines_word_for_a_mention(two_lines):
+    """Slides and plates call a card a product; an error must not say population."""
+    from panda_db import review
+
+    definition = two_lines.data / "product_literature" / "widgets" / "catalogue.yaml"
+    definition.write_text(definition.read_text(encoding="utf-8") + "mention_noun: product\n", encoding="utf-8")
+    widgets = ProductLine("widgets", data=two_lines.data)
+    with pytest.raises(ValueError, match="product 1 needs an integer 'page'"):
+        review.check({"populations": [{"quote": "x"}]}, "w.json", widgets)
+    with pytest.raises(ValueError, match="product 1: color catalog value 'Pink'"):
+        review.check({"populations": [{"page": 1, "quote": "x", "color": {"raw": "pink", "catalog": "Pink"}}]}, "w.json", widgets)

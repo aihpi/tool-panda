@@ -49,7 +49,7 @@ _TOOL_NAME = "record_populations"
 def _schema(catalog: Catalog) -> dict:
     """One entry of the answer: page, quote, and one ``<name>_raw`` field per primary attribute."""
     properties = {
-        "page": {"type": "integer", "description": "Page number where this population is mentioned"},
+        "page": {"type": "integer", "description": f"Page number where this {catalog.mention_noun} is mentioned"},
         "quote": {"type": "string", "description": "Exact sentence(s) mentioning the product, verbatim from the paper"},
     }
     for attr in catalog.primary:
@@ -67,7 +67,7 @@ def _tool(catalog: Catalog) -> dict:
         "function": {
             "name": _TOOL_NAME,
             "description": (
-                f"Record ALL {vendor} {catalog.name} populations found in the paper as a list. "
+                f"Record ALL {vendor} {catalog.name} {catalog.mention_noun}s found in the paper as a list. "
                 "Call this exactly once. Use an empty list if none are mentioned."
             ),
             "parameters": {
@@ -75,7 +75,7 @@ def _tool(catalog: Catalog) -> dict:
                 "properties": {
                     "populations": {
                         "type": "array",
-                        "description": "One entry per distinct population or product number",
+                        "description": f"One entry per distinct {catalog.mention_noun} or product number",
                         "items": _schema(catalog),
                     }
                 },
@@ -91,19 +91,20 @@ def _prompt(catalog: Catalog, json_mode: bool = False) -> str:
     vendor = " or ".join(catalog.vendor_words)
     number = next((a for a in catalog.primary if a.kind == "product_number"), None)
     answer = "Reply with" if json_mode else f"Call {_TOOL_NAME} exactly once with"
+    noun = catalog.mention_noun
     lines = [f"You are extracting {vendor} {catalog.name} product mentions from a scientific paper.", ""]
     if catalog.description:
         lines += [catalog.description, ""]
     lines += [
-        f"{answer} a list of ALL distinct populations found in the paper. "
-        "Each entry in the list is one population" + (" or one product number:" if number else ":"),
+        f"{answer} a list of ALL distinct {noun}s found in the paper. "
+        f"Each entry in the list is one {noun}" + (" or one product number:" if number else ":"),
     ]
     if number:
         lines.append(f"- If a sentence lists several product numbers, add a SEPARATE entry for each number: "
                      f"same quote, different {number.name}_raw")
     lines += [
-        "- If the same population appears on several pages, include it only once",
-        f"- Only include populations made by {vendor} (ignore other brands)",
+        f"- If the same {noun} appears on several pages, include it only once",
+        f"- Only include {noun}s made by {vendor} (ignore other brands)",
         f"- If none are mentioned, {answer.lower()} an empty list",
     ]
     if any(a.kind == "diameter" for a in catalog.primary):

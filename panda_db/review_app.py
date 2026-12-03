@@ -2,8 +2,9 @@
 
     uv run python -m panda_db.review_app [--port 8765]      (make review-app)
 
-Serves one page on 127.0.0.1: the review backlog, and per paper the PDF next
-to the populations of the human file as a form. Saving writes the same file a
+Serves one page on 127.0.0.1: per product line the review backlog, and per
+paper the PDF next to the populations of the human file as a form whose fields
+come from the line's definition. Saving writes the same file a
 text editor would, after the same checks make update applies. The app is an
 optional second client of that file; the manual route (make review, an
 editor, make update) works without it, and make update stays the step that
@@ -28,14 +29,24 @@ def _flat(text: str) -> str:
     return " ".join(text.split())
 
 
-def single_line() -> ProductLine:
-    """The product line the app edits: PRODUCT_LINE, or the only one there is."""
-    lines = selected_lines()
-    if len(lines) != 1:
-        # ponytail: one line per app run; a line selector in the page comes with phase 2
-        raise SystemExit(f"product lines: {', '.join(l.name for l in lines) or 'none'}; "
-                         "set PRODUCT_LINE to the one to review, a line selector comes with phase 2")
-    return lines[0]
+def lines_payload() -> dict:
+    """The lines the page offers: every product line, or the one PRODUCT_LINE names."""
+    return {"lines": [line.name for line in selected_lines()]}
+
+
+def line_named(name: str) -> ProductLine:
+    """The offered line of that name; anything else, a path included, is not found."""
+    for line in selected_lines():
+        if line.name == name:
+            return line
+    raise KeyError(name)
+
+
+def _form(line: ProductLine) -> dict:
+    """What a card shows, in definition order: the page builds its fields from this."""
+    c = line.catalog
+    return {"noun": c.mention_noun, "vendor": c.vendor_words[0],
+            "attributes": [{"name": a.name, "kind": a.kind, "description": a.description} for a in c.attributes.values()]}
 
 
 @lru_cache(maxsize=None)
@@ -57,18 +68,16 @@ def _known(stem: str, line: ProductLine) -> str:
     return stem
 
 
-def backlog_payload() -> dict:
+def backlog_payload(line: ProductLine) -> dict:
     """The backlog groups, the broken files' errors, and the finished papers (those in no group)."""
-    line = single_line()
     groups, errors = review.backlog(line)
     listed = {s for stems in groups.values() for s in stems}
     stems = sorted(p.stem for p in line.metadata_dir.glob("*.json"))
     return {"groups": groups, "errors": errors, "reviewed": [s for s in stems if s not in listed]}
 
 
-def paper_payload(stem: str) -> dict:
-    """The human file (a draft is written first if none exists), the page texts, the vocabulary."""
-    line = single_line()
+def paper_payload(line: ProductLine, stem: str) -> dict:
+    """The human file (a draft is written first if none exists), the page texts, the vocabulary, the form."""
     path = line.human_extracted_dir / f"{_known(stem, line)}.json"
     if not path.exists():
         try:
@@ -79,22 +88,22 @@ def paper_payload(stem: str) -> dict:
         doc = review.load_human(path, line)
     except ValueError as e:
         raise ValueError(f"{e}; fix it in a text editor first") from None
-    return {"doc": doc, "pages": {str(n): text for n, text in _pages(stem, line).items()}, "vocabulary": vocabulary(line)}
+    return {"doc": doc, "pages": {str(n): text for n, text in _pages(stem, line).items()},
+            "vocabulary": vocabulary(line), "form": _form(line)}
 
 
-def save(stem: str, doc: dict) -> list[str]:
+def save(line: ProductLine, stem: str, doc: dict) -> list[str]:
     """Check and write the human file. Raises ValueError with the reason; returns warnings.
 
     A quote that does not occur on its page is a warning, not a refusal: the
     model's quotes are often slightly off, and retyping them all before a
     first save would block the review. The reviewer sees which ones to fix.
     """
-    line = single_line()
     name = f"{_known(stem, line)}.json"
     review.check(doc, name, line)
     pages = _pages(stem, line)
     warnings = [
-        f"population {i}: the quote was not found on page {pop['page']}"
+        f"{line.catalog.mention_noun} {i}: the quote was not found on page {pop['page']}"
         for i, pop in enumerate(doc["populations"], 1)
         if _flat(pop["quote"]) not in _flat(pages.get(pop["page"], "") + " " + pages.get(pop["page"] + 1, ""))
     ]
@@ -102,6 +111,20 @@ def save(stem: str, doc: dict) -> list[str]:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(doc, indent=2, ensure_ascii=False), encoding="utf-8")
     return warnings
+
+
+def parse_route(path: str) -> tuple[str, ProductLine | None, str | None]:
+    """(kind, line, stem) for /api/lines, /api/<line>/backlog, /api/<line>/paper/<stem>, /pdf/<line>/<stem>."""
+    parts = path.strip("/").split("/", 3)
+    if parts == ["api", "lines"]:
+        return "lines", None, None
+    if len(parts) == 3 and parts[0] == "api" and parts[2] == "backlog":
+        return "backlog", line_named(parts[1]), None
+    if len(parts) == 4 and parts[0] == "api" and parts[2] == "paper":
+        return "paper", line_named(parts[1]), parts[3]
+    if len(parts) == 3 and parts[0] == "pdf":
+        return "pdf", line_named(parts[1]), parts[2]
+    raise KeyError(path)
 
 
 def same_origin(headers, port: int) -> bool:
@@ -139,18 +162,19 @@ class _Handler(BaseHTTPRequestHandler):
         try:
             if path == "/":
                 self._send(200, _HTML.read_bytes(), "text/html; charset=utf-8")
-            elif path == "/api/backlog":
-                self._json(200, backlog_payload())
-            elif path.startswith("/api/paper/"):
-                self._json(200, paper_payload(path[len("/api/paper/"):]))
-            elif path.startswith("/pdf/"):
-                line = single_line()
-                pdf = line.pdf_dir / f"{_known(path[len('/pdf/'):], line)}.pdf"
+                return
+            kind, line, stem = parse_route(path)
+            if kind == "lines":
+                self._json(200, lines_payload())
+            elif kind == "backlog":
+                self._json(200, backlog_payload(line))
+            elif kind == "paper":
+                self._json(200, paper_payload(line, stem))
+            else:
+                pdf = line.pdf_dir / f"{_known(stem, line)}.pdf"
                 if not pdf.is_file():
                     raise KeyError(pdf.name)
                 self._send(200, pdf.read_bytes(), "application/pdf")
-            else:
-                raise KeyError(path)
         except KeyError as e:
             self._json(404, {"error": f"not found: {e.args[0]}"})
         except ValueError as e:
@@ -164,15 +188,15 @@ class _Handler(BaseHTTPRequestHandler):
         if not self._guard():
             return
         path = unquote(self.path.split("?", 1)[0])
-        if not path.startswith("/api/paper/"):
-            self._json(404, {"error": f"not found: {path}"})
-            return
         try:
+            kind, line, stem = parse_route(path)
+            if kind != "paper":
+                raise KeyError(path)
             body = self.rfile.read(int(self.headers.get("Content-Length", "0")))
             doc = json.loads(body.decode("utf-8"))
             if not isinstance(doc, dict):
                 raise ValueError("the body must be the paper's JSON object")
-            self._json(200, {"warnings": save(path[len("/api/paper/"):], doc)})
+            self._json(200, {"warnings": save(line, stem, doc)})
         except KeyError as e:
             self._json(404, {"error": f"not found: {e.args[0]}"})
         except ValueError as e:
@@ -187,10 +211,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Local editor for the reviewed papers.")
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
-    line = single_line()
+    names = [line.name for line in selected_lines()]
+    if not names:
+        raise SystemExit("no product line in the data folder; run make check")
     server = ThreadingHTTPServer(("127.0.0.1", args.port), _Handler)
     url = f"http://127.0.0.1:{args.port}/"
-    print(f"review app for {line.name} on {url}  (Ctrl-C stops it; run make update afterwards)")
+    print(f"review app for {', '.join(names)} on {url}  (Ctrl-C stops it; run make update afterwards)")
     open_browser(url)
     try:
         server.serve_forever()

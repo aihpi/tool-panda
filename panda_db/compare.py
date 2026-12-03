@@ -12,6 +12,7 @@ Usage:
 import json
 from pathlib import Path
 
+from panda_db import review
 from panda_db.config import ProductLine, selected_lines
 
 _FP_VERDICTS = {"no_polyan", "polyan_non_bead"}
@@ -24,6 +25,11 @@ def _load_dir(source_dir: Path) -> dict[str, list[dict]]:
         for f in source_dir.glob("*.json"):
             out[f.stem] = json.loads(f.read_text(encoding="utf-8"))["populations"]
     return out
+
+
+def _model_readings(line: ProductLine) -> dict[str, list[dict]]:
+    """The model's readings translated with the current definition, as the database loads them."""
+    return {stem: review.translated(pops, line) for stem, pops in _load_dir(line.llm_extracted_dir).items()}
 
 
 def _catalog_val(pop: dict, attr: str) -> str | None:
@@ -46,7 +52,7 @@ def compare(line: ProductLine) -> None:
         for p in sorted(line.labels_dir.glob("*.json"))
     }
     rule = _load_dir(line.extracted_dir)
-    model = _load_dir(line.llm_extracted_dir)
+    model = _model_readings(line)
 
     all_stems = sorted(labels)
 

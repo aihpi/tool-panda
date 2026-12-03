@@ -17,6 +17,9 @@
   .backlog .err { color: #a00; font-size: 12px; }
   .help h2 { font-size: 15px; margin: 18px 0 4px; } .help ol, .help ul { padding-left: 20px; } .help li { margin-bottom: 4px; }
   header a { margin-right: 4px; }
+  .lines { display: flex; gap: 6px; margin-right: 12px; }
+  .lines a, .badge { padding: 5px 16px; border: 1px solid #2a5db0; border-radius: 5px; font-size: 15px; font-weight: 600; text-decoration: none; color: #2a5db0; background: #fff; }
+  .lines a.active, .badge { background: #2a5db0; color: #fff; }
   .paper { display: grid; grid-template-columns: var(--left, 50%) 8px 1fr; gap: 8px; }
   .divider { cursor: col-resize; background: #ddd; border-radius: 4px; }
   .divider:hover, .dragging .divider { background: #999; }
@@ -43,17 +46,17 @@
 <template id="help">
 <div class="help">
 <h1>How a review works</h1>
-<p class="intro">PANDA's database says, for every paper, which PolyAn bead products it used. Two extractors propose that from the paper's text: a rule-based one and a language model. A review is a person confirming or correcting those proposals for one paper. The result is a small file per paper; this page edits it. Once the file is marked reviewed, it is the only reading of that paper the database uses, and the chat shows its results as confirmed by PolyAn.</p>
+<p class="intro">PANDA's database says, for every paper, which PolyAn products it used. Each product line (beads, slides, plates) has its own papers and its own backlog; the tabs in the header switch between them. Two extractors propose the products from the paper's text: a rule-based one and a language model. A review is a person confirming or correcting those proposals for one paper. The result is a small file per paper; this page edits it. Once the file is marked reviewed, it is the only reading of that paper the database uses, and the chat shows its results as confirmed by PolyAn.</p>
 
 <h2>Step by step</h2>
 <ol>
 <li><b>Pick a paper</b> from the backlog. The groups are ordered by urgency; the top group first.</li>
-<li><b>Read the proposals.</b> On the right, one card per bead population the extractors found: the page, the quoted sentence, and the bead's attributes. On the left, the PDF opens at the cited page, and below it the text of that page as the software read it, with the quotes highlighted. "show page" on a card jumps there.</li>
-<li><b>Correct.</b> Each attribute has two fields: what the paper says, and the value in PolyAn's catalog. Pick the catalog value from the dropdown. "auto" lets the software resolve it from the paper's wording, "none in catalog" records that the paper's value matches no catalog entry (a 4.6 µm bead, for example). A diameter is typed as a number and a unit. Wrong population: Delete.</li>
-<li><b>Add what is missing.</b> "Add population" makes an empty card for the page currently shown. Copy the sentence from the page text into Quote; a quote that is found on the page lights up. Fill in what the paper states, leave the rest empty.</li>
+<li><b>Read the proposals.</b> On the right, one card per product the extractors found: the page, the quoted sentence, and the product's properties. On the left, the PDF opens at the cited page, and below it the text of that page as the software read it, with the quotes highlighted. "show page" on a card jumps there.</li>
+<li><b>Correct.</b> Each property has two fields: what the paper says, and the value in PolyAn's catalog. Pick the catalog value from the dropdown. "auto" lets the software resolve it from the paper's wording, "none in catalog" records that the paper's value matches no catalog entry (a 4.6 µm bead, for example). A bead diameter is typed as a number and a unit. Wrong card: Delete.</li>
+<li><b>Add what is missing.</b> The add button below the cards makes an empty card for the page currently shown. Copy the sentence from the page text into Quote; a quote that is found on the page lights up. Fill in what the paper states, leave the rest empty.</li>
 <li><b>Notes.</b> Anything the next reader should know: a contradiction in the paper, why a value was chosen, a product number PolyAn knows although the paper never printed it.</li>
 <li><b>Save.</b> "Save draft" keeps the work without finishing the paper. "Save as reviewed" needs your initials in the header, marks the paper done and returns to the backlog. If a quote could not be found on its page, the page stays open with that card marked so the quote can be fixed.</li>
-<li><b>No PolyAn beads?</b> Delete every card, write why in the paper's notes, save as reviewed. That is a valid result and takes the paper off the list.</li>
+<li><b>No PolyAn product of this line?</b> Delete every card, write why in the paper's notes, save as reviewed. That is a valid result and takes the paper off the list.</li>
 </ol>
 
 <h2>Good to know</h2>
@@ -67,19 +70,24 @@
 </template>
 
 <script>
-const ATTRS = ["diameter", "dye", "surface", "format"];
 const AUTO = "__auto__", NONE = "__none__";
 // One line under each backlog heading; the headings themselves come from the server.
 const HINTS = {
   "human file without a converted paper of that name": "A review file whose name matches no PDF. Rename it to the paper's exact file name.",
   "human file broken": "The review file cannot be read; the reason is shown. Fix it in a text editor, the machine reading is used meanwhile.",
-  "nothing found by either extractor": "Neither extractor found PolyAn beads. Papers are added because they use them, so this is most likely a miss: read the paper and add the populations, or record that there are none.",
+  "nothing found by either extractor": "Neither extractor found PolyAn products of this line. Papers are added because they use them, so this is most likely a miss: read the paper and add the products, or record that there are none.",
   "rule found something, model nothing": "The two extractors disagree. Read the paper and decide.",
   "draft not finished (reviewed_by empty)": "A review was started or prepared but not marked reviewed. The database still uses the machine reading.",
   "not reviewed, model reading in use": "Nobody has looked at these yet. The model's reading is in the database until someone does.",
 };
 const enc = encodeURIComponent;
 let state = null;
+let lines = null, current = null;  // the product lines the server offers, the one shown
+const paperHash = (line, stem) => `#/${enc(line)}/paper/${enc(stem)}`;
+const title = (name) => name[0].toUpperCase() + name.slice(1).replace(/_/g, " ");
+// The browser's storage only remembers conveniences; where it is blocked the page works without them.
+const remembered = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
+const remember = (key, value) => { try { localStorage.setItem(key, value); } catch { /* not remembered */ } };
 
 async function api(url, body) {
   const res = await fetch(url, body ? { method: "POST", body: JSON.stringify(body) } : undefined);
@@ -106,21 +114,39 @@ function el(tag, attrs = {}, children = []) {
 }
 
 let keepHash = null;  // set when a navigation is undone because of unsaved edits
-function route() {
+let navigation = 0;   // counts navigations: an answer that arrives after a newer click is dropped
+async function route() {
   const h = location.hash;
   if (keepHash !== null) { keepHash = null; return; }
-  if (state && state.dirty && h !== "#/paper/" + enc(state.stem) && !confirm("Discard unsaved changes?")) {
-    keepHash = location.hash = "#/paper/" + enc(state.stem);
+  if (state && state.dirty && h !== paperHash(state.line, state.stem) && !confirm("Discard unsaved changes?")) {
+    keepHash = location.hash = paperHash(state.line, state.stem);
     return;
   }
   status("");
-  if (h.startsWith("#/paper/")) openPaper(decodeURIComponent(h.slice(8)));
-  else if (h === "#/help") showHelp();
-  else showBacklog();
+  if (!lines) {
+    try { lines = (await api("/api/lines")).lines; } catch (e) { status(e.message, "error"); return; }
+  }
+  if (!lines.length) { status("No product line in the data folder; run make check.", "error"); return; }
+  if (!lines.includes(current)) current = lines.includes(remembered("panda.line")) ? remembered("panda.line") : lines[0];
+  if (h === "#/help") { showHelp(); return; }
+  // #/<line> is the backlog, #/<line>/paper/<stem> a paper; anything else goes to the backlog of the current line
+  const m = /^#\/([^/]+)(?:\/paper\/(.+))?$/.exec(h);
+  // replace, not a new history entry: Back would land here and be sent forward again
+  if (!m || !lines.includes(decodeURIComponent(m[1]))) { location.replace("#/" + enc(current)); return; }
+  current = decodeURIComponent(m[1]);
+  remember("panda.line", current);
+  const mine = ++navigation;
+  if (m[2]) openPaper(current, decodeURIComponent(m[2]), mine);
+  else showBacklog(current, mine);
 }
 
 function resetBar() {
-  document.getElementById("bar").innerHTML = '<a href="#/">Backlog</a><a href="#/help">Tutorial</a><span class="stem">PANDA review</span>';
+  const bar = document.getElementById("bar");
+  bar.innerHTML = "";
+  // one tab per product line, the shown one filled: each line has its own papers and backlog
+  const tabs = el("nav", { class: "lines" });
+  for (const n of lines) tabs.append(el("a", { href: "#/" + enc(n), text: title(n), class: n === current ? "active" : "" }));
+  bar.append(tabs, el("a", { href: "#/help", text: "Tutorial" }), el("span", { class: "stem", text: "PANDA review" }));
 }
 
 function showHelp() {
@@ -136,16 +162,17 @@ document.getElementById("view").addEventListener("input", () => { if (state) sta
 
 // ---------------------------------------------------------------- backlog
 
-async function showBacklog() {
+async function showBacklog(line, mine) {
   state = null;
   resetBar();
   const view = document.getElementById("view");
   view.innerHTML = "";
   let data;
-  try { data = await api("/api/backlog"); } catch (e) { status(e.message, "error"); return; }
+  try { data = await api(`/api/${enc(line)}/backlog`); } catch (e) { status(e.message, "error"); return; }
+  if (mine !== navigation) return;
   const box = el("div", { class: "backlog" }, [
-    el("h1", { text: "Papers to review" }),
-    el("p", { class: "intro", text: "Each paper below still needs a person to confirm which PolyAn beads it used. Click a paper to see the extractors' proposals next to the PDF, correct them, and mark it reviewed. New here? Read the Tutorial first (link in the header)." }),
+    el("h1", { text: `Papers to review: ${line}` }),
+    el("p", { class: "intro", text: "Each paper below still needs a person to confirm which PolyAn products of this line it used. Click a paper to see the extractors' proposals next to the PDF, correct them, and mark it reviewed. New here? Read the Tutorial first (link in the header)." }),
   ]);
   let any = false;
   for (const [label, stems] of Object.entries(data.groups)) {
@@ -155,7 +182,7 @@ async function showBacklog() {
     if (HINTS[label]) box.append(el("p", { class: "hint", text: HINTS[label] }));
     const ul = el("ul");
     for (const stem of stems) {
-      const li = el("li", {}, [el("a", { href: "#/paper/" + enc(stem), text: stem })]);
+      const li = el("li", {}, [el("a", { href: paperHash(line, stem), text: stem })]);
       if (data.errors[stem]) li.append(" ", el("span", { class: "err", text: data.errors[stem] }));
       ul.append(li);
     }
@@ -164,7 +191,7 @@ async function showBacklog() {
   if (!any) box.append(el("p", { text: "Nothing to review. Every paper has been confirmed." }));
   const done = el("details", {}, [el("summary", { text: `Reviewed (${data.reviewed.length})` })]);
   const ul = el("ul");
-  for (const stem of data.reviewed) ul.append(el("li", {}, [el("a", { href: "#/paper/" + enc(stem), text: stem })]));
+  for (const stem of data.reviewed) ul.append(el("li", {}, [el("a", { href: paperHash(line, stem), text: stem })]));
   done.append(ul);
   box.append(done);
   view.append(box);
@@ -172,24 +199,28 @@ async function showBacklog() {
 
 // ---------------------------------------------------------------- paper
 
-async function openPaper(stem) {
-  try { state = { stem, ...(await api("/api/paper/" + enc(stem))) }; }
+async function openPaper(line, stem, mine) {
+  let paper;
+  try { paper = await api(`/api/${enc(line)}/paper/${enc(stem)}`); }
   catch (e) { status(e.message, "error"); return; }
+  if (mine !== navigation) return;
+  state = { line, stem, ...paper };
   renderPaper();
 }
 
 function renderPaper() {
-  const { stem, doc, pages } = state;
+  const { line, stem, doc, pages, form } = state;
   const bar = document.getElementById("bar");
   bar.innerHTML = "";
-  const initials = el("input", { placeholder: "Initials", value: localStorage.getItem("panda.initials") || "" });
+  const initials = el("input", { placeholder: "Initials", value: remembered("panda.initials") || "" });
   const asReviewed = el("button", { text: "Save as reviewed", onclick: () => savePaper(initials.value.trim()) });
-  const sync = () => { asReviewed.disabled = !initials.value.trim(); localStorage.setItem("panda.initials", initials.value.trim()); };
+  const sync = () => { asReviewed.disabled = !initials.value.trim(); remember("panda.initials", initials.value.trim()); };
   initials.addEventListener("input", sync);
   sync();
   state.label = el("span", { class: "stem", text: stem + (doc.reviewed_by ? `  (reviewed by ${doc.reviewed_by})` : "  (draft)") });
   bar.append(
-    el("a", { href: "#/", text: "Backlog" }),
+    el("span", { class: "badge", text: title(line) }),
+    el("a", { href: "#/" + enc(line), text: "Backlog" }),
     state.label,
     initials,
     el("button", { text: "Save draft", onclick: () => savePaper(null) }),
@@ -213,7 +244,7 @@ function renderPaper() {
   for (const n of pageNumbers) pageSel.append(el("option", { value: n, text: `page ${n}` }));
   const pageText = el("pre");
   state.showPage = (n, focusQuote) => {
-    if (n !== state.page) frame.src = `/pdf/${enc(stem)}?p=${n}#page=${n}`;  // a reload only when the page changes
+    if (n !== state.page) frame.src = `/pdf/${enc(line)}/${enc(stem)}?p=${n}#page=${n}`;  // a reload only when the page changes
     state.page = n;
     pageSel.value = n;
     const quotes = [...cards.children].filter((c) => c._page() === n).map((c) => c._quote());
@@ -222,8 +253,9 @@ function renderPaper() {
   pageSel.addEventListener("change", () => state.showPage(Number(pageSel.value)));
   state.showPage(first);
   const left = el("div", {}, [frame, el("div", {}, [el("label", { text: "Text as read by Docling: " }), pageSel]), pageText]);
-  const add = el("button", { text: "Add population", onclick: () => {
-    const pop = { page: state.page, quote: "", vendor: "PolyAn", product_number: null, diameter: null, dye: null, surface: null, notes: null };
+  const add = el("button", { text: `Add ${form.noun}`, onclick: () => {
+    const pop = { page: state.page, quote: "", vendor: form.vendor, notes: null };
+    for (const a of form.attributes) if (a.kind !== "free") pop[a.name] = null;
     cards.append(card(pop));
     cards.lastChild.scrollIntoView();
     state.dirty = true;
@@ -234,13 +266,15 @@ function renderPaper() {
     populations: [...cards.children].map((c) => c._collect()),
   });
   const paper = el("div", { class: "paper" }, [left, divider(), el("div", {}, [notes, cards, add])]);
-  paper.style.setProperty("--left", localStorage.getItem("panda.split") || "50%");
+  paper.style.setProperty("--left", remembered("panda.split") || "50%");
   view.append(paper);
-  if (!document.getElementById("pids")) {
-    const dl = el("datalist", { id: "pids" });
-    for (const id of state.vocabulary.product_number) dl.append(el("option", { value: id }));
-    document.body.append(dl);
+  // the product numbers of this line as suggestions for the catalog field
+  document.getElementById("pids")?.remove();
+  const dl = el("datalist", { id: "pids" });
+  for (const a of form.attributes.filter((a) => a.kind === "product_number")) {
+    for (const id of state.vocabulary[a.name]) dl.append(el("option", { value: id }));
   }
+  document.body.append(dl);
 }
 
 function catalogSelect(name, attr) {
@@ -273,7 +307,7 @@ function divider() {
     };
     const stop = () => {
       paper.classList.remove("dragging");
-      localStorage.setItem("panda.split", paper.style.getPropertyValue("--left"));
+      remember("panda.split", paper.style.getPropertyValue("--left"));
       window.removeEventListener("mousemove", move);
       window.removeEventListener("mouseup", stop);
     };
@@ -343,45 +377,53 @@ function card(pop) {
   c.append(el("label", { text: "Quote" }), el("div", { class: "wide" }, [quote]));
   c._page = () => Number(page.value);
   c._quote = () => quote.value;
-  const vendor = el("input", { value: pop.vendor || "PolyAn" });
+  const vendor = el("input", { value: pop.vendor || state.form.vendor });
   c.append(el("label", { text: "Vendor" }), el("div", { class: "wide" }, [vendor]));
 
+  // One row per property of the line's definition, in its order: product number, properties with
+  // catalog values (a diameter gets the size widget), free properties without catalog values.
   c.append(el("label", { text: "" }), el("label", { text: "as written in the paper" }), el("label", { text: "catalog value" }));
-  const pnRaw = el("input", { placeholder: "e.g. 105-42-012" }); pnRaw.value = (pop.product_number && pop.product_number.raw) || "";
-  const pnCat = el("input", { list: "pids", placeholder: "auto" }); pnCat.value = (pop.product_number && pop.product_number.catalog) || "";
-  c.append(el("label", { text: "Product number" }), pnRaw, pnCat);
-  const fields = {};
-  for (const name of ATTRS) {
-    const raw = name === "diameter" ? diameterInput((pop.diameter && pop.diameter.raw) || "") : textInput((pop[name] && pop[name].raw) || "");
-    const sel = catalogSelect(name, pop[name]);
-    fields[name] = { raw, sel };
-    c.append(el("label", { text: name[0].toUpperCase() + name.slice(1) }), raw.node, sel);
-  }
-  const extra = {};
-  for (const name of ["spectra", "lifetime"]) {
-    const inp = el("input"); inp.value = pop[name] ? (typeof pop[name] === "string" ? pop[name] : pop[name].raw || "") : "";
-    extra[name] = inp;
-    c.append(el("label", { text: name[0].toUpperCase() + name.slice(1) }), el("div", { class: "wide" }, [inp]));
+  const fields = {}, extra = {};
+  for (const a of state.form.attributes) {
+    const label = el("label", { text: title(a.name), title: a.description });
+    const raw = (pop[a.name] && pop[a.name].raw) || "";
+    if (a.kind === "product_number") {
+      const pnRaw = el("input", { placeholder: "as written" }); pnRaw.value = raw;
+      const pnCat = el("input", { list: "pids", placeholder: "auto" }); pnCat.value = (pop[a.name] && pop[a.name].catalog) || "";
+      fields[a.name] = { kind: a.kind, pnRaw, pnCat };
+      c.append(label, pnRaw, pnCat);
+    } else if (a.kind === "free") {
+      const inp = el("input"); inp.value = pop[a.name] ? (typeof pop[a.name] === "string" ? pop[a.name] : pop[a.name].raw || "") : "";
+      extra[a.name] = inp;
+      c.append(label, el("div", { class: "wide" }, [inp]));
+    } else {
+      const input = a.kind === "diameter" ? diameterInput(raw) : textInput(raw);
+      const sel = catalogSelect(a.name, pop[a.name]);
+      fields[a.name] = { kind: a.kind, raw: input, sel };
+      c.append(label, input.node, sel);
+    }
   }
   const notes = el("textarea"); notes.value = pop.notes || "";
   c.append(el("label", { text: "Notes" }), el("div", { class: "wide" }, [notes]));
 
   c._collect = () => {
-    const out = { ...pop, page: Number(page.value), quote: quote.value.trim(), vendor: vendor.value.trim() || "PolyAn", notes: notes.value.trim() || null };
-    const pn = { ...(pop.product_number || {}), raw: pnRaw.value.trim() || null };
-    // An empty catalog field keeps a recorded "none in catalog" (null); otherwise it means auto.
-    if (pnCat.value.trim()) pn.catalog = pnCat.value.trim();
-    else if (!(pop.product_number && pop.product_number.catalog === null)) delete pn.catalog;
-    out.product_number = pn.raw || pn.catalog ? pn : null;
-    for (const name of ATTRS) {
-      const { raw, sel } = fields[name];
-      const value = { ...(pop[name] || {}), raw: raw.value() || null };
-      if (sel.value === AUTO) delete value.catalog;
-      else value.catalog = sel.value === NONE ? null : sel.value;
-      out[name] = value.raw === null && sel.value === AUTO ? null : value;
+    const out = { ...pop, page: Number(page.value), quote: quote.value.trim(), vendor: vendor.value.trim() || state.form.vendor, notes: notes.value.trim() || null };
+    for (const [name, f] of Object.entries(fields)) {
+      if (f.kind === "product_number") {
+        const pn = { ...(pop[name] || {}), raw: f.pnRaw.value.trim() || null };
+        // An empty catalog field keeps a recorded "none in catalog" (null); otherwise it means auto.
+        if (f.pnCat.value.trim()) pn.catalog = f.pnCat.value.trim();
+        else if (!(pop[name] && pop[name].catalog === null)) delete pn.catalog;
+        out[name] = pn.raw || pn.catalog ? pn : null;
+        continue;
+      }
+      const value = { ...(pop[name] || {}), raw: f.raw.value() || null };
+      if (f.sel.value === AUTO) delete value.catalog;
+      else value.catalog = f.sel.value === NONE ? null : f.sel.value;
+      out[name] = value.raw === null && f.sel.value === AUTO ? null : value;
     }
-    for (const name of ["spectra", "lifetime"]) {
-      const v = extra[name].value.trim();
+    for (const [name, inp] of Object.entries(extra)) {
+      const v = inp.value.trim();
       if (v) out[name] = { ...(typeof pop[name] === "object" && pop[name] ? pop[name] : {}), raw: v }; else delete out[name];
     }
     return out;
@@ -394,13 +436,13 @@ async function savePaper(reviewedBy) {
   doc.reviewed_by = reviewedBy;
   status("saving ...");
   try {
-    const { warnings } = await api("/api/paper/" + enc(state.stem), doc);
+    const { warnings } = await api(`/api/${enc(state.line)}/paper/${enc(state.stem)}`, doc);
     state.doc = doc;
     state.dirty = false;
-    if (reviewedBy && !warnings.length) { location.hash = "#/"; return; }
+    if (reviewedBy && !warnings.length) { location.hash = "#/" + enc(state.line); return; }
     // Stay on the page: with warnings the reviewer needs to see which cards to fix.
     state.label.textContent = state.stem + (reviewedBy ? `  (reviewed by ${reviewedBy})` : "  (draft)");
-    [...document.querySelectorAll(".card")].forEach((c, i) => c.classList.toggle("warn", warnings.some((w) => w.startsWith(`population ${i + 1}:`))));
+    [...document.querySelectorAll(".card")].forEach((c, i) => c.classList.toggle("warn", warnings.some((w) => w.startsWith(`${state.form.noun} ${i + 1}:`))));
     const what = reviewedBy ? `saved and marked reviewed by ${reviewedBy}` : "saved as draft";
     status(what + (warnings.length ? `\n${warnings.join("\n")}` : ""), warnings.length ? "warn" : "ok");
   } catch (e) {

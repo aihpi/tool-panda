@@ -21,8 +21,10 @@ from functools import lru_cache
 from pathlib import Path
 
 from panda_db.config import ProductLine, product_lines, selected_lines
+from panda_db.extract import resolve_population
 
 _COMPUTED = ("candidate_products", "candidate_count", "source")
+_TRANSLATION = ("catalog", "family", "is_3d")  # what the pipeline adds to a raw word, never what the model said
 
 # Backlog groups in order of urgency; True = always print the paper names.
 _GROUPS = (
@@ -72,9 +74,10 @@ def check(doc, name: str, line: ProductLine) -> dict:
         raise ValueError(f"{name}: 'populations' must be a list")
     if isinstance(doc.get("reviewed_by"), str) and not doc["reviewed_by"].strip():
         doc["reviewed_by"] = None  # blank initials do not finish a review
+    noun = line.catalog.mention_noun  # "population" for beads, "product" for slides and plates
     for i, pop in enumerate(pops, 1):
         if not isinstance(pop, dict) or not isinstance(pop.get("page"), int) or not (pop.get("quote") or "").strip():
-            raise ValueError(f"{name}: population {i} needs an integer 'page' and a non-empty 'quote'")
+            raise ValueError(f"{name}: {noun} {i} needs an integer 'page' and a non-empty 'quote'")
         for attr in line.catalog.attributes.values():
             value = pop.get(attr.name)
             if attr.kind == "free":
@@ -82,16 +85,19 @@ def check(doc, name: str, line: ProductLine) -> dict:
                 if isinstance(value, str):
                     pop[attr.name] = {"raw": value}
                 elif value is not None and not isinstance(value, dict):
-                    raise ValueError(f"{name}: population {i}: '{attr.name}' must be a string, an object with 'raw' or null")
+                    raise ValueError(f"{name}: {noun} {i}: '{attr.name}' must be a string, an object with 'raw' or null")
             elif value is None:
                 pop[attr.name] = None
             elif isinstance(value, dict):
                 value.setdefault("raw", None)
+                if attr.kind == "product_number" and isinstance(value.get("catalog"), str):
+                    # pasted as printed, `105 12 011`: the catalogue keeps the digits
+                    value["catalog"] = "".join(c for c in value["catalog"] if c.isdigit()) or value["catalog"]
                 cat = value.get("catalog")
                 if cat is not None and cat not in _vocabulary(line)[attr.name]:
-                    raise ValueError(f"{name}: population {i}: {attr.name} catalog value {cat!r} is not in the catalog")
+                    raise ValueError(f"{name}: {noun} {i}: {attr.name} catalog value {cat!r} is not in the catalog")
             else:
-                raise ValueError(f"{name}: population {i}: '{attr.name}' must be null or an object with 'raw'")
+                raise ValueError(f"{name}: {noun} {i}: '{attr.name}' must be null or an object with 'raw'")
     return doc
 
 
@@ -120,12 +126,30 @@ def _populations(path: Path) -> list[dict]:
 
 
 def _machine(stem: str, line: ProductLine) -> tuple[str | None, list[dict]]:
-    """(source, populations) of the first machine reading that found something."""
+    """(source, populations) of the first machine reading that found something.
+
+    The model's raw words are translated again with the current definition: the file keeps the
+    translation of the day it was written, and a synonym added since must apply without a new model call.
+    """
     for folder, source in ((line.llm_extracted_dir, "model"), (line.extracted_dir, "rule")):
         pops = _populations(folder / f"{stem}.json")
+        if pops and source == "model":
+            pops = translated(pops, line)
         if pops:
             return source, pops
     return None, []
+
+
+def translated(pops: list[dict], line: ProductLine) -> list[dict]:
+    """Model populations translated with the current definition, as the database and the scorecard read them."""
+    return [resolve_population(_raw_words(pop, line), line.catalog) for pop in pops]
+
+
+def _raw_words(pop: dict, line: ProductLine) -> dict:
+    """A model population without the pipeline's translation, so that resolve_population translates it anew."""
+    return {k: ({f: x for f, x in v.items() if f not in _TRANSLATION}
+                if k in line.catalog.attributes and isinstance(v, dict) else v)
+            for k, v in pop.items()}
 
 
 def reading(stem: str, line: ProductLine) -> tuple[str | None, list[dict]]:

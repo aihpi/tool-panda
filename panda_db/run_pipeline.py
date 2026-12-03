@@ -8,14 +8,16 @@ fills itself), so this pipeline only reads. A PDF without a JSON yet is
 reported and skipped; start PANDA (make up in the template) and rerun.
 
 Runs, in order, for every product line: metadata, rule extraction, LLM
-extraction; then rebuilds the database from the files of all lines. The first
-three skip what they have already done; the rebuild takes one reading per paper
+extraction; then rebuilds the database from the files of all lines. Metadata
+and the LLM skip what they have already done; the rules run again every time
+(seconds, no model call), so a changed definition reaches them, and the model's
+raw words are translated anew when the database is built. The rebuild takes one reading per paper
 (a finished human file in human_extracted/, else the model's, else the rules'),
 so a second run changes nothing unless a file changed. The LLM step is skipped
 with a note when no gateway is configured in .env.
 """
 
-from panda_db import db, llm_extract
+from panda_db import config, db, llm_extract
 from panda_db.config import ProductLine, product_lines, selected_lines
 from panda_db.docling_io import text_length
 from panda_db.extract import extract_all
@@ -59,12 +61,15 @@ def prune_removed(line: ProductLine) -> None:
 
 def main() -> None:
     """The three steps for the selected lines (PRODUCT_LINE), then the database from every line."""
+    for name, csv in config.left_out():
+        # a renamed CSV would otherwise drop the line and its reviews from the database without a word
+        print(f"WARNING {name}: {csv} is not in product_literature/{name}/; the line is left out of the database")
     for line in selected_lines():
         print(f"== {line.name}")
         report_cache_state(line)
         prune_removed(line)
         metadata_all(line)
-        extract_all(line)
+        extract_all(line, force=True)
         llm_extract.extract_all(line)
     db.create(product_lines())
 

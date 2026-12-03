@@ -1,4 +1,4 @@
-# RAG config for PANDA: the bead literature and PolyAn's brochures, plus the
+# RAG config for PANDA: the bead, slide and plate literature and PolyAn's brochures, plus the
 # search_<line>_literature tools, one per product line. The template loads it from /app/extra_tools/panda.yaml
 # (see docker-compose.panda.yml). Paths are container paths: /panda-data is the
 # PANDA_DATA folder, read-only except docling/, which the chat fills with one Docling
@@ -25,6 +25,22 @@ data_sources:
       docling_json_dir: /panda-data/docling/beads_literature
     chunking:
       strategy: semantic
+  - name: slides_literature
+    path: /panda-data/documents/slides_literature
+    format: pdf
+    extra_metadata: { Kategorie: slides_literature }
+    pdf_options:
+      docling_json_dir: /panda-data/docling/slides_literature
+    chunking:
+      strategy: semantic
+  - name: plates_literature
+    path: /panda-data/documents/plates_literature
+    format: pdf
+    extra_metadata: { Kategorie: plates_literature }
+    pdf_options:
+      docling_json_dir: /panda-data/docling/plates_literature
+    chunking:
+      strategy: semantic
   - name: brochures
     path: /panda-data/documents/brochures
     format: pdf
@@ -49,8 +65,8 @@ profiles:
     description: "Alle Paper, Broschüren und Flyer"
   - id: paper
     name: "Nur Paper"
-    description: "Nur die wissenschaftlichen Publikationen mit PolyAn Micro- und Nanobeads"
-    retrieval_filters: { Kategorie: beads_literature }
+    description: "Nur die wissenschaftlichen Publikationen mit PolyAn-Produkten (Beads, Slides, Plates)"
+    retrieval_filters: { Kategorie: [beads_literature, slides_literature, plates_literature] }
   - id: broschueren
     name: "Nur Broschüren und Flyer"
     description: "Nur die PolyAn-eigenen Broschüren und Flyer"
@@ -61,13 +77,16 @@ sources:
   served_extensions: [.pdf]
 
 tools:
-  enabled: [search, list_documents, fetch_document, expand_context, verify_claim, search_beads_literature]
+  enabled: [search, list_documents, fetch_document, expand_context, verify_claim,
+            search_beads_literature, search_slides_literature, search_plates_literature]
   descriptions:   # search keeps the template's built-in text
     list_documents: "Nenne alle Dokumente in der Wissensbasis (exakter source_file, Titel, Umfang). Nutze dies, um Dokumentnamen aufzulösen oder zu fragen, welche Paper vorhanden sind."
     fetch_document: "Lade ein komplettes Paper (alle Abschnitte in Reihenfolge) über seinen exakten source_file. Für Zusammenfassungen/Überblicke besser als die Suche. Hole den source_file zuerst über list_documents."
     expand_context: "Erweitere einen Suchtreffer um seine Nachbarabschnitte (±window um section_index im angegebenen Dokument), wenn ein Treffer abgeschnitten wirkt."
     verify_claim: "Prüfe, ob eine geplante Aussage durch die Wissensbasis gestützt wird; liefert Belegstellen und ein supported-Signal."
     search_beads_literature: "Durchsuche die PolyAn-Beads-Literaturdatenbank: welche Paper welche Bead-Produkte verwendet haben. Breite Anfragen (höchstens eine Eigenschaft, keine Produkt-ID) geben eine kompakte Papierliste zurück; Zitate stehen dann nur im Tool-Schritt. Enge Anfragen (Produkt-ID oder mindestens zwei von Oberfläche, Durchmesser, Farbstoff) geben volle Details zurück, mit Zitat, Seite und dem Kennzeichen confirmed (true = die Produktnummer steht wörtlich im Paper). source = human heißt von PolyAn geprüft, model und rule sind maschinell extrahiert. Die Ergebnistabelle wird dem Nutzer im Tool-Schritt angezeigt; fasse in Worten zusammen, wie viele Paper passen, wie viele eine bestätigte Produktnummer haben und was auffällt. Gib die Tabelle nicht wieder. Nutze dieses Tool, wenn gefragt wird, welche Paper einen bestimmten Bead-Typ oder ein Produkt verwendet haben."
+    search_slides_literature: "Durchsuche die PolyAn-Slides-Literaturdatenbank: welche Paper welche Slide-Produkte (Objektträger, Deckgläser, Glas-Sheets, Folien) verwendet haben. Die Oberfläche steht ohne 2D/3D in surface (z.B. 'Epoxy' für 3D-Epoxy), 2D oder 3D in dimensionality, das Material in substrate (Glass, POLYMER), die Form in format (z.B. 'Planar slide', 'Coverslip'). Breite Anfragen (höchstens eine Eigenschaft, keine Produkt-ID) geben eine kompakte Papierliste zurück; Zitate stehen dann nur im Tool-Schritt. Enge Anfragen (Produkt-ID oder mindestens zwei Eigenschaften) geben volle Details zurück, mit Zitat, Seite und dem Kennzeichen confirmed (true = die Produktnummer steht wörtlich im Paper). Gefiltert wird nach dem, was das Paper nennt: viele Paper nennen 2D oder 3D nicht, frage deshalb bei 2D/3D zusätzlich ohne dimensionality ab. source = human heißt von PolyAn geprüft, model und rule sind maschinell extrahiert. Die Ergebnistabelle wird dem Nutzer im Tool-Schritt angezeigt; fasse in Worten zusammen, wie viele Paper passen, wie viele eine bestätigte Produktnummer haben und was auffällt. Gib die Tabelle nicht wieder. Nutze dieses Tool, wenn gefragt wird, welche Paper einen bestimmten Slide-Typ, eine Slide-Oberfläche oder ein Slide-Produkt verwendet haben."
+    search_plates_literature: "Durchsuche die PolyAn-Plates-Literaturdatenbank: welche Paper welche Mikroplatten-Produkte (Mikroplatten, PCR-Strips) verwendet haben. Die Oberfläche steht ohne 2D/3D in surface (z.B. 'NHS' für 3D-NHS), 2D oder 3D in dimensionality, der Plattentyp in substrate (z.B. 'PS plate'), die Zahl der Wells in wells (96, 384), die Form des Well-Bodens in well_format. Breite Anfragen (höchstens eine Eigenschaft, keine Produkt-ID) geben eine kompakte Papierliste zurück; Zitate stehen dann nur im Tool-Schritt. Enge Anfragen (Produkt-ID oder mindestens zwei Eigenschaften) geben volle Details zurück, mit Zitat, Seite und dem Kennzeichen confirmed (true = die Produktnummer steht wörtlich im Paper). Gefiltert wird nach dem, was das Paper nennt: viele Paper nennen 2D oder 3D nicht, frage deshalb bei 2D/3D zusätzlich ohne dimensionality ab. source = human heißt von PolyAn geprüft, model und rule sind maschinell extrahiert. Die Ergebnistabelle wird dem Nutzer im Tool-Schritt angezeigt; fasse in Worten zusammen, wie viele Paper passen, wie viele eine bestätigte Produktnummer haben und was auffällt. Gib die Tabelle nicht wieder. Nutze dieses Tool, wenn gefragt wird, welche Paper eine bestimmte Mikroplatte, eine Platten-Oberfläche oder ein Platten-Produkt verwendet haben."
 
 # One judge call per answer while this is on.
 evaluation:
@@ -80,10 +99,14 @@ prompt:
     de:
       - "Welche Paper verwenden PolyAn-Beads mit der Artikelnummer 10512011?"
       - "Welche Paper verwenden Streptavidin-beschichtete Beads?"
+      - "Welche Paper verwenden 3D-Epoxy-Slides von PolyAn?"
+      - "Welche Paper verwenden PolyAn-Mikroplatten mit NHS-Oberfläche?"
       - "Welche Dokumente sind in der Wissensbasis?"
     en:
       - "Which papers used PolyAn beads with product number 10512011?"
       - "Which papers used streptavidin-coated beads?"
+      - "Which papers used PolyAn 3D-Epoxy slides?"
+      - "Which papers used PolyAn microplates with an NHS surface?"
       - "Which documents are in the knowledge base?"
 
 app:

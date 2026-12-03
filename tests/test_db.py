@@ -117,3 +117,36 @@ def test_the_original_error_survives_a_rollback_by_sqlite(two_lines, tmp_path, m
     monkeypatch.setattr(db_module, "_load_papers", papers)
     with pytest.raises(RuntimeError, match="disk full"):
         create([ProductLine("beads", data=two_lines.data)], tmp_path / "x.db")
+
+
+def test_a_model_reading_is_translated_with_the_current_definition(two_lines, tmp_path):
+    """The model's raw words are stored with the translation of the day; a synonym added later must apply
+    on the next build without asking the model again. A reviewed file's own catalogue value stays as written."""
+    import json as _json
+
+    beads = ProductLine("beads", data=two_lines.data)
+    beads.llm_extracted_dir.mkdir(parents=True)
+    stale = {"page": 1, "quote": "streptavidin-coated beads (PolyAn)", "vendor": "PolyAn", "product_number": None,
+             "surface": {"raw": "streptavidin-coated", "catalog": None, "family": None, "is_3d": None},
+             "candidate_products": [], "candidate_count": 0, "source": "model"}
+    (beads.llm_extracted_dir / f"{two_lines.bead_paper}.json").write_text(
+        _json.dumps({"document": two_lines.bead_paper, "populations": [stale]}), encoding="utf-8")
+    source, pops = review.reading(two_lines.bead_paper, beads)
+    assert source == "model" and pops[0]["surface"]["catalog"] == "Streptavidin" and pops[0]["candidate_count"] > 0
+    create([beads], tmp_path / "x.db")
+    assert connect(tmp_path / "x.db").execute("SELECT surface_catalog, source FROM mention_beads").fetchall() == \
+        [("Streptavidin", "model")]
+
+
+def test_the_scorecard_reads_the_model_with_the_current_definition(two_lines):
+    """compare must score what the database loads, not the translation stored on the day of the model run."""
+    import json as _json
+    from panda_db import compare
+
+    beads = ProductLine("beads", data=two_lines.data)
+    beads.llm_extracted_dir.mkdir(parents=True)
+    stale = {"page": 1, "quote": "q", "vendor": "PolyAn", "product_number": None,
+             "surface": {"raw": "streptavidin-coated", "catalog": None}, "candidate_products": [], "candidate_count": 0}
+    (beads.llm_extracted_dir / f"{two_lines.bead_paper}.json").write_text(
+        _json.dumps({"document": two_lines.bead_paper, "populations": [stale]}), encoding="utf-8")
+    assert compare._model_readings(beads)[two_lines.bead_paper][0]["surface"]["catalog"] == "Streptavidin"

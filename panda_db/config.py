@@ -129,15 +129,33 @@ def check_layout(data: Path | None = None) -> None:
 _LINES: dict[tuple[Path, str], ProductLine] = {}
 
 
-def product_lines(data: Path | None = None) -> list[ProductLine]:
-    """Every product line: one per product_literature/<line>/catalogue.yaml, sorted by name.
+def _csv_in_place(definition: Path) -> bool:
+    """False only when the definition names a CSV that is not there; a broken definition is reported where it loads."""
+    from panda_db.catalog import csv_path
+    try:
+        csv = csv_path(definition)
+    except ValueError:
+        return True
+    return csv is None or csv.is_file()
 
-    The database is always built from all of them; selected_lines() applies PRODUCT_LINE.
+
+def left_out(data: Path | None = None) -> list[tuple[str, str]]:
+    """(line, CSV file name) for every definition whose product CSV is missing: make check and make update name them."""
+    from panda_db.catalog import csv_path
+    root = (data or DATA) / "product_literature"
+    return [(d.parent.name, csv_path(d).name) for d in sorted(root.glob("*/catalogue.yaml")) if not _csv_in_place(d)]
+
+
+def product_lines(data: Path | None = None) -> list[ProductLine]:
+    """Every product line: one per product_literature/<line>/catalogue.yaml whose product CSV is in place, sorted.
+
+    A definition without its CSV is left out (make check names it), so a fresh installation without the
+    slides or plates CSV still builds. The database is built from all lines; selected_lines() applies PRODUCT_LINE.
     """
     data = data or DATA
     check_layout(data)
     root = data / "product_literature"
-    names = sorted(p.parent.name for p in root.glob("*/catalogue.yaml")) if root.is_dir() else []
+    names = sorted(p.parent.name for p in root.glob("*/catalogue.yaml") if _csv_in_place(p)) if root.is_dir() else []
     if bad := [n for n in names if not _NAME.match(n)]:
         raise ValueError(f"product line folder name(s) {bad} must match {_NAME.pattern} (lower case, digits, _)")
     return [_LINES.setdefault((data, n), ProductLine(n, data)) for n in names]

@@ -106,6 +106,7 @@ def test_a_definition_that_does_not_fit_the_csv_is_refused(tmp_path):
         "surface: {kind: text}": "needs a column",
         "product_number: {kind: product_number, pattern: '(', prefix: 3}": "does not compile",
         "product_number: {kind: product_number, prefix: 3}": "needs a pattern",
+        "surface: {kind: text, column: Surface modification, pattern: 'Strept'}": "one group",
         "surface: {kind: text, column: Surface modification, variant_prefix: 3D-}\n  dye: {kind: text, column: Dye / Color, variant_prefix: 3D-}": "one attribute",
     }
     for attribute, message in cases.items():
@@ -138,3 +139,73 @@ def test_a_product_id_twice_in_the_csv_is_named(tmp_path):
     (tmp_path / "widgets.csv").write_text("ID;Title;Color\n90000001;A;Red\n90000001;B;Blue\n", encoding="utf-8")
     with pytest.raises(ValueError, match="twice.*90000001"):
         Catalog.load(tmp_path / "catalogue.yaml")
+
+
+def test_an_id_written_with_spaces_matches_the_digits_a_paper_gives(tmp_path):
+    """Slide and plate CSVs write `006 95 251`; extraction reduces a printed number to its digits."""
+    from tests.conftest import _WIDGETS_YAML
+
+    (tmp_path / "catalogue.yaml").write_text(_WIDGETS_YAML, encoding="utf-8")
+    (tmp_path / "widgets.csv").write_text("ID;Title;Color\n900 00 001;A;Red\n900 00 002;B;Blue\n", encoding="utf-8")
+    catalog = Catalog.load(tmp_path / "catalogue.yaml")
+    assert sorted(catalog.by_id) == ["90000001", "90000002"] and catalog.id_length == 8
+
+
+def test_a_pattern_cuts_two_properties_out_of_one_column(tmp_path):
+    """Slides write `3D-Epoxy` in one cell; PolyAn searches surface and dimensionality separately."""
+    (tmp_path / "catalogue.yaml").write_text(
+        "name: t\nvendor_words: [PolyAn]\ncatalog: t.csv\nid_column: ID\ntitle_column: Title\nattributes:\n"
+        "  surface: {kind: text, column: Surface, pattern: '^(?:[23]D-)?(.+)$'}\n"
+        "  dimensionality: {kind: text, column: Surface, pattern: '^([23]D)-'}\n", encoding="utf-8")
+    (tmp_path / "t.csv").write_text(
+        "ID;Title;Surface\n00000001;A;3D-Epoxy\n00000002;B;2D-Epoxy\n00000003;C;OTCS\n", encoding="utf-8")
+    catalog = Catalog.load(tmp_path / "catalogue.yaml")
+    assert catalog.values("surface") == ["Epoxy", "OTCS"] and catalog.values("dimensionality") == ["2D", "3D"]
+    assert [p.id for p in catalog.matching(surface="Epoxy")] == ["00000001", "00000002"]
+    assert [p.id for p in catalog.matching(surface="Epoxy", dimensionality="3D")] == ["00000001"]
+    assert catalog.by_id["00000003"].values == {"surface": "OTCS", "dimensionality": ""}
+
+
+@pytest.mark.parametrize("name", ["slides", "plates"])
+def test_the_repository_definition_fits_the_line_csv(name, tmp_path):
+    """The surface loses its 2D-/3D- prefix to dimensionality, for every product of the line."""
+    import shutil
+    from panda_db import config
+
+    line = ProductLine(name)
+    if not line.folder.is_dir():
+        pytest.skip(f"no {name} CSV in the data folder")
+    shutil.copy(config.REPO_ROOT / "catalogues" / f"{name}.yaml", tmp_path / "catalogue.yaml")
+    for csv_file in line.folder.glob("*.csv"):
+        shutil.copy(csv_file, tmp_path)
+    catalog = Catalog.load(tmp_path / "catalogue.yaml")
+    for p in catalog.products:
+        assert not p.values["surface"].startswith(("2D-", "3D-")), p.id
+        assert p.values["dimensionality"] in ("", "2D", "3D"), p.id
+    assert catalog.values("dimensionality") == ["2D", "3D"] and catalog.mention_noun == "product"
+
+
+def test_a_pattern_whose_group_may_stay_empty_gives_no_value(tmp_path):
+    (tmp_path / "catalogue.yaml").write_text(
+        "name: t\nvendor_words: [PolyAn]\ncatalog: t.csv\nid_column: ID\ntitle_column: Title\nattributes:\n"
+        "  dimensionality: {kind: text, column: Surface, pattern: '^(?:([23]D)-)?'}\n", encoding="utf-8")
+    (tmp_path / "t.csv").write_text("ID;Title;Surface\n00000001;A;3D-Epoxy\n00000002;B;OTCS\n", encoding="utf-8")
+    catalog = Catalog.load(tmp_path / "catalogue.yaml")
+    assert [p.values["dimensionality"] for p in catalog.products] == ["3D", ""]
+
+
+def test_slide_synonyms_do_not_read_a_probe_as_the_surface(tmp_path):
+    """Microarray papers print "amine-modified oligonucleotides" next to the slide; only the slide's surface counts."""
+    import shutil
+    from panda_db import config
+    from panda_db.extract import _find
+
+    line = ProductLine("slides")
+    if not line.folder.is_dir():
+        pytest.skip("no slides CSV in the data folder")
+    shutil.copy(config.REPO_ROOT / "catalogues" / "slides.yaml", tmp_path / "catalogue.yaml")
+    shutil.copy(next(line.folder.glob("*.csv")), tmp_path)
+    slides = Catalog.load(tmp_path / "catalogue.yaml")
+    surface = slides.attributes["surface"]
+    assert _find(surface, "3D-Epoxy slides (PolyAn) were spotted with amine-modified oligonucleotides", slides)["catalog"] == "Epoxy"
+    assert _find(surface, "glass slides functionalized with 2D-Amine (PolyAn GmbH)", slides)["catalog"] == "Amino"

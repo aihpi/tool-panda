@@ -251,10 +251,17 @@ async def _search(line: str, args: dict[str, Any]) -> ToolResult:
         fields, number = _attributes(conn, line)
         if not conn.execute("SELECT 1 FROM sqlite_master WHERE type = 'view' AND name = ?",
                             (f"mention_{line}",)).fetchone():
-            return ToolResult(payload={"error": f"the database has no product line '{line}' yet; run make update"},
+            return ToolResult(payload={"error": f"the database has no product line '{line}' yet: put its product CSV "
+                                                f"next to product_literature/{line}/catalogue.yaml (make check names it), "
+                                                "then run make update"},
                               results=[])
         params: dict[str, Any] = {f: args.get(f) or None for f in fields}
-        product_id = args.get("product_id") or None
+        # catalogues print `104 00 201` or `105-12-011`; the database keeps the digits
+        product_id = "".join(c for c in str(args.get("product_id") or "") if c.isdigit()) or None
+        if args.get("product_id") and not product_id:
+            # without digits it is no product number; ignoring it would return the whole line as if filtered
+            return ToolResult(payload={"error": f"product_id {args['product_id']!r} has no digits; "
+                                                "pass the 8-digit product number or leave it out"}, results=[])
         params["product_id"] = product_id
         raw_limit = args.get("limit")
         limit = max(1, int(raw_limit)) if raw_limit is not None else None

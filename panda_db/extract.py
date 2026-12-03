@@ -72,7 +72,9 @@ def _text_patterns(attr: Attribute, catalog: Catalog) -> list[tuple[re.Pattern, 
             continue
         seen.add(wording.lower())
         family, is_3d = _variant(attr, catalog, value)
-        result.append((re.compile(r"\b" + re.escape(wording) + r"\b", re.IGNORECASE), value, family, is_3d))
+        # no letter or digit on either side: unlike \b this also works for "NHS (hydrophilic)" and "µClear®";
+        # nor a decimal point before, so "r = 0.96" is no 96-well plate
+        result.append((re.compile(r"(?<![\w.])" + re.escape(wording) + r"(?!\w)", re.IGNORECASE), value, family, is_3d))
     return result
 
 
@@ -337,7 +339,11 @@ def extract_all(line: ProductLine, force: bool = False) -> None:
         out = line.extracted_dir / f"{stem}.json"
         if out.exists() and not force:
             continue
-        result = extract(stem, line)
+        try:
+            result = extract(stem, line)
+        except (ValueError, OSError) as e:  # a converted file being rewritten or broken: keep the last output
+            print(f"  WARNING {stem}: converted file not readable ({type(e).__name__}), rule output kept as it was")
+            continue
         out.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
         ran += 1
     print(f"Rule extraction: {ran} ran, {len(stems) - ran} skipped -> {line.extracted_dir}")

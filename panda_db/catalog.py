@@ -4,6 +4,7 @@
 pipeline extracts, each with a kind:
 
     text            column values plus synonyms, matched as whole words
+                    (a pattern with one group cuts the value out of the cell)
     diameter        µm values and nm ranges, matched by size
     product_number  a pattern in the text; the digits of a match form the id
     free            a raw value only, no catalogue value
@@ -92,8 +93,9 @@ class Catalog:
     """The products, their vocabularies per attribute, and the definition."""
 
     def __init__(self, name: str, description: str, vendor_words: tuple[str, ...],
-                 attributes: dict[str, Attribute], products: tuple[Product, ...]) -> None:
+                 attributes: dict[str, Attribute], products: tuple[Product, ...], mention_noun: str) -> None:
         self.name, self.description, self.vendor_words = name, description, vendor_words
+        self.mention_noun = mention_noun  # what the model prompt calls one mention: a bead population, a slide product
         self.attributes = attributes
         self.products = products
         self.by_id = {p.id: p for p in products}
@@ -145,15 +147,22 @@ class Catalog:
         def cell(row: dict, column: str) -> str:
             return (row.get(column) or "").strip()  # a short row yields None for its missing cells
 
+        def value(row: dict, a: Attribute) -> str:
+            if a.kind != "text" or not a.pattern:
+                return cell(row, a.column)
+            m = re.search(a.pattern, cell(row, a.column))  # one column, several properties: "3D-Epoxy"
+            return (m.group(1) or "").strip() if m else ""
+
         products = tuple(
             Product(
-                id=cell(row, spec["id_column"]),
+                id="".join(cell(row, spec["id_column"]).split()),  # `006 95 251`: a paper's number is matched as digits
                 title=cell(row, spec["title_column"]),
-                values={a.name: cell(row, a.column) for a in attributes.values() if a.column},
+                values={a.name: value(row, a) for a in attributes.values() if a.column},
             )
             for row in rows
         )
-        return cls(spec["name"], spec.get("description", ""), tuple(spec.get("vendor_words") or ()), attributes, products)
+        return cls(spec["name"], spec.get("description", ""), tuple(spec.get("vendor_words") or ()), attributes, products,
+                   str(spec.get("mention_noun") or "population"))
 
     @property
     def primary(self) -> list[Attribute]:
@@ -229,9 +238,11 @@ def _attribute(name: str, raw: dict) -> Attribute:
             raise ValueError(f"{name}: synonym {wording!r}: {value!r} must be text; quote it")
     if raw.get("pattern"):
         try:
-            re.compile(raw["pattern"])
+            compiled = re.compile(raw["pattern"])
         except re.error as e:
             raise ValueError(f"{name}: pattern does not compile ({e})") from None
+        if kind == "text" and compiled.groups != 1:
+            raise ValueError(f"{name}: a text pattern needs exactly one group, the value")
     return Attribute(
         name=name, kind=kind, column=raw.get("column"), description=raw.get("description", ""),
         secondary=bool(raw.get("secondary")), synonyms=dict(raw.get("synonyms") or {}),

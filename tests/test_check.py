@@ -19,15 +19,23 @@ def test_check_creates_missing_folders_and_names_missing_files(tmp_path, monkeyp
     _point_at(monkeypatch, tmp_path)
 
     check.main()
+    out = capsys.readouterr().out
+    assert "created  product_literature/slides/catalogue.yaml" in out, \
+        "every definition is placed: the chat registers a tool per definition and panda.yaml enables them"
+    assert "put PolyAn_Katalog_Bead-Produkte.csv into product_literature/beads/" in out
+    assert "put PolyAn_Katalog_Slide-Produkte.csv into product_literature/slides/" in out
+    assert config.product_lines() == [], "a line without its CSV is left out, so make update does not fail"
 
+    (tmp_path / "product_literature" / "beads" / "PolyAn_Katalog_Bead-Produkte.csv").write_text("ID;Title\n", encoding="utf-8")
+    check.main()
     created = lambda text: [l for l in text.splitlines() if l.lstrip().startswith("created")]
     out = capsys.readouterr().out
     assert (tmp_path / "documents" / "beads_literature").is_dir()
     assert (tmp_path / "docling" / "beads_literature").is_dir()
-    assert "created  product_literature/beads/catalogue.yaml" in out, "a fresh folder gets the beads definition"
-    assert "MISSING  product_literature/beads/PolyAn_Katalog_Bead-Produkte.csv" in out
+    assert "ok       product_literature/beads/PolyAn_Katalog_Bead-Produkte.csv" in out
     assert "MISSING  product_literature/product_literature.db" in out
     assert "not configured" in out and "beads review backlog: empty" in out
+    assert [l.name for l in config.product_lines()] == ["beads"]
 
     check.main()
     assert created(capsys.readouterr().out) == [], "a second run finds everything in place"

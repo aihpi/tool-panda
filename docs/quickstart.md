@@ -57,12 +57,14 @@ Any location, for example `/home/<name>/panda-data` or `C:/Users/<name>/panda-da
 
 ```
 panda-data/
-  documents/beads_literature/                          PDFs, one per paper
+  documents/beads_literature/                          PDFs, one per paper; likewise slides_literature/, plates_literature/
   docling/                                             empty; the chat fills it
   product_literature/beads/PolyAn_Katalog_Bead-Produkte.csv
+  product_literature/slides/PolyAn_Katalog_Slide-Produkte.csv
+  product_literature/plates/PolyAn_Katalog_Microplate-Produkte.csv
 ```
 
-`make check` in step 5 verifies it, creates missing folders and places the catalogue definition `product_literature/beads/catalogue.yaml` from the repository's `catalogues/beads.yaml`. A data folder that still has `bead_db/` from before product lines is moved once, see [Moving from `bead_db/`](extending.md#moving-from-bead_db).
+`make check` in step 5 verifies it and creates missing folders. It places the catalogue definitions `product_literature/<line>/catalogue.yaml` from the repository's `catalogues/<line>.yaml` (beads, slides, plates). A product line counts once its product CSV from PolyAn is next to the definition (for beads `PolyAn_Katalog_Bead-Produkte.csv`); until then `make check` names the CSV and `make update` leaves the line out. A data folder that still has `bead_db/` from before product lines is moved once, see [Moving from `bead_db/`](extending.md#moving-from-bead_db).
 
 ## 4. Configure the template
 
@@ -167,7 +169,7 @@ The first start converts every PDF (about 30 seconds per paper) and indexes it (
 docker compose logs -f ingest
 ```
 
-Then open <http://localhost:8000>. The starter questions come from `chainlit_tool/panda.yaml`; "Which papers used streptavidin-coated beads?" calls `search_beads_literature`.
+Then open <http://localhost:8000>. The starter questions come from `chainlit_tool/panda.yaml`; "Which papers used streptavidin-coated beads?" calls `search_beads_literature`, "Which papers used PolyAn 3D-Epoxy slides?" `search_slides_literature`.
 
 ## 7. Build the database
 

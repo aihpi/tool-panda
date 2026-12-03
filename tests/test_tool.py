@@ -179,3 +179,19 @@ def test_property_names_that_are_sql_keywords(two_lines):
     props = _schema(registry, "search_widgets_literature")["function"]["parameters"]["properties"]
     assert props["group"]["enum"] == ["Blue", "Green", "Red"]
     assert "error" not in _run(registry, "search_widgets_literature", {"group": "Red"})
+
+
+def test_a_product_id_written_with_spaces_or_dashes_finds_the_same_papers(db_path):
+    """Slide and plate catalogues print `104 00 201`; the database keeps the digits."""
+    registry, _ = _load_tool(db_path)
+    pid = connect(db_path).execute("SELECT product_id FROM mention_product LIMIT 1").fetchone()[0]
+    plain = _run(registry, "search_beads_literature", {"product_id": pid})
+    for written in (f"{pid[:3]} {pid[3:5]} {pid[5:]}", f"{pid[:3]}-{pid[3:5]}-{pid[5:]}"):
+        assert _run(registry, "search_beads_literature", {"product_id": written})["results"] == plain["results"]
+    assert plain["count"] > 0
+
+
+def test_a_product_id_without_digits_is_refused_not_ignored(db_path):
+    """"Epoxy" as a product number must not turn into an unfiltered search over the whole line."""
+    registry, _ = _load_tool(db_path)
+    assert "error" in _run(registry, "search_beads_literature", {"product_id": "Epoxy"})

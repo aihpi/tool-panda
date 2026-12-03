@@ -20,7 +20,7 @@ PANDA_DATA/
       human_extracted/                   reviewed papers, one JSON each, written by the review app or by hand (input)
 ```
 
-A product line is a folder `product_literature/<line>/` with a `catalogue.yaml`; its papers are in `documents/<line>_literature/`. The name is lower case letters, digits and `_`. `PRODUCT_LINE=<line>` before a command restricts it to one line.
+A product line is a folder `product_literature/<line>/` with a `catalogue.yaml` and the product CSV it names; a definition without its CSV is left out until the CSV is there (`make check` names it, `make update` warns). The lines are beads, slides and plates; their papers are in `documents/<line>_literature/`. The name is lower case letters, digits and `_`. `PRODUCT_LINE=<line>` before a command restricts it to one line.
 
 ## Data flow
 
@@ -61,7 +61,7 @@ The arrows from the converted JSON into `build/` and from `build/` into the data
 
 1. A PDF is placed in `documents/<line>_literature/` in the data folder.
 2. The running chat converts it with Docling to `docling/<line>_literature/<stem>.json`, a structured representation of the paper with page numbers. A `<stem>.json.stamp` beside it records the Docling version, the conversion settings and a checksum of the PDF (SHA-256). The checksum is a fingerprint computed from the file's bytes; it changes whenever the content changes, so a replaced PDF is detected even if its modification time is not newer. The paper is converted again when any of the three changes. The chat indexes the converted text.
-3. `make update` runs four steps. The first three run per product line, write to `product_literature/<line>/build/` and skip papers that already have output. The fourth rebuilds the whole database from the files of all lines, with one reading per paper: the finished human file, else the model output, else the rule output.
+3. `make update` runs four steps. The first three run per product line and write to `product_literature/<line>/build/`; metadata and the model skip papers that already have output, the rules run again for every paper (seconds, no model call), so a changed definition reaches them. The fourth rebuilds the whole database from the files of all lines, with one reading per paper: the finished human file, else the model output, else the rule output.
 4. The chat tools query `product_literature/product_literature.db` read-only.
 
 ## Pipeline steps
@@ -77,12 +77,12 @@ The arrows from the converted JSON into `build/` and from `build/` into the data
 ### extract (`panda_db/extract.py`)
 
 - Rule-based, no model. Processes the text around a vendor mention and matches the attributes of the catalogue definition there; the rules are in [Extraction](extraction.md#how-the-rule-extractor-reads-a-paper).
-- Output: `build/extracted/<stem>.json`. `--force` re-extracts existing files, needed after a change to the definition or the catalogue.
+- Output: `build/extracted/<stem>.json`, written again for every paper on each `make update`. Run alone, the module skips existing files unless `--force` is given.
 
 ### llm_extract (`panda_db/llm_extract.py`)
 
 - Sends the whole paper to a language model through LiteLLM with an instruction rendered from the catalogue definition; the model answers with a tool call or a plain JSON object. Raw values are resolved with the same functions as in `extract.py`. Details in [Extraction](extraction.md#how-the-model-extractor-reads-a-paper).
-- Output: `build/llm_extracted/<stem>.json`. Skipped when no model or no gateway is configured. `--force` re-extracts existing files.
+- Output: `build/llm_extracted/<stem>.json`. Skipped when no model or no gateway is configured. `--force` re-extracts existing files; needed only for a changed instruction, not for a changed synonym (see db).
 - Configuration: `PAPER_EXTRACTION_MODEL`, `PAPER_EXTRACTION_BASE_URL`, `PAPER_EXTRACTION_API_KEY`; defaults to `CHAT_MODEL`, `LITELLM_BASE_URL`, `LITELLM_API_KEY`. Optional: `PAPER_EXTRACTION_MAX_TOKENS`, `PAPER_EXTRACTION_JSON_SCHEMA`.
 
 ### db (`panda_db/db.py`)
@@ -91,7 +91,7 @@ The arrows from the converted JSON into `build/` and from `build/` into the data
 - Per product line: stores the definition (tables `product_line`, `attribute`) and the products of the CSV (`product`, `product_value`).
 - Loads one paper row per DOI from the metadata files of all lines.
 - Loads the mentions per line, one reading per paper, in this order of precedence: `human_extracted/<stem>.json` when `reviewed_by` is filled in, else `llm_extracted/<stem>.json`, else `extracted/<stem>.json`. Empty readings are skipped. `source` records which one was taken.
-- Human populations pass through the same resolution as the model output (`extract.resolve_population`): an attribute with `raw` but no `catalog` key gets its catalog value from the finders, a present `catalog` value is kept, candidate products are computed.
+- Human and model populations pass through the same resolution (`extract.resolve_population`): an attribute with `raw` but no `catalog` key gets its catalog value from the finders, a present `catalog` value is kept, candidate products are computed. A model file's stored `catalog` values are dropped first (`review._machine`), so the model's raw words are translated with the current definition and a synonym added later needs no new model call; a `catalog` value in a human file is kept as the reviewer wrote it.
 - Prints the review backlog at the end, see [Review](#review).
 
 ## Review
@@ -127,7 +127,7 @@ The arrows from the converted JSON into `build/` and from `build/` into the data
 | Attribute with `catalog` present, also `null` | Kept as written. `null` means the value does not resolve to the catalog, for example a 4.6 µm bead. |
 | `surface` with a `catalog` value | Exact: `Carboxy` is not `3D-Carboxy`. Ambiguous wording is written as `{"raw": "carboxylated", "catalog": null, "family": "Carboxy", "is_3d": null}` and yields both variants as candidates. |
 | `candidate_products`, `candidate_count`, `source` in the file | Ignored, computed at load time. |
-| Empty `populations` with `reviewed_by` filled in | Reviewed: no PolyAn bead mentions. Zero mentions load. |
+| Empty `populations` with `reviewed_by` filled in | Reviewed: no PolyAn mentions of this line. Zero mentions load. |
 | Population `notes` | Stored in `mention.note`. File-level `notes` stay in the file. |
 | `format`, `spectra`, `lifetime` | Stored raw if present, not matched. `spectra` and `lifetime` may be a plain string. |
 
@@ -137,12 +137,12 @@ The arrows from the converted JSON into `build/` and from `build/` into the data
 |---|---|
 | human file without a converted paper of that name | Filename does not match a stem in `docling/<line>_literature/`. |
 | human file broken | Not valid JSON or a population without `page` or `quote`; the error is shown. |
-| nothing found by either extractor | Most likely a miss: papers are added because they use PolyAn beads. |
+| nothing found by either extractor | Most likely a miss: papers are added because they use PolyAn products of their line. |
 | rule found something, model nothing | Suspicious either way. |
 | draft not finished | A human file with empty `reviewed_by`. |
 | not reviewed, model reading in use | The ordinary backlog. |
 
-`make update` and `make check` print the same groups with counts per product line, and the names for the first four. The review app writes a draft when a paper without a file is opened; `make review STEM="<stem>"` does the same from the terminal, finds the line by the stem and refuses if the file already exists. The review app edits one line: the only one, or the one named in `PRODUCT_LINE`. Both take the model reading, the rule reading when the model found nothing, an empty list when neither did.
+`make update` and `make check` print the same groups with counts per product line, and the names for the first four. The review app writes a draft when a paper without a file is opened; `make review STEM="<stem>"` does the same from the terminal, finds the line by the stem and refuses if the file already exists. The review app has one tab per product line (all lines, or the one named in `PRODUCT_LINE`), each with its own backlog; the card fields come from the line's definition. Both take the model reading, the rule reading when the model found nothing, an empty list when neither did.
 
 ## Adding and removing papers
 
@@ -265,12 +265,13 @@ For beads the views have the columns the database had before product lines (`sur
 
 ## The chat tool
 
-`chainlit_tool/panda_db.py` registers one tool per product line through the template's `register_tool` decorator, named `search_<line>_literature` (`search_beads_literature` for beads).
+`chainlit_tool/panda_db.py` registers one tool per product line through the template's `register_tool` decorator, named `search_<line>_literature` (`search_beads_literature`, `search_slides_literature`, `search_plates_literature`).
 
-- The lines are the folders next to the database with a `catalogue.yaml`, read when the chat starts, so the tools exist even before the first `make update`. Each name needs an entry in `tools.enabled` in `panda.yaml`.
+- The lines are the folders next to the database with a `catalogue.yaml`, read when the chat starts, so the tools exist even before the first `make update` or while a line's CSV is still missing; such a tool answers with an error naming the missing CSV and `make update`. Each name needs an entry in `tools.enabled` in `panda.yaml`.
 - Parameters: the line's primary attributes of kind `text` and `diameter` in definition order, each with the catalog values as enum, plus `product_id` and `limit`. The enums are read from the database when the schema is built at chat start; a new value needs a chat restart. Without a database the tool has only `product_id` and `limit` and its call returns an error naming `make update`.
 - Queries with at most one attribute and no `product_id` return a list of papers grouped by DOI and attributes.
-- Queries with a `product_id` or two or more attributes return full detail including quotes and a `confirmed` flag (true when the product number appears in the paper text).
+- Queries with a `product_id` or two or more attributes return full detail including quotes and a `confirmed` flag (true when the product number appears in the paper text). `product_id` is reduced to its digits, so `104 00 201` and `105-12-011` work as printed.
+- Filters match the values a paper states (`<attribute>_catalog`), not values implied by an identified product: a paper that names only `#00695251` (a 3D-Epoxy plate) has no `dimensionality`.
 - The SQL reads the line's view `mention_<line>`.
 - The result table is displayed in the chat's tool step. The tool description instructs the model to summarise rather than repeat it; `tools.descriptions` in `panda.yaml` overrides the built-in description per tool name.
 - The database is opened with `mode=ro`. The default rollback journal is used because WAL mode requires write access to the mount.
@@ -278,7 +279,7 @@ For beads the views have the columns the database had before product lines (`sur
 ## Connection to the template
 
 - `docker-compose.panda.yml` mounts `PANDA_DATA` read-only into the `chainlit` and `ingest` services, mounts `PANDA_DATA/docling` read-write, mounts `chainlit_tool/` as `/app/extra_tools/`, and sets `RAG_CONFIG=extra_tools/panda.yaml` and `PANDA_DB_PATH`.
-- `chainlit_tool/panda.yaml` is the RAG configuration: the data source with `docling_json_dir`, chunking, retrieval settings, enabled tools, starter questions.
+- `chainlit_tool/panda.yaml` is the RAG configuration: one data source per document set with its `docling_json_dir`, chunking, retrieval settings, enabled tools, starter questions.
 - The template's `apps/chainlit/.env` sets `COMPOSE_FILE=docker-compose.yml:../../../tool-panda/docker-compose.panda.yml` and `PANDA_DATA`. Every `docker compose` command then includes the override.
 
 ## Evaluation

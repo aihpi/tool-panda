@@ -107,3 +107,30 @@ def test_extract_all_skips_existing_output_unless_forced(tmp_path, monkeypatch):
     assert ran == ["new"]
     m.extract_all(line, force=True)
     assert ran == ["new", "done", "new"]
+
+
+def test_a_value_ending_in_a_bracket_or_a_sign_is_found(tmp_path):
+    """Slides have `NHS (hydrophilic)`, plates `µClear®`: a word boundary after `)` needs a letter to follow."""
+    from panda_db.extract import _find
+    from tests.conftest import _WIDGETS_YAML
+
+    (tmp_path / "catalogue.yaml").write_text(_WIDGETS_YAML, encoding="utf-8")
+    (tmp_path / "widgets.csv").write_text("ID;Title;Color\n90000001;A;Red (dark)\n90000002;B;Blue®\n90000003;C;Red\n", encoding="utf-8")
+    widgets = Catalog.load(tmp_path / "catalogue.yaml")
+    color = widgets.attributes["color"]
+    assert _find(color, "PolyAn Red (dark) widgets were used", widgets)["catalog"] == "Red (dark)"
+    assert _find(color, "a Blue® widget (PolyAn)", widgets)["catalog"] == "Blue®"
+    assert _find(color, "PolyAn Redwood widgets", widgets) is None, "still whole words"
+
+
+def test_a_number_value_is_not_read_from_a_decimal(tmp_path):
+    """Plates have wells `96`: "r = 0.96" next to PolyAn is no 96-well plate."""
+    from panda_db.extract import _find
+    from tests.conftest import _WIDGETS_YAML
+
+    (tmp_path / "catalogue.yaml").write_text(_WIDGETS_YAML, encoding="utf-8")
+    (tmp_path / "widgets.csv").write_text("ID;Title;Color\n90000001;A;96\n", encoding="utf-8")
+    widgets = Catalog.load(tmp_path / "catalogue.yaml")
+    color = widgets.attributes["color"]
+    assert _find(color, "PolyAn widgets; r = 0.96 between replicates", widgets) is None
+    assert _find(color, "96-well widgets (PolyAn)", widgets)["catalog"] == "96"
