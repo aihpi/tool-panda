@@ -7,4 +7,9 @@ partner_kind:           # public body, SME, research group, start-up, internal
 team: []                # contributors from our team, lead first
 kickoff: open           # open, started, done
 do_not_publish: []      # what the partner does not want published
-blueprints: []          # one entry per blueprint: slug, case, questions, since, until
+blueprints:
+  - slug: rag-tools            # repository aihpi/blueprint-rag-tools
+    case: panda              # the [case] tag in the casebook
+    questions: []       # slugs of the research question pages in the casebook
+    since:              # YYYY-MM-DD
+    until:              # set when the project stops feeding the blueprint
