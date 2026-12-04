@@ -3,6 +3,8 @@
 name: plates
 description: PolyAn makes microplates and PCR strips with functionalized 2D or 3D surfaces for immobilizing biomolecules, for example in ELISA-type assays.
 vendor_words: [PolyAn]
+line_words: [plate, plates, microplate, microplates, platte, platten, mikroplatte, mikroplatten, mikrotiterplatte,
+             mikrotiterplatten]   # generic nouns of the line
 mention_noun: product   # the model prompt's word for one mention; beads keep 'population'
 catalog: PolyAn_Katalog_Microplate-Produkte.csv
 id_column: ID
@@ -21,11 +23,21 @@ attributes:
     description: "Surface chemistry as written, e.g. '3D-NHS' or 'epoxy-functionalized'"
     synonyms:                                          # wordings found next to "PolyAn" in the plate papers
       methyltetrazine: MTZ
+      epoxid: Epoxy                                    # German
+      aldehyd: Aldehyde
+      azid: Azide
   dimensionality:
     kind: text
     column: Surface modification
     pattern: '^([23]D)-'                               # 3D-Epoxy -> 3D; surfaces without a prefix have none
     description: "'2D' or '3D' as written, also as part of a surface name such as '3D-NHS'"
+    synonyms:                                          # German, with the endings a question gives it
+      dreidimensional: 3D
+      dreidimensionale: 3D
+      dreidimensionalen: 3D
+      zweidimensional: 2D
+      zweidimensionale: 2D
+      zweidimensionalen: 2D
   substrate:
     kind: text
     column: Substrate
@@ -44,6 +56,8 @@ attributes:
     description: "Shape of the well bottom as written, e.g. 'flat bottom' or 'C-bottom'"
     synonyms:
       pcr strip tubes: PCR 8-tube strips
+      flachboden: flat bottom                          # German
+      u-boden: U-bottom
   color:
     kind: text
     column: Color

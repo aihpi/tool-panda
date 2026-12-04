@@ -169,7 +169,7 @@ The first start converts every PDF (about 30 seconds per paper) and indexes it (
 docker compose logs -f ingest
 ```
 
-Then open <http://localhost:8000>. The starter questions come from `chainlit_tool/panda.yaml`; "Which papers used streptavidin-coated beads?" calls `search_beads_literature`, "Which papers used PolyAn 3D-Epoxy slides?" `search_slides_literature`.
+Then open <http://localhost:8000>. The starter questions come from `chainlit_tool/panda.yaml`; "Which papers used 3D-Epoxy slides?" calls `find_papers`, "Which PolyAn products did Warmt et al. (2021) use?" `describe_paper`, "How many papers per year used PolyAn slides?" `count_papers`, "What is the PolyAn product 104 00 201?" `lookup_product`.
 
 ## 7. Build the database
 
@@ -179,7 +179,7 @@ In `tool-panda/`, after the conversion in step 6 has finished:
 make update     # uv run --env-file .env python -m panda_db.run_pipeline
 ```
 
-Creates `panda-data/product_literature/product_literature.db`. The chat tool reads it on the next question. After the very first build, restart the chat once (`make down`, `make up`): the search fields and their value lists are read from the database when the chat starts.
+Creates `panda-data/product_literature/product_literature.db`. The chat tool reads it on the next question. After the very first build, restart the chat once (`make down`, `make up`): the `line` choices of the tools are read from the folders next to the database when the chat starts.
 
 ## Files involved
 
@@ -188,11 +188,15 @@ Creates `panda-data/product_literature/product_literature.db`. The chat tool rea
 | `apps/chainlit/.env` | template | `COMPOSE_FILE` and `PANDA_DATA`, the only edit in the template checkout |
 | `docker-compose.panda.yml` | tool-panda | Compose override: mounts the data folder and `chainlit_tool/`, sets `RAG_CONFIG` and `PANDA_DB_PATH` |
 | `chainlit_tool/panda.yaml` | tool-panda | RAG configuration the chat runs with: data source, chunking, enabled tools, starter questions |
-| `chainlit_tool/panda_db.py` | tool-panda | One `search_<line>_literature` tool per product line, loaded by the template from `/app/extra_tools/` |
+| `chainlit_tool/panda_db.py` | tool-panda | The four database tools, loaded by the template from `/app/extra_tools/` |
 | `.env` | tool-panda | `PANDA_DATA` and gateway settings for the pipeline |
 | `panda_db/config.py` | tool-panda | Derives every pipeline path from `PANDA_DATA` |
 
 ## Updating
 
 - Template: `git pull` in `pilotproject-rag-template/`, then `make up` in `apps/chainlit/`. The two `.env` lines are untouched by a pull.
-- tool-panda: `git pull` in `tool-panda/`, then `make up` in the template (the tool folder is mounted, so a restart is enough) and `make setup` here if `pyproject.toml` changed.
+- tool-panda, in `tool-panda/`:
+  1. `git pull`, and `make setup` if `pyproject.toml` changed.
+  2. `make check`. It names every definition in `product_literature/<line>/` that `differs` from `catalogues/<line>.yaml`; copy each of them over, unless the difference is a deliberate local change.
+  3. `make update`. The database takes the definitions from the copies in the data folder.
+  4. `make down` and `make up` in the template (the tool folder is mounted, so a restart is enough).

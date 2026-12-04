@@ -11,6 +11,7 @@ Keys at a glance:
 | Key | Meaning |
 |---|---|
 | `name`, `description`, `vendor_words` | Product line, one sentence about it, the words that mark a vendor mention |
+| `line_words` | The line's generic nouns in English and German, lower case (`slides`, `objektträger`, `platten`); optional, empty when missing. Specific forms such as `coverslip` stay values or synonyms |
 | `mention_noun` | What the model prompt calls one mention; default `population` (beads), `product` for slides and plates |
 | `catalog`, `csv`, `id_column`, `title_column` | The CSV, its dialect when not `;` and `utf-8-sig`, and its two fixed columns |
 | `attributes.<name>.kind` | `text`, `diameter`, `product_number` or `free` |
@@ -35,19 +36,19 @@ A product line (slides, plates, ...) needs no code change. Name it in lower case
 | Papers | `documents/slides_literature/` in the data folder |
 | Definition and CSV | `product_literature/slides/catalogue.yaml` and the CSV it names; the walk-through is in [Extraction](extraction.md#from-the-csv-to-the-definition-file). Version the definition as `catalogues/slides.yaml` in the repository so that `make check` places it in every installation; the line counts once the CSV is next to it. |
 | Chat sources | a `data_sources` entry in `chainlit_tool/panda.yaml` with `path: /panda-data/documents/slides_literature` and `docling_json_dir: /panda-data/docling/slides_literature` |
-| Chat tool | `search_slides_literature` in `tools.enabled` in `panda.yaml`; optionally a description under `tools.descriptions` |
+| Chat tool | none: `find_papers`, `describe_paper`, `count_papers` and `lookup_product` read every line in the database, so the new line is picked up after `make update` and a chat restart |
 | Build | `make update` processes every line; `PRODUCT_LINE=slides make update` restricts the first three steps to one line |
 
 All lines share `product_literature/product_literature.db`, see [How it works](how-it-works.md#database-schema). The review app shows the new line as a tab and builds its cards from the definition.
 
 ### Moving from `bead_db/`
 
-Before product lines, the data folder had `bead_db/` with `panda.db`. `make check`, `make update`, `make db` and `make test` stop when they find it; the first two print these steps. Move it before the next `make up`: the chat registers its tools from `product_literature/<line>/`, and without that folder it stops at start with `tools.enabled: unknown tool 'search_beads_literature'`.
+Before product lines, the data folder had `bead_db/` with `panda.db`. `make check`, `make update`, `make db` and `make test` stop when they find it; the first two print these steps. Move it before the next `make up`: the tools read the lines from `product_literature/<line>/`.
 
 1. Back up `bead_db/`.
 2. Move `bead_db/catalogue.yaml`, the product CSV, `build/` and `human_extracted/` to `product_literature/beads/`.
 3. `make update` builds `product_literature/product_literature.db`. No paper is extracted again.
-4. Restart the chat (`make down`, `make up` in the template): the tool is now `search_beads_literature` and reads the new database.
+4. Restart the chat (`make down`, `make up` in the template): the tools read the new database.
 
 `bead_db/` with the old `panda.db` is no longer read and can be removed once the new database is checked.
 

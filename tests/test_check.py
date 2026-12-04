@@ -61,3 +61,18 @@ def test_check_stops_when_the_data_folder_itself_is_missing(tmp_path, monkeypatc
     with pytest.raises(SystemExit):
         check.main()
     assert not (tmp_path / "panda-dat").exists()
+
+
+def test_check_names_a_definition_that_differs_from_the_repository_copy(tmp_path, monkeypatch, capsys):
+    _point_at(monkeypatch, tmp_path)
+    check.main()
+    capsys.readouterr()
+    assert "differs" not in (check.main(), capsys.readouterr().out)[1]
+
+    live = tmp_path / "product_literature" / "slides" / "catalogue.yaml"
+    live.write_text(live.read_text(encoding="utf-8") + "# local change\n", encoding="utf-8")
+    check.main()
+    out = capsys.readouterr().out
+    assert "  differs  product_literature/slides/catalogue.yaml  the repository copy is newer or changed; " \
+           "copy catalogues/slides.yaml over it unless the difference is a deliberate local change" in out
+    assert "differs  product_literature/beads" not in out

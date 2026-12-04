@@ -93,8 +93,10 @@ class Catalog:
     """The products, their vocabularies per attribute, and the definition."""
 
     def __init__(self, name: str, description: str, vendor_words: tuple[str, ...],
-                 attributes: dict[str, Attribute], products: tuple[Product, ...], mention_noun: str) -> None:
+                 attributes: dict[str, Attribute], products: tuple[Product, ...], mention_noun: str,
+                 line_words: tuple[str, ...] = ()) -> None:
         self.name, self.description, self.vendor_words = name, description, vendor_words
+        self.line_words = line_words  # the line's generic nouns, lower case: beads, objektträger, platten
         self.mention_noun = mention_noun  # what the model prompt calls one mention: a bead population, a slide product
         self.attributes = attributes
         self.products = products
@@ -161,8 +163,14 @@ class Catalog:
             )
             for row in rows
         )
+        words = spec.get("line_words") or []
+        if not isinstance(words, list) or not all(isinstance(w, str) and w.strip() for w in words):
+            raise ValueError(f"{path.name}: line_words must be a list of words")  # an empty word matches anywhere
+        words = [w.lower() for w in words]
+        if twice := sorted({w for w in words if words.count(w) > 1}):
+            raise ValueError(f"{path.name}: line_words has {', '.join(twice)} twice (case does not count)")
         return cls(spec["name"], spec.get("description", ""), tuple(spec.get("vendor_words") or ()), attributes, products,
-                   str(spec.get("mention_noun") or "population"))
+                   str(spec.get("mention_noun") or "population"), tuple(words))
 
     @property
     def primary(self) -> list[Attribute]:

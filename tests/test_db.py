@@ -150,3 +150,30 @@ def test_the_scorecard_reads_the_model_with_the_current_definition(two_lines):
     (beads.llm_extracted_dir / f"{two_lines.bead_paper}.json").write_text(
         _json.dumps({"document": two_lines.bead_paper, "populations": [stale]}), encoding="utf-8")
     assert compare._model_readings(beads)[two_lines.bead_paper][0]["surface"]["catalog"] == "Streptavidin"
+
+
+def _beads_definition(tmp_path) -> sqlite3.Connection:
+    """The beads definition loaded from the repository copy, so the data folder's copy does not matter."""
+    from panda_db.db import _DDL, _load_definition
+    from tests.test_catalog import _live
+
+    conn = sqlite3.connect(":memory:")
+    for statement in _DDL.split(";"):
+        if statement.strip():
+            conn.execute(statement)
+    _load_definition(conn, "beads", _live("beads", tmp_path))
+    return conn
+
+
+def test_synonyms_prefixes_and_line_words_are_stored(tmp_path):
+    conn = _beads_definition(tmp_path)
+    assert conn.execute("SELECT value FROM synonym WHERE product_line='beads' AND attribute='surface' AND wording='sav'").fetchone() == ("Streptavidin",)
+    assert conn.execute("SELECT strip_prefix, variant_prefix FROM attribute WHERE product_line='beads' AND name='dye'").fetchone() == ("PolyAn ", None)
+    assert conn.execute("SELECT variant_prefix FROM attribute WHERE product_line='beads' AND name='surface'").fetchone() == ("3D-",)
+    assert ("perlen",) in conn.execute("SELECT word FROM line_word WHERE product_line='beads'").fetchall()
+
+
+def test_vendor_words_are_stored(tmp_path):
+    """The chat ignores them in a question: "PolyAn beads" is the whole bead line."""
+    conn = _beads_definition(tmp_path)
+    assert conn.execute("SELECT word FROM vendor_word WHERE product_line='beads'").fetchall() == [("polyan",)]

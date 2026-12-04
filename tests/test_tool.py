@@ -58,86 +58,6 @@ def db_path(tmp_path_factory):
     return root / "product_literature.db"
 
 
-@pytest.fixture
-def two_lines_db(two_lines):
-    path = two_lines.data / "product_literature" / "product_literature.db"
-    create([ProductLine(name, data=two_lines.data) for name in ("beads", "widgets")], path)
-    return path
-
-
-def test_a_tool_per_line_folder_without_a_database(two_lines, monkeypatch):
-    registry, _ = _load_tool(two_lines.data / "product_literature" / "product_literature.db")  # not built yet
-    assert {"search_beads_literature", "search_widgets_literature"} <= set(registry)
-    props = _schema(registry, "search_beads_literature")["function"]["parameters"]["properties"]
-    assert list(props) == ["product_id", "limit"], "without a database: no attribute fields, no error"
-    assert "error" in _run(registry, "search_beads_literature", {})
-
-
-def test_a_folder_name_unusable_in_sql_gets_no_tool(two_lines):
-    (two_lines.data / "product_literature" / "Bad-Name").mkdir()
-    (two_lines.data / "product_literature" / "Bad-Name" / "catalogue.yaml").write_text("name: x\n")
-    registry, _ = _load_tool(two_lines.data / "product_literature" / "product_literature.db")
-    assert not any("Bad" in name for name in registry)
-
-
-def test_schema_has_todays_parameters_and_enums(db_path):
-    registry, _ = _load_tool(db_path)
-    fn = _schema(registry, "search_beads_literature")["function"]
-    props = fn["parameters"]["properties"]
-    assert fn["name"] == "search_beads_literature"
-    assert list(props) == ["diameter", "dye", "surface", "product_id", "limit"]
-    assert "Streptavidin" in props["surface"]["enum"] and "enum" not in props["product_id"]
-    conn = connect(db_path)
-    for col in ("surface", "diameter", "dye"):
-        expected = sorted(r[0] for r in conn.execute(f"SELECT DISTINCT {col} FROM product_beads WHERE {col} IS NOT NULL"))
-        assert props[col]["enum"] == expected and len(expected) > 5
-    assert "8-digit" in props["product_id"]["description"]
-
-
-def test_lines_do_not_see_each_others_mentions(two_lines_db):
-    registry, _ = _load_tool(two_lines_db)
-    rows = _run(registry, "search_widgets_literature", {})["results"]
-    assert rows and all("color" in r and "surface" not in r for r in rows)
-    assert _run(registry, "search_widgets_literature", {"color": "red"})["count"] == 1
-    assert _run(registry, "search_beads_literature", {"surface": "Streptavidin"})["count"] == 1
-
-
-def test_confirmed_means_the_paper_printed_the_number(db_path, tmp_path):
-    """A product number PolyAn supplied (raw null) must not count as confirmed."""
-    path = tmp_path / "product_literature" / "product_literature.db"
-    shutil.copytree(db_path.parent, path.parent)
-    conn = connect(path)
-    paper_ids = [r[0] for r in conn.execute("SELECT id FROM paper ORDER BY id LIMIT 2")]
-    product_id = conn.execute("SELECT id FROM product LIMIT 1").fetchone()[0]
-    for paper_id, raw, quote in ((paper_ids[0], product_id, "printed"), (paper_ids[1], None, "supplied")):
-        cur = conn.execute("INSERT INTO mention (paper_id, product_line, vendor, candidate_count, source) "
-                           "VALUES (?, 'beads', 'PolyAn', 1, 'human')", (paper_id,))
-        conn.execute("INSERT INTO mention_value VALUES (?, 'product_number', ?, ?)", (cur.lastrowid, raw, product_id))
-        conn.execute("INSERT INTO evidence (mention_id, source_file, page, quote) VALUES (?, 'test', 1, ?)",
-                     (cur.lastrowid, quote))
-        conn.execute("INSERT INTO mention_product VALUES (?, ?)", (cur.lastrowid, product_id))
-    conn.commit()
-    registry, _ = _load_tool(path)
-    rows = _run(registry, "search_beads_literature", {"product_id": product_id})["results"]
-    by_quote = {r["quote"]: r["confirmed"] for r in rows}
-    assert by_quote["printed"] is True and by_quote["supplied"] is False
-
-
-def test_filters_ignore_case(db_path):
-    registry, _ = _load_tool(db_path)
-    exact = _run(registry, "search_beads_literature", {"surface": "Streptavidin"})
-    lower = _run(registry, "search_beads_literature", {"surface": "streptavidin"})
-    assert exact["results"] and exact["results"] == lower["results"]
-
-
-def test_narrow_queries_return_quotes(db_path):
-    registry, _ = _load_tool(db_path)
-    broad = _run(registry, "search_beads_literature", {"surface": "Streptavidin"})
-    narrow = _run(registry, "search_beads_literature", {"surface": "Streptavidin", "diameter": "6.5 µm"})
-    assert broad["mode"] == "discovery" and "quote" not in broad["results"][0]
-    assert narrow["mode"] == "verification" and all("quote" in r for r in narrow["results"])
-
-
 def test_the_database_is_opened_read_only(db_path):
     registry, module = _load_tool(db_path)
     with pytest.raises(sqlite3.OperationalError):
@@ -153,45 +73,669 @@ def test_every_service_that_loads_the_tool_knows_the_database():
     assert set(paths.values()) == {"/panda-data/product_literature/product_literature.db"}, paths
 
 
-def test_a_line_missing_from_the_database_answers_with_make_update(two_lines):
-    path = two_lines.data / "product_literature" / "product_literature.db"
-    create([ProductLine("beads", data=two_lines.data)], path)
-    registry, _ = _load_tool(path)
-    assert "make update" in _run(registry, "search_widgets_literature", {})["error"]
+# ---------------------------------------------------------------------------
+# Understanding the question
+# ---------------------------------------------------------------------------
+
+_THREE = ("beads", "slides", "plates")
 
 
-def test_a_field_without_values_gets_no_empty_enum(two_lines):
-    (two_lines.data / "product_literature" / "widgets" / "widgets.csv").write_text(
-        "ID;Title;Color\n90000001;Red widget;\n90000002;Blue widget;\n", encoding="utf-8")
-    path = two_lines.data / "product_literature" / "product_literature.db"
-    create([ProductLine(name, data=two_lines.data) for name in ("beads", "widgets")], path)
-    registry, _ = _load_tool(path)
-    props = _schema(registry, "search_widgets_literature")["function"]["parameters"]["properties"]
-    assert "color" in props and "enum" not in props["color"]
+@pytest.fixture(scope="module")
+def three_lines_db(tmp_path_factory):
+    """beads, slides and plates of the live data folder with the repository definitions, built once.
+    The data folder's definitions may predate line words, so the repository copies are used."""
+    if not all(ProductLine(n).folder.is_dir() for n in _THREE):
+        pytest.skip("needs product_literature/slides and plates in the data folder")
+    data = tmp_path_factory.mktemp("three")
+    for name in _THREE:
+        live, line = ProductLine(name), ProductLine(name, data=data)
+        line.folder.mkdir(parents=True)
+        shutil.copy(config.REPO_ROOT / "catalogues" / f"{name}.yaml", line.definition)
+        for csv in live.folder.glob("*.csv"):
+            shutil.copy(csv, line.folder)
+        for folder in (live.build_dir, live.human_extracted_dir):
+            if folder.is_dir():
+                shutil.copytree(folder, line.folder / folder.name)
+    path = data / "product_literature" / "product_literature.db"
+    create([ProductLine(n, data=data) for n in _THREE], path)
+    return path
 
 
-def test_property_names_that_are_sql_keywords(two_lines):
-    definition = two_lines.data / "product_literature" / "widgets" / "catalogue.yaml"
-    definition.write_text(definition.read_text(encoding="utf-8").replace("  color:\n", "  group:\n"), encoding="utf-8")
-    path = two_lines.data / "product_literature" / "product_literature.db"
-    create([ProductLine(name, data=two_lines.data) for name in ("beads", "widgets")], path)
-    registry, _ = _load_tool(path)
-    props = _schema(registry, "search_widgets_literature")["function"]["parameters"]["properties"]
-    assert props["group"]["enum"] == ["Blue", "Green", "Red"]
-    assert "error" not in _run(registry, "search_widgets_literature", {"group": "Red"})
+@pytest.fixture(scope="module")
+def understand(three_lines_db):
+    _, tool = _load_tool(three_lines_db)
+    conn = tool._connect(str(three_lines_db))
+    try:
+        defs = tool._definitions(conn)
+    finally:
+        conn.close()
+    return lambda text, line=None: tool._understand(defs, text, line)
 
 
-def test_a_product_id_written_with_spaces_or_dashes_finds_the_same_papers(db_path):
-    """Slide and plate catalogues print `104 00 201`; the database keeps the digits."""
-    registry, _ = _load_tool(db_path)
-    pid = connect(db_path).execute("SELECT product_id FROM mention_product LIMIT 1").fetchone()[0]
-    plain = _run(registry, "search_beads_literature", {"product_id": pid})
-    for written in (f"{pid[:3]} {pid[3:5]} {pid[5:]}", f"{pid[:3]}-{pid[3:5]}-{pid[5:]}"):
-        assert _run(registry, "search_beads_literature", {"product_id": written})["results"] == plain["results"]
-    assert plain["count"] > 0
+_BOTH = {"surface": ["Epoxy", "NHS"]}
 
 
-def test_a_product_id_without_digits_is_refused_not_ignored(db_path):
-    """"Epoxy" as a product number must not turn into an unfiltered search over the whole line."""
-    registry, _ = _load_tool(db_path)
-    assert "error" in _run(registry, "search_beads_literature", {"product_id": "Epoxy"})
+@pytest.mark.parametrize("text, line, lines", [
+    ("3D-Epoxy slides", None, {"slides": {"surface": ["Epoxy"], "dimensionality": ["3D"]}}),
+    ("PolyAn-Deckgläser", None, {"slides": {"format": ["Coverslip"]}}),
+    ("Streptavidin-beschichtete Beads", None, {"beads": {"surface": ["Streptavidin"]}}),
+    ("NHS-Mikroplatten", None, {"plates": {"surface": ["NHS"]}}),
+    ("PolyAn Red4 6,5 µm", None, {"beads": {"dye": ["PolyAn Red4"], "diameter": ["6.5 µm"]}}),
+    ("500nm beads", None, {"beads": {"diameter": ["475-525 nm"]}}),  # inside 451-500 too; the closest midpoint wins, as in extract
+    ("PS plate", None, {"plates": {"substrate": ["PS plate"]}}),  # longer than the line word "plate" in it
+    ("3D-Carboxy beads", None, {"beads": {"surface": ["3D-Carboxy"]}}),  # "Carboxy" inside it is no second value
+    ("dreidimensionale Epoxy-Slides", None, {"slides": {"surface": ["Epoxy"], "dimensionality": ["3D"]}}),
+    ("zweidimensionale NHS-Mikrotiterplatten", None, {"plates": {"dimensionality": ["2D"], "surface": ["NHS"]}}),
+    ("NHS-Objektträgern", None, {"slides": {"surface": ["NHS"]}}),
+    ("PolyAn-Deckgläschen", None, {"slides": {"format": ["Coverslip"]}}),
+    ("NHS", None, {"slides": {"surface": ["NHS"]}, "plates": {"surface": ["NHS"]}}),  # a value of two lines: both
+    ("Epoxy and NHS slides", None, {"slides": _BOTH}),  # every value of an attribute counts
+    ("Epoxy, NHS", None, {"slides": _BOTH, "plates": _BOTH}),
+    ("Epoxid oder Epoxy slides", None, {"slides": {"surface": ["Epoxy"]}}),  # each value once
+    ("6 µm und 10 µm beads", None, {"beads": {"diameter": ["6 µm", "10 µm"]}}),
+    ("Mikroplatten", None, {"plates": {}}),  # a line word selects its line and never sets a property
+    ("Mikrotiterplatte", None, {"plates": {}}),
+    ("slides", None, {"slides": {}}),
+    ("glass slides", None, {"slides": {}}),
+    ("microparticles", None, {"beads": {}}),
+    ("NHS", "plates", {"plates": {"surface": ["NHS"]}}),  # the line argument restricts
+    (None, "plates", {"plates": {}}),
+    (None, None, {n: {} for n in _THREE}),  # no description: every line
+    ("Epoxy beads", None, {"beads": {}}),
+    ("Mikroskopie", None, {}),
+    ("Mikroskopie beads", None, {"beads": {}}),  # the line argument names its line like a line word
+    ("Mikroskopie", "beads", {"beads": {}}),
+])
+def test_everyday_wording_is_understood(understand, text, line, lines):
+    assert understand(text, line)["lines"] == lines
+
+
+@pytest.mark.parametrize("text, line, key, expected", [
+    ("Epoxy and NHS slides", None, "not_understood", ["and"]),
+    ("Mikroplatten", None, "line_only", ["plates"]),
+    ("Epoxy beads", None, "not_understood", ["Epoxy"]),
+    ("Epoxy beads", None, "elsewhere", {"Epoxy": ["plates", "slides"]}),
+    ("PolyAn beads", None, "elsewhere", {}),  # a vendor word names nothing
+    ("Mikroskopie beads", None, "elsewhere", {}),  # a word no line knows stays only in not_understood
+    ("Mikroskopie", None, "not_understood", ["Mikroskopie"]),
+    ("Streptavidin-beschichtete Beads", None, "not_understood", ["beschichtete"]),
+    ("Streptavidin beads 100 µm", None, "not_understood", ["100 µm"]),  # a size the catalogue lacks, as written
+    ("Mikroskopie beads", None, "not_understood", ["Mikroskopie"]),
+    ("Mikroskopie", "beads", "not_understood", ["Mikroskopie"]),
+    ("Mikroskopie beads", None, "line_only", ["beads"]),
+    ("Mikroskopie", "beads", "line_only", ["beads"]),
+])
+def test_what_names_nothing_is_reported(understand, text, line, key, expected):
+    assert understand(text, line)[key] == expected
+
+
+def test_the_tool_and_the_extractor_agree(three_lines_db, understand):
+    from panda_db import extract
+
+    data, compared = three_lines_db.parent.parent, 0
+    catalogs = {name: ProductLine(name, data=data).catalog for name in _THREE}
+    # A wording that is a line word differs on purpose: the question "slides" selects the line, sets no format.
+    line_words = {w for c in catalogs.values() for w in c.line_words}
+    for name, catalog in catalogs.items():
+        for attr in catalog.attributes.values():
+            if attr.kind not in ("text", "diameter"):
+                continue
+            for wording in {*catalog.values(attr.name), *attr.synonyms}:
+                if wording.lower() in line_words:
+                    continue
+                expected = (extract._find(attr, wording, catalog) or {}).get("catalog")
+                found = understand(wording, name)["lines"].get(name, {}).get(attr.name) or [None]
+                assert found[0] == expected, (name, attr.name, wording)  # the extractor returns one value
+                compared += 1
+    assert compared > 100
+
+
+# ---------------------------------------------------------------------------
+# find_papers
+# ---------------------------------------------------------------------------
+
+def _find(db, **args) -> dict:
+    registry, _ = _load_tool(db)
+    return _run(registry, "find_papers", args)
+
+
+def _rows(found, tier=None) -> list[dict]:
+    return [r for name, rows in found["tiers"].items() if tier in (None, name) for r in rows]
+
+
+def _papers(found, tier=None) -> set[str]:
+    return {r["paper"] for r in _rows(found, tier)}
+
+
+def _stored_as(db, line, attribute, value) -> set[str]:
+    """Papers with a mention whose stored catalogue value is `value`, labelled as the tool labels them."""
+    return {" ".join(str(x) for x in (a, y) if x) or t for a, y, t in connect(db).execute(
+        "SELECT p.first_author, p.year, p.title FROM paper p JOIN mention m ON m.paper_id = p.id "
+        "JOIN mention_value v ON v.mention_id = m.id WHERE m.product_line = ? AND v.attribute = ? AND v.catalog = ?",
+        (line, attribute, value))}
+
+
+def test_find_papers_routes_full_text_to_search(three_lines_db):
+    registry, _ = _load_tool(three_lines_db)
+    description = _schema(registry, "find_papers")["function"]["description"]
+    assert "rag_retrieve" in description and "document" in description
+
+
+def test_3d_epoxy_slides_finds_all_fourteen(three_lines_db):
+    found = _find(three_lines_db, product="3D-Epoxy slides")
+    assert found["understood"] == {"slides": {"surface": ["Epoxy"], "dimensionality": ["3D"]}}
+    assert {"Gerdtsson 2016", "Osman 2025"} <= _papers(found, "stated")
+    assert found["totals"]["stated"] + found["totals"]["from_product"] == 14, "tiers 1 and 2 are the papers that used it"
+    assert all(r["matched"] == {"surface": "Epoxy"} and r["not_stated"] == ["dimensionality"]
+               for r in _rows(found, "partly")), "Epoxy slides without a stated dimensionality are possible, not used"
+    assert {r["line"] for r in _rows(found)} == {"slides"}
+
+
+def test_a_product_number_separates_printed_from_possible(three_lines_db):
+    found = _find(three_lines_db, product_number="104 00 201")
+    printed, possible = _papers(found, "printed"), _rows(found, "possible")
+    assert printed == {"Osman 2025", "Warmt 2021"}
+    assert all(r["number_printed"] for r in _rows(found, "printed"))
+    assert not printed & {r["paper"] for r in possible}
+    assert len(possible) == 32 == found["totals"]["possible"]
+    sizes = [r["candidate_count"] for r in possible]
+    assert sizes == sorted(sizes) and not any(r["number_printed"] for r in possible)
+
+
+def test_a_product_number_of_another_line_is_refused(three_lines_db):
+    found = _find(three_lines_db, product_number="104 00 201", line="beads")
+    assert "slides" in found["error"] and "tiers" not in found
+
+
+def test_streptavidin_beads_stay_in_beads(three_lines_db):
+    found = _find(three_lines_db, product="Streptavidin beads")
+    assert list(found["understood"]) == ["beads"]
+    assert found["totals"]["stated"] == 19
+    assert {r["line"] for r in _rows(found)} == {"beads"}
+
+
+def test_mtz_is_only_roy(three_lines_db):
+    found = _find(three_lines_db, product="MTZ")
+    assert _papers(found) == {"Roy 2026"}
+
+
+def test_nothing_understood_returns_no_papers(three_lines_db):
+    found = _find(three_lines_db, product="Mikroskopie")
+    assert "error" in found and "tiers" not in found
+    assert found["not_understood"] == ["Mikroskopie"] and "topic" in found["error"]
+    assert all(0 < len(values) <= 3 for attrs in found["attributes"].values() for values in attrs.values())
+    assert "surface" in found["attributes"]["slides"]
+
+
+def test_unknown_words_without_a_property_never_give_the_whole_line(three_lines_db):
+    for found, line in ((_find(three_lines_db, product="Mikroskopie", line="slides"), "slides"),
+                        (_find(three_lines_db, product="Mikroskopie beads"), "beads")):
+        assert "Mikroskopie" in found["error"] and "topic" in found["error"] and "tiers" not in found
+        assert list(found["attributes"]) == [line], "the searched line's properties"
+
+
+def test_a_property_with_unknown_words_still_finds_papers(three_lines_db):
+    found = _find(three_lines_db, product="Streptavidin Mikroskopie beads")
+    assert "error" not in found and found["not_understood"] == ["Mikroskopie"]
+    assert found["totals"]["stated"] == 19
+    assert "Not used as a filter: Mikroskopie." in found["note"]
+    assert "Not used as a filter" not in _find(three_lines_db, product="Streptavidin beads")["note"]
+
+
+@pytest.mark.parametrize("tool, args", [("find_papers", {}), ("count_papers", {"group_by": "year"}),
+                                        ("lookup_product", {})])
+def test_a_size_the_catalogue_lacks_is_named_as_not_used(three_lines_db, tool, args):
+    registry, _ = _load_tool(three_lines_db)
+    found = _run(registry, tool, {**args, "product": "Streptavidin beads 100 µm"})
+    assert found["not_understood"] == ["100 µm"] and "Not used as a filter: 100 µm." in found["note"]
+
+
+def test_a_named_line_without_a_property_next_to_one_with_values_is_refused(three_lines_db):
+    for found in (_find(three_lines_db, product="NHS slides and beads"),
+                  _count(three_lines_db, group_by="line", product="NHS beads and slides")):
+        assert "beads: no property understood" in found["error"] and "tiers" not in found and "counts" not in found
+    assert "error" not in _find(three_lines_db, product="Streptavidin beads and slides")
+    assert _find(three_lines_db, product="slides and beads")["error"].startswith("not understood: and"), "Task 4 ruling"
+
+
+def test_dreidimensional_is_3d(three_lines_db):
+    assert _find(three_lines_db, product="dreidimensionale Epoxy-Slides")["totals"] == \
+        _find(three_lines_db, product="3D-Epoxy slides")["totals"]
+
+
+@pytest.mark.parametrize("args, ok", [
+    ({"product": "NHS", "year_from": ""}, True), ({"product": "NHS", "year_to": "", "page": ""}, True),
+    ({"product": "NHS", "year_from": "seit 2020"}, False), ({"product": "NHS", "page": "zwei"}, False),
+    ({"product": ["NHS", "Epoxy"]}, False), ({"product": "NHS", "line": ["slides"]}, False)])
+def test_bad_arguments_never_crash_a_turn(three_lines_db, args, ok):
+    found = _find(three_lines_db, **args)
+    assert ("error" not in found) == ok
+    if ok:
+        assert found["totals"] == _find(three_lines_db, product="NHS")["totals"], "an empty string is no filter"
+
+
+def test_a_word_of_another_line_is_refused(three_lines_db):
+    found = _find(three_lines_db, product="Epoxy beads")
+    assert "Epoxy" in found["error"] and "slides" in found["error"] and "tiers" not in found
+
+
+def test_vendor_words_name_nothing_and_never_block(three_lines_db):
+    found = _find(three_lines_db, product="PolyAn beads")
+    assert "error" not in found and found["not_understood"] == []
+    assert found["understood"] == {"beads": {}} and found["totals"]["stated"] == 78, "the whole bead line"
+    found = _find(three_lines_db, product="PolyAn-Deckgläser")
+    assert found["understood"] == {"slides": {"format": ["Coverslip"]}} and found["not_understood"] == []
+
+
+def test_a_line_word_alone_means_the_whole_line(three_lines_db):
+    found = _find(three_lines_db, product="Mikroplatten")
+    assert found["understood"] == {"plates": {}} and found["totals"]["stated"] == 5
+
+
+def test_an_unknown_line_is_refused(three_lines_db):
+    found = _find(three_lines_db, product="NHS", line="widgets")
+    assert all(name in found["error"] for name in _THREE) and "tiers" not in found
+
+
+def test_unknown_product_number_is_named(three_lines_db):
+    found = _find(three_lines_db, product_number="106 12 345")
+    assert "106 12 345" in found["error"] and "tiers" not in found
+
+
+def test_values_of_two_lines_are_reported_per_line(three_lines_db):
+    found = _find(three_lines_db, product="NHS")
+    assert set(found["understood"]) == {"slides", "plates"}
+    assert {r["line"] for r in _rows(found)} == {"slides", "plates"}
+    both = _find(three_lines_db, product="NHS slides and plates")
+    assert set(both["understood"]) == {"slides", "plates"} and _papers(both) == _papers(found)
+
+
+def test_carboxy_beads_include_3d_carboxy(three_lines_db):
+    found = _find(three_lines_db, product="Carboxy beads")
+    stated = _papers(found, "stated")
+    assert _stored_as(three_lines_db, "beads", "surface", "3D-Carboxy") <= stated
+    assert _stored_as(three_lines_db, "beads", "surface", "Carboxy") <= stated
+
+
+def test_3d_carboxy_puts_undecided_mentions_in_partly(three_lines_db):
+    found = _find(three_lines_db, product="3D-Carboxy beads")
+    three_d = _stored_as(three_lines_db, "beads", "surface", "3D-Carboxy")
+    assert three_d <= _papers(found, "stated")
+    partly = _rows(found, "partly")
+    assert partly and _papers(found, "partly") <= _stored_as(three_lines_db, "beads", "surface", "Carboxy") - three_d
+    assert all(r["matched"] == {"surface": "Carboxy"} and r["not_stated"] for r in partly)
+    assert "Atiyas 2025" in _papers(found, "from_product"), "prints 105-12-011, a 3D-Carboxy product"
+    assert all(r["matched"] == {"surface": "3D-Carboxy"} and r["not_stated"] == ["surface"]
+               for r in _rows(found, "from_product")), "from_product shows the product's value"
+
+
+def test_a_large_result_pages_without_quotes(three_lines_db):
+    first, second = _find(three_lines_db), _find(three_lines_db, page=2)
+    total = sum(first["totals"].values())
+    assert total > 50 and first["pages"] == -(-total // 50) >= 2
+    assert len(_rows(first)) == 50 and not _papers(first) & _papers(second)
+    assert not any("quote" in r or "page" in r for r in _rows(first))
+
+
+def test_a_small_result_has_quotes(three_lines_db):
+    rows = _rows(_find(three_lines_db, product="MTZ"))
+    assert rows and all(r["quote"] and r["page"] for r in rows)
+
+
+def test_a_page_past_the_last_says_so(three_lines_db):
+    found = _find(three_lines_db, product="MTZ", page=9)
+    assert not _rows(found) and "Page 9 of 1" in found["note"]
+
+
+def test_a_cut_topic_hint_says_how_many_files_there_are(three_lines_db):
+    import re
+
+    cut = re.search(r"the first 20 of (\d+) files", _find(three_lines_db, topic="ELISA")["topic_hint"])
+    assert cut and int(cut.group(1)) > 20
+    assert "first 20" not in _find(three_lines_db, topic="ELISA", product="plates")["topic_hint"]
+
+
+def test_years_filter_and_order_newest_first(three_lines_db):
+    rows = _rows(_find(three_lines_db, year_from=2025))
+    years = [int(r["paper"].split()[-1]) for r in rows]
+    assert years and min(years) >= 2025 and years == sorted(years, reverse=True) and years[0] == 2026
+    assert {int(r["paper"].split()[-1]) for r in _rows(_find(three_lines_db, year_to=2016))} <= set(range(2016 + 1))
+
+
+def test_rows_carry_the_index_file_name(three_lines_db):
+    rows = _rows(_find(three_lines_db, product="slides"))
+    assert rows and all(r["file"].endswith(".pdf") for r in rows)
+
+
+def test_topic_becomes_a_search_hint(three_lines_db):
+    found = _find(three_lines_db, topic="ELISA", product="plates")
+    assert "'ELISA'" in found["topic_hint"] and "Tuncay_2022_FreeRadBiolMed.pdf" in found["topic_hint"]
+    assert found["totals"]["stated"] == 5, "the topic never filters"
+
+
+# ---------------------------------------------------------------------------
+# describe_paper
+# ---------------------------------------------------------------------------
+
+def _describe(db, paper) -> dict:
+    registry, _ = _load_tool(db)
+    return _run(registry, "describe_paper", {"paper": paper})
+
+
+def test_describe_warmt_2021(three_lines_db):
+    found = _describe(three_lines_db, "Warmt et al. (2021)")
+    assert found["matches"] == 1 and "candidates" not in found
+    paper = found["paper"]
+    assert paper["year"] == 2021 and paper["file"].endswith(".pdf") and paper["doi"]
+    slides = [m for m in paper["mentions"] if m["number_printed"] and m["line"] == "slides"]
+    assert slides, "the slides mention with the printed product number"
+    m = slides[0]
+    assert m["values"]["product_number"][0]["raw"] == "104 00 201"
+    assert m["values"]["surface"][0]["catalog"] == "Epoxy" and m["values"]["dimensionality"][0]["catalog"] == "3D"
+    assert m["source"] and m["page"] and m["quote"] and "candidate_count" in m
+
+
+def test_an_ambiguous_reference_lists_candidates(three_lines_db):
+    found = _describe(three_lines_db, "Warmt")
+    assert "paper" not in found and found["matches"] == len(found["candidates"]) >= 3
+    assert {"Warmt 2021", "Warmt 2022", "Warmt 2023"} <= {c["paper"] for c in found["candidates"]}
+    assert all(c["file"] is None or c["file"].endswith(".pdf") for c in found["candidates"])
+
+
+def test_a_doi_finds_the_paper(three_lines_db):
+    doi = connect(three_lines_db).execute(
+        "SELECT doi FROM paper WHERE first_author = 'Warmt' AND year = 2021 AND doi IS NOT NULL").fetchone()[0]
+    for written in (doi, doi.upper(), f"https://doi.org/{doi}"):
+        found = _describe(three_lines_db, written)
+        assert found["matches"] == 1 and found["paper"]["doi"] == doi and found["paper"]["year"] == 2021
+
+
+@pytest.mark.parametrize("written, author, year", [
+    ("Di Natale 2024", "Di Natale", 2024), ("Murali Mahadevan 2026", "Murali Mahadevan", 2026),
+    ("Leviatan Ben-Arye", "Leviatan Ben-Arye", 2017), ("Kleine-Brüggeney 2021", "Kleine\u2010Brüggeney", 2021),
+    ("Röckendorf 2024", "Röckendorf", 2024), ("Rockendorf 2024", "Röckendorf", 2024),
+    ("Roeckendorf 2024", "Röckendorf", 2024), ("das Paper von Warmt 2021", "Warmt", 2021)])
+def test_describe_finds_the_first_author_however_written(three_lines_db, written, author, year):
+    doi = connect(three_lines_db).execute(
+        "SELECT doi FROM paper WHERE first_author = ? AND year = ?", (author, year)).fetchone()[0]
+    found = _describe(three_lines_db, written)
+    assert found["matches"] == 1 and found["paper"]["doi"] == doi
+
+
+def test_a_value_without_catalogue_match_shows_as_written_in_the_step(three_lines_db):
+    step = _step(three_lines_db, "describe_paper", paper="Abdukhakimova 2021")
+    assert "dye: Red 550" in step and "None" not in step
+
+
+def test_an_unknown_paper_says_so(three_lines_db):
+    found = _describe(three_lines_db, "Nobody 1999")
+    assert found["matches"] == 0 and found["message"] and "paper" not in found and "candidates" not in found
+
+
+def test_a_year_nobody_has_gives_candidates_not_the_wrong_paper(three_lines_db):
+    found = _describe(three_lines_db, "Warmt 2019")
+    assert "paper" not in found and "2019" in found["message"]
+    assert {"Warmt 2021", "Warmt 2022", "Warmt 2023"} <= {c["paper"] for c in found["candidates"]}
+
+
+def test_title_words_tell_apart_papers_of_one_author_and_year(three_lines_db, tmp_path):
+    db = tmp_path / "twins.db"
+    shutil.copy(three_lines_db, db)
+    with sqlite3.connect(db) as conn:
+        conn.execute("INSERT INTO paper (doi, title, year, first_author) "
+                     "SELECT '10.0/zebra', 'Zebra striping of beads', year, first_author FROM paper "
+                     "WHERE first_author = 'Warmt' AND year = 2021")
+    both = _describe(db, "Warmt 2021")
+    assert "paper" not in both and both["matches"] == 2 and "title words" in both["message"]
+    assert _describe(db, "Warmt 2021 zebra")["paper"]["title"] == "Zebra striping of beads"
+    assert _describe(db, "Warmt zebra")["paper"]["title"] == "Zebra striping of beads"
+
+
+# ---------------------------------------------------------------------------
+# count_papers and lookup_product
+# ---------------------------------------------------------------------------
+
+def _count(db, **args) -> dict:
+    registry, _ = _load_tool(db)
+    return _run(registry, "count_papers", args)
+
+
+def _lookup(db, **args) -> dict:
+    registry, _ = _load_tool(db)
+    return _run(registry, "lookup_product", args)
+
+
+def test_count_per_year_and_line(three_lines_db):
+    slides = _count(three_lines_db, group_by="year", line="slides")
+    assert slides["counts"]["slides"]["2021"] == 16
+    assert _count(three_lines_db, group_by="year", line="plates")["counts"]["plates"]["2019"] == 1
+    per_line = _count(three_lines_db, group_by="line")["counts"]
+    assert set(per_line) == {"beads", "slides", "plates"} and per_line["slides"]["slides"] == slides["total"]["slides"]
+
+
+def test_count_by_dimensionality_uses_stated_values(three_lines_db):
+    counts = _count(three_lines_db, group_by="dimensionality", line="slides")["counts"]["slides"]
+    assert counts == {"3D": 29, "2D": 22}
+
+
+def test_count_needs_group_by_and_reads_any_case(three_lines_db):
+    registry, _ = _load_tool(three_lines_db)
+    assert _schema(registry, "count_papers")["function"]["parameters"]["required"] == ["group_by"]
+    assert _count(three_lines_db, group_by=" Surface ", line="Slides ") == _count(three_lines_db, group_by="surface", line="slides")
+    assert "error" not in _find(three_lines_db, product="NHS", line="Slides")
+
+
+def test_count_gives_the_distinct_papers_across_lines(three_lines_db):
+    found = _count(three_lines_db, group_by="line", product="NHS")
+    totals = _find(three_lines_db, product="NHS")["totals"]
+    assert found["papers"] == totals["stated"] + totals["from_product"] and set(found["total"]) == {"slides", "plates"}
+
+
+def test_count_rejects_an_unknown_group(three_lines_db):
+    found = _count(three_lines_db, group_by="colour")
+    assert "error" in found and all(k in found["error"] for k in ("year", "journal", "line", "dimensionality"))
+
+
+def test_count_by_a_product_number_never_counts_possible_papers(three_lines_db):
+    printed = _find(three_lines_db, product_number="104 00 201")
+    found = _count(three_lines_db, group_by="year", product_number="104 00 201")
+    assert sum(found["counts"]["slides"].values()) == printed["totals"]["printed"] == found["total"]["slides"]
+    assert found["possible_total"]["slides"] == printed["totals"]["possible"]
+
+
+def test_count_keeps_partly_papers_out_of_the_groups(three_lines_db):
+    found = _count(three_lines_db, group_by="year", product="3D-Carboxy beads")
+    stated = _find(three_lines_db, product="3D-Carboxy beads")["totals"]
+    assert found["partly_total"]["beads"] == stated["partly"] and found["total"]["beads"] == stated["stated"] + stated["from_product"]
+
+
+def test_lookup_a_product_number(three_lines_db):
+    found = _lookup(three_lines_db, product_number="10512011")
+    assert found["product"]["line"] == "beads" and found["product"]["title"].startswith("11µm, 3D-Carboxy, dual color encoded PMMA Beads")
+    assert "error" in _lookup(three_lines_db, product_number="106 12 345")
+
+
+def test_lookup_by_description(three_lines_db):
+    found = _lookup(three_lines_db, product="3D-NHS slides")["lines"]["slides"]
+    assert found["understood"] == {"surface": ["NHS"], "dimensionality": ["3D"]}
+    assert 0 < len(found["products"]) <= 20 and found["total"] >= len(found["products"])
+    conn = connect(three_lines_db)
+    for p in found["products"]:
+        values = {(a, v) for a, v in conn.execute("SELECT attribute, value FROM product_value WHERE product_id = ?", (p["id"],))}
+        assert {("surface", "NHS"), ("dimensionality", "3D")} <= values
+
+
+def test_count_names_the_lines_without_the_property(three_lines_db):
+    found = _count(three_lines_db, group_by="diameter")
+    assert list(found["counts"]) == ["beads"] and "plates and slides have no property diameter; only beads is counted" in found["note"]
+
+
+def test_count_by_a_property_no_searched_line_has_is_an_error(three_lines_db):
+    found = _count(three_lines_db, group_by="diameter", line="slides")
+    assert "error" in found and "dimensionality" in found["error"] and "diameter" not in found["error"].split("valid:")[1]
+
+
+def test_count_unions_the_values_of_a_papers_mentions(three_lines_db):
+    found = _count(three_lines_db, group_by="diameter", line="beads")
+    conn = connect(three_lines_db)
+    # papers whose beads mentions state two different diameters: each counts under both
+    multi = conn.execute(
+        "SELECT COUNT(*) FROM (SELECT m.paper_id FROM mention m JOIN mention_value v ON v.mention_id = m.id "
+        "WHERE m.product_line = 'beads' AND v.attribute = 'diameter' AND v.catalog IS NOT NULL "
+        "GROUP BY m.paper_id HAVING COUNT(DISTINCT v.catalog) > 1)").fetchone()[0]
+    assert multi > 0
+    distinct = conn.execute(
+        "SELECT COUNT(*) FROM (SELECT DISTINCT m.paper_id, v.catalog FROM mention m JOIN mention_value v ON v.mention_id = m.id "
+        "WHERE m.product_line = 'beads' AND v.attribute = 'diameter' AND v.catalog IS NOT NULL)").fetchone()[0]
+    papers = conn.execute(
+        "SELECT COUNT(DISTINCT m.paper_id) FROM mention m JOIN mention_value v ON v.mention_id = m.id "
+        "WHERE m.product_line = 'beads' AND v.attribute = 'diameter' AND v.catalog IS NOT NULL").fetchone()[0]
+    assert sum(found["counts"]["beads"].values()) == distinct == papers + conn.execute(
+        "SELECT SUM(n - 1) FROM (SELECT COUNT(DISTINCT v.catalog) n FROM mention m JOIN mention_value v ON v.mention_id = m.id "
+        "WHERE m.product_line = 'beads' AND v.attribute = 'diameter' AND v.catalog IS NOT NULL GROUP BY m.paper_id)").fetchone()[0]
+
+
+# ---------------------------------------------------------------------------
+# The chat: panda.yaml enables exactly the registered tools
+# ---------------------------------------------------------------------------
+
+_FOUR = {"find_papers", "describe_paper", "count_papers", "lookup_product"}
+_TEMPLATE_TOOLS = {"search", "list_documents", "fetch_document", "expand_context", "verify_claim"}
+
+
+def _panda_yaml() -> dict:
+    import yaml
+
+    return yaml.safe_load((config.REPO_ROOT / "chainlit_tool" / "panda.yaml").read_text(encoding="utf-8"))
+
+
+def test_the_chat_enables_exactly_the_registered_tools(three_lines_db):
+    registry, _ = _load_tool(three_lines_db)
+    tools = _panda_yaml()["tools"]
+    assert set(tools["enabled"]) == _TEMPLATE_TOOLS | _FOUR
+    assert _FOUR <= set(registry)
+    assert set(tools["descriptions"]) == set(tools["enabled"]) - {"search"}
+
+
+def test_no_tool_per_line_is_registered(three_lines_db):
+    registry, _ = _load_tool(three_lines_db)
+    assert set(registry) == _FOUR
+    assert not any(name.startswith("search_") for name in registry)
+
+
+def test_the_starter_questions_ask_about_things_that_exist(three_lines_db):
+    assert _describe(three_lines_db, "Warmt et al. (2021)")["matches"] == 1
+    assert _lookup(three_lines_db, product_number="104 00 201")["product"]["title"]
+    questions = _panda_yaml()["prompt"]["starter_questions"]
+    assert len(questions["de"]) == len(questions["en"]) == 5
+
+
+@pytest.mark.parametrize("change, needles", [
+    ("DROP TABLE line_word", ("older than the tool", "make update")),
+    ("DELETE FROM line_word", ("definitions predate the tool", "make check", "differs", "make update"))])
+@pytest.mark.parametrize("name, args", [
+    ("find_papers", {"product": "epoxy"}), ("describe_paper", {"paper": "Warmt"}),
+    ("count_papers", {"group_by": "year"}), ("lookup_product", {"product": "epoxy"})])
+def test_a_database_older_than_the_tool_says_what_to_run(db_path, tmp_path, name, args, change, needles):
+    old = tmp_path / "old.db"
+    shutil.copy(db_path, old)
+    conn = sqlite3.connect(old)
+    conn.execute(change)
+    conn.commit()
+    conn.close()
+    registry, _ = _load_tool(old)
+    error = _run(registry, name, args)["error"]
+    assert all(n in error for n in needles), error
+
+
+def _step(db, name, **args):
+    registry, _ = _load_tool(db)
+    return asyncio.run(registry[name][1](dict(args), None)).step_output
+
+
+def test_describe_paper_shows_its_mentions_in_the_step(three_lines_db):
+    step = _step(three_lines_db, "describe_paper", paper="Warmt et al. (2021)")
+    quote = _describe(three_lines_db, "Warmt et al. (2021)")["paper"]["mentions"][0]["quote"]
+    assert quote[:30] in step
+    assert "Warmt 2022" in _step(three_lines_db, "describe_paper", paper="Warmt")
+
+
+def test_count_papers_shows_the_counts_in_the_step(three_lines_db):
+    step = _step(three_lines_db, "count_papers", group_by="year", line="slides")
+    assert "| slides | 2021 | 16 |" in step
+
+
+def test_lookup_product_shows_the_product_in_the_step(three_lines_db):
+    title = _lookup(three_lines_db, product_number="104 00 201")["product"]["title"]
+    assert title in _step(three_lines_db, "lookup_product", product_number="104 00 201")
+    assert "products" in _step(three_lines_db, "lookup_product", product="3D-Epoxy slides")
+
+
+def test_a_printed_number_in_no_catalogue_finds_the_papers_that_print_it(three_lines_db):
+    found = _find(three_lines_db, product_number="10670009")
+    assert found["totals"] == {"printed": found["totals"]["printed"], "possible": 0} and found["totals"]["printed"] >= 1
+    assert "in no current PolyAn catalogue; the papers print it" in found["note"]
+    assert _find(three_lines_db, product_number="10670009", line="slides")["error"]
+    assert _count(three_lines_db, group_by="year", product_number="10670009")["total"]["beads"] == found["totals"]["printed"]
+
+
+def test_an_unknown_number_nobody_prints_is_still_an_error(three_lines_db):
+    assert "in no PolyAn catalogue" in _find(three_lines_db, product_number="99999999")["error"]
+
+
+def test_lookup_of_an_unlisted_printed_number_points_to_find_papers(three_lines_db):
+    error = _lookup(three_lines_db, product_number="10670009")["error"]
+    assert "find_papers" in error and "papers print it" in error
+
+
+# ---------------------------------------------------------------------------
+# The full-text tool is called rag_retrieve; the chat uses a fixed system prompt
+# ---------------------------------------------------------------------------
+
+def test_topic_hint_names_the_fulltext_tool(three_lines_db):
+    registry, module = _load_tool(three_lines_db)
+    assert "rag_retrieve" in _run(registry, "find_papers", {"product": "3D-Epoxy slides", "topic": "ELISA"})["topic_hint"]
+    cfg = types.SimpleNamespace(language="de", tools=types.SimpleNamespace(descriptions={}), tool=types.SimpleNamespace(name="my_search"))
+    registry["find_papers"][0](cfg)
+    assert "my_search" in _run(registry, "find_papers", {"product": "3D-Epoxy slides", "topic": "ELISA"})["topic_hint"]
+    registry["find_papers"][0](types.SimpleNamespace(language="de", tools=types.SimpleNamespace(descriptions={})))
+    assert "rag_retrieve" in _run(registry, "find_papers", {"product": "3D-Epoxy slides", "topic": "ELISA"})["topic_hint"]
+
+
+def test_no_model_facing_text_names_a_tool_search():
+    import re
+
+    text = (config.REPO_ROOT / "chainlit_tool" / "panda.yaml").read_text(encoding="utf-8")
+    descriptions = _panda_yaml()["tools"]["descriptions"]
+    prompt = _system_prompt()
+    source = (config.REPO_ROOT / "chainlit_tool" / "panda_db.py").read_text(encoding="utf-8")
+    for body in [*descriptions.values(), prompt, source]:
+        assert not re.search(r"`search`|\bsearch '|then search\b|call search\b", body), "the tool is rag_retrieve"
+    assert "enabled: [search," in text
+
+
+def _system_prompt() -> str:
+    path = config.REPO_ROOT / "chainlit_tool" / _panda_yaml()["prompt"]["system_prompt_path"]
+    assert path.is_file()
+    return path.read_text(encoding="utf-8")
+
+
+def test_the_fixed_system_prompt_routes_between_the_tools():
+    prompt = _system_prompt()
+    assert all(name in prompt for name in _FOUR | {"rag_retrieve"})
+    assert "Always call the retrieval tool first" not in prompt and "zwingend zuerst" not in prompt
+    assert "Anschlussfragen:" in prompt and "–" not in prompt and "—" not in prompt
+    assert "Not used as a filter" in prompt, "the prompt tells the model to report the words the tool did not filter by"
+    assert "Sprache der Frage" in prompt and "immer auf Deutsch" not in prompt
+    assert _panda_yaml()["prompt"]["auto_generate"] is False, "a missing prompt file never falls back to a generated one"
+
+
+def test_the_prompts_citation_token_is_the_one_the_template_parses():
+    import re
+
+    prompt = _system_prompt()
+    assert "citation" not in _panda_yaml() and "Source N: <Abschnitt> (S.<Seite>)" in prompt and "Quelle N" not in prompt
+    # the template's citation_token_regex for token_word "Source" (citations.py), copied: the template is not importable here
+    regex = re.compile(r"Source\s+(\d+)\s*:\s*(.+?)\s*\((?:p\.|S\.|Seite|page)\s*([\d–\-]+)\)", re.IGNORECASE)
+    example = re.search(r"z\. B\. (Source 1:[^)]*\))", prompt).group(1)
+    assert regex.fullmatch(example)

@@ -3,7 +3,7 @@
 ## Components
 
 - **Chat**: the [Modular RAG Template](https://github.com/aihpi/pilotproject-rag-template). Indexes the PDFs, answers questions with citations, calls tools. Contains no PolyAn-specific code.
-- **tool-panda** (this repository): one `search_<line>_literature` tool per product line, the pipeline that builds the database they query, and the configuration that connects both to the template (`docker-compose.panda.yml`, `chainlit_tool/panda.yaml`).
+- **tool-panda** (this repository): four database tools, the pipeline that builds the database they query, and the configuration that connects both to the template (`docker-compose.panda.yml`, `chainlit_tool/panda.yaml`).
 - **Data folder**: PDFs, converted papers, product catalog and database. A folder outside both repositories; the environment variable `PANDA_DATA` holds its absolute path (in this repository's `.env` and in the template's `apps/chainlit/.env`). All paths below are relative to it.
 
 ```
@@ -53,7 +53,7 @@ flowchart LR
     llm -->|else| db
     human -->|finished| db
     csv --> db
-    db -->|search_line_literature| answer
+    db -->|find_papers, describe_paper, count_papers, lookup_product| answer
     index -->|search| answer
 ```
 
@@ -88,7 +88,7 @@ The arrows from the converted JSON into `build/` and from `build/` into the data
 ### db (`panda_db/db.py`)
 
 - Rebuilds `product_literature/product_literature.db` completely on every run, in one transaction: all tables are dropped, created again and loaded. A run that fails halfway leaves the previous database unchanged, and readers see the old content until the new one is committed. About 0.4 s for the 84 bead papers.
-- Per product line: stores the definition (tables `product_line`, `attribute`) and the products of the CSV (`product`, `product_value`).
+- Per product line: stores the definition (tables `product_line`, `attribute`, `synonym`, `line_word`, `vendor_word`) and the products of the CSV (`product`, `product_value`).
 - Loads one paper row per DOI from the metadata files of all lines.
 - Loads the mentions per line, one reading per paper, in this order of precedence: `human_extracted/<stem>.json` when `reviewed_by` is filled in, else `llm_extracted/<stem>.json`, else `extracted/<stem>.json`. Empty readings are skipped. `source` records which one was taken.
 - Human and model populations pass through the same resolution (`extract.resolve_population`): an attribute with `raw` but no `catalog` key gets its catalog value from the finders, a present `catalog` value is kept, candidate products are computed. A model file's stored `catalog` values are dropped first (`review._machine`), so the model's raw words are translated with the current definition and a synonym added later needs no new model call; a `catalog` value in a human file is kept as the reviewer wrote it.
@@ -168,6 +168,8 @@ Properties are stored one row per property, not one column per property, so ever
 ```mermaid
 erDiagram
     product_line ||--o{ attribute : "product_line"
+    product_line ||--o{ line_word : "product_line"
+    product_line ||--o{ vendor_word : "product_line"
     product_line ||--o{ product : "product_line"
     product ||--o{ product_value : "product_id"
     paper ||--o{ mention : "paper_id"
@@ -188,6 +190,22 @@ erDiagram
         text description
         int position
         int is_primary
+        text strip_prefix
+        text variant_prefix
+    }
+    synonym {
+        text product_line PK
+        text attribute PK
+        text wording PK
+        text value
+    }
+    line_word {
+        text product_line PK, FK
+        text word PK
+    }
+    vendor_word {
+        text product_line PK, FK
+        text word PK
     }
     product {
         text id PK
@@ -238,7 +256,10 @@ erDiagram
 | Table | One row per | Columns |
 |---|---|---|
 | `product_line` | product line | `name`, `description` |
-| `attribute` | attribute of a line's definition | `product_line`, `name`, `kind`, `description`, `position` (order in the definition), `is_primary` |
+| `attribute` | attribute of a line's definition | `product_line`, `name`, `kind`, `description`, `position` (order in the definition), `is_primary`, `strip_prefix`, `variant_prefix` (NULL when unset) |
+| `synonym` | wording that maps to a catalogue value | `product_line`, `attribute`, `wording`, `value` |
+| `line_word` | word naming the line in user questions | `product_line`, `word` |
+| `vendor_word` | vendor word of the definition, lower case; ignored in user questions | `product_line`, `word` |
 | `product` | catalog product | `id`, `product_line`, `title` |
 | `product_value` | property of a product | `product_id`, `attribute`, `value`; no row for a blank CSV cell |
 | `paper` | DOI | `doi`, `title`, `year`, `journal`, `first_author` |
@@ -265,15 +286,25 @@ For beads the views have the columns the database had before product lines (`sur
 
 ## The chat tool
 
-`chainlit_tool/panda_db.py` registers one tool per product line through the template's `register_tool` decorator, named `search_<line>_literature` (`search_beads_literature`, `search_slides_literature`, `search_plates_literature`).
+`chainlit_tool/panda_db.py` registers four tools through the template's `register_tool` decorator. They read every product line of the database; a new line needs no new tool. All four are listed in `tools.enabled` in `panda.yaml` next to the template's tools.
 
-- The lines are the folders next to the database with a `catalogue.yaml`, read when the chat starts, so the tools exist even before the first `make update` or while a line's CSV is still missing; such a tool answers with an error naming the missing CSV and `make update`. Each name needs an entry in `tools.enabled` in `panda.yaml`.
-- Parameters: the line's primary attributes of kind `text` and `diameter` in definition order, each with the catalog values as enum, plus `product_id` and `limit`. The enums are read from the database when the schema is built at chat start; a new value needs a chat restart. Without a database the tool has only `product_id` and `limit` and its call returns an error naming `make update`.
-- Queries with at most one attribute and no `product_id` return a list of papers grouped by DOI and attributes.
-- Queries with a `product_id` or two or more attributes return full detail including quotes and a `confirmed` flag (true when the product number appears in the paper text). `product_id` is reduced to its digits, so `104 00 201` and `105-12-011` work as printed.
-- Filters match the values a paper states (`<attribute>_catalog`), not values implied by an identified product: a paper that names only `#00695251` (a 3D-Epoxy plate) has no `dimensionality`.
-- The SQL reads the line's view `mention_<line>`.
-- The result table is displayed in the chat's tool step. The tool description instructs the model to summarise rather than repeat it; `tools.descriptions` in `panda.yaml` overrides the built-in description per tool name.
+| Tool | Answers | Input |
+|---|---|---|
+| `find_papers` | Which papers used products like these | `product` in the user's words, or `product_number`; optional `line`, `topic`, `year_from`, `year_to`, `page` |
+| `describe_paper` | Which products one paper used, every line, with quotes | `paper` as written: DOI, `Author et al. (2021)`, surname or title words |
+| `count_papers` | How many papers, grouped | `group_by` year, journal, line or a property; optional `product`, `product_number`, `line`, years |
+| `lookup_product` | What a product number is; which catalogue products match | `product_number` or `product`; optional `line` |
+
+- The user's wording is mapped to catalogue values with the synonyms, line words and vendor words stored in the database (`synonym`, `line_word`, `vendor_word`). If nothing is understood, the tool answers with the line's properties and example values. Words that filter nothing next to understood ones are named in the note (`Not used as a filter: ...`), a size the catalogue lacks as written (`100 µm`); the system prompt tells the model to say so. A line named without a property next to a line with one ("NHS slides and beads") is an error naming that line, never its whole line.
+- `find_papers` ranks papers in tiers: `stated` (the paper states every requested property), `from_product` (the paper names one product that has them), `partly` (nothing contradicts, some properties are not stated; the model says "possibly"). For a product number the tiers are `printed` and `possible`; a `possible` paper is never described as having used the product.
+- Each `find_papers` row carries the index file name (`<stem>.pdf`). Content questions about those papers go to the template's full-text tool `rag_retrieve` (config key `search`) with `document` set to that name; the `topic` argument is returned as a hint for this.
+- Counts come from `count_papers` and are never estimated by the model. `possible` and `partly` papers are not counted in groups.
+- The lines are the folders next to the database with a `catalogue.yaml`, read when the chat starts (the `line` enum).
+- A database without the tables `line_word`, `vendor_word` and `synonym` is older than the tool: every tool answers `the database is older than the tool; run make update`. A database with an empty `line_word` table was built from data-folder definitions without `line_words`: every tool answers `the product definitions predate the tool: run make check, copy each definition it reports as differs, then make update`.
+- A bad argument from the model (a year in words, a list where text is expected) gives an `invalid argument` error, never a failed chat turn; an empty string counts as not given.
+- Every tool shows its result as a markdown table in the chat's tool step: `find_papers` the tiers, `describe_paper` one row per mention (or the candidates), `count_papers` the counts per line and key plus the figures kept out of the counts, `lookup_product` the product or the listed products with the total. Errors show no table. The descriptions in `tools.descriptions` in `panda.yaml` (German) instruct the model to summarise rather than repeat them and carry the routing rules between the database tools and `rag_retrieve`.
+- The chat uses the fixed system prompt `chainlit_tool/system_prompt.md` (`prompt.system_prompt_path` in `panda.yaml`, resolved relative to the config file, so `/app/extra_tools/system_prompt.md` in the container), not the generated one. It carries the routing rules between the database tools and `rag_retrieve`, the tier wording and the answer rules. Its citation token (`Source N: <Abschnitt> (S.<Seite>)`) must match the template's default citation format (`citation.token_word` "Source"; `S.` is accepted as page abbreviation); if the template changes that format, this file follows.
+- `make check` names a definition in `product_literature/<line>/` that differs from `catalogues/<line>.yaml`.
 - The database is opened with `mode=ro`. The default rollback journal is used because WAL mode requires write access to the mount.
 
 ## Connection to the template

@@ -45,7 +45,7 @@ Paths such as `product_literature/product_literature.db` are relative to the dat
 | `SKIP <stem>: no metadata file` | Metadata step failed for this paper | See Metadata. Rerun `make update`. |
 | `incompatible with SDK schema version` | `docling-core` older than the template's Docling | `uv lock --upgrade-package docling-core`, then `uv sync`. |
 | Mention wrong or missing | Extractor output | Review the paper in `make review-app`, then `make update` (see [Review](review.md)). To improve the extractors instead, see [Extending](extending.md). |
-| Catalog changes not visible in the chat's value lists | The search fields are read when the chat starts | Run `make update`, then restart the chat (`make down`, `make up`). |
+| Catalogue changes not visible in the chat | The tools read the definitions from the database, which `make update` builds from the copies in `product_literature/<line>/` | Run `make check`, copy each definition it reports as `differs` from `catalogues/`, then `make update`. A new product line also needs a chat restart (`make down`, `make up`): the `line` choices are read when the chat starts. |
 | `WARNING <stem>.json: not valid JSON` or `population N needs an integer 'page' and a non-empty 'quote'` | Hand-edited human file has a syntax or shape error | Fix the file at the position named. Until then the machine reading is used. |
 | Reviewed paper still shows `source = model` | `reviewed_by` in the human file is empty | Fill it in, `make update`. |
 | `human file without a converted paper of that name` | Filename in `human_extracted/` differs from the PDF's stem | Rename the file to the exact stem, as `make review` prints it. |
@@ -65,7 +65,9 @@ Paths such as `product_literature/product_literature.db` are relative to the dat
 | Message or symptom | Cause | Fix |
 |---|---|---|
 | Tool reports `PANDA_DB_PATH` error or cannot open the database | `product_literature/product_literature.db` does not exist | Run `make update`, then restart the chat once. |
-| `make check` or `make update` stops with `found bead_db/`, or the chat stops at start with `unknown tool 'search_beads_literature'` | Data folder from before product lines | Move it once, see [Moving from `bead_db/`](extending.md#moving-from-bead_db). |
-| Tool returns nothing for a known paper | No mention in the database, or wrong `*_catalog` value | Query directly: `sqlite3 product_literature/product_literature.db "SELECT p.title, m.surface_catalog, m.source FROM mention_beads m JOIN paper p ON p.id = m.paper_id WHERE p.title LIKE '%<word>%'"`. Then see Extraction. |
-| Chat answers without calling the tool | Model decision | Check `search_<line>_literature` is listed in `tools.enabled` in `panda.yaml`. Ask more specifically. |
+| Tool reports `the database is older than the tool` | The database was built before the tool's tables existed | Run `make update`. |
+| Tool reports `the product definitions predate the tool` | The data folder's definitions have no `line_words`; `make check` copies a definition only when it is missing | Run `make check`, copy each definition it reports as `differs` from `catalogues/` unless the difference is a deliberate local change, then `make update`. |
+| `make check` or `make update` stops with `found bead_db/` | Data folder from before product lines | Move it once, see [Moving from `bead_db/`](extending.md#moving-from-bead_db). |
+| Tool returns nothing for a known paper | No mention in the database, or wrong catalogue value | Query directly: `sqlite3 product_literature/product_literature.db "SELECT p.title, m.product_line, v.attribute, v.catalog, m.source FROM mention m JOIN paper p ON p.id = m.paper_id LEFT JOIN mention_value v ON v.mention_id = m.id WHERE p.title LIKE '%<word>%'"`. Then see Extraction. |
+| Chat answers without calling the tool | Model decision | Check `find_papers`, `describe_paper`, `count_papers` and `lookup_product` are listed in `tools.enabled` in `panda.yaml`. Ask more specifically. |
 | New PDF not noticed (Windows) | No file-change events from `C:` | The periodic re-check picks it up within a few minutes. |

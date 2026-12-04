@@ -3,6 +3,7 @@
 name: slides
 description: PolyAn makes functionalized glass and polymer slides, coverslips and sheets with 2D or 3D surfaces for immobilizing biomolecules, for example in microarrays.
 vendor_words: [PolyAn]
+line_words: [slide, slides, objektträger, objektträgern, glass slide, glass slides]   # generic nouns of the line
 mention_noun: product   # the model prompt's word for one mention; beads keep 'population'
 catalog: PolyAn_Katalog_Slide-Produkte.csv
 id_column: ID
@@ -28,6 +29,9 @@ attributes:
       3d-amine: Amino
       3damino: Amino                                   # "3DAmino glass slides"
       epoxide: Epoxy                                   # "epoxide-derivatized slides"
+      epoxid: Epoxy                                    # German; no "amin", see above
+      aldehyd: Aldehyde
+      azid: Azide
   dimensionality:
     kind: text
     column: Surface modification
@@ -36,6 +40,12 @@ attributes:
     synonyms:
       three-dimensional: 3D
       3damino: 3D
+      dreidimensional: 3D                              # German, with the endings a question gives it
+      dreidimensionale: 3D
+      dreidimensionalen: 3D
+      zweidimensional: 2D
+      zweidimensionale: 2D
+      zweidimensionalen: 2D
   substrate:
     kind: text
     column: Substrate
@@ -45,12 +55,17 @@ attributes:
       polymer slides: POLYMER
       glass slides: Glass
       glass slide: Glass
+      glas: Glass                                      # German: "Glas-Slides"
   format:
     kind: text
     column: Format
     description: "Form of the product as written, e.g. 'slide' or 'coverslip'"
     synonyms:                                          # "Slide" in the CSV are the uncoated calibration slides
       cover glass: Coverslip
+      deckglas: Coverslip                              # German
+      deckgläser: Coverslip
+      deckgläsern: Coverslip
+      deckgläschen: Coverslip
       coverslips: Coverslip
       slides: Planar slide
       slide: Planar slide

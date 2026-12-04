@@ -63,7 +63,29 @@ CREATE TABLE attribute (
     description  TEXT    NOT NULL,
     position     INTEGER NOT NULL,
     is_primary   INTEGER NOT NULL,
+    strip_prefix TEXT,
+    variant_prefix TEXT,
     PRIMARY KEY (product_line, name)
+);
+
+CREATE TABLE synonym (
+    product_line TEXT NOT NULL,
+    attribute    TEXT NOT NULL,
+    wording      TEXT NOT NULL,
+    value        TEXT NOT NULL,
+    PRIMARY KEY (product_line, attribute, wording)
+);
+
+CREATE TABLE line_word (
+    product_line TEXT NOT NULL REFERENCES product_line(name),
+    word         TEXT NOT NULL,
+    PRIMARY KEY (product_line, word)
+);
+
+CREATE TABLE vendor_word (
+    product_line TEXT NOT NULL REFERENCES product_line(name),
+    word         TEXT NOT NULL,
+    PRIMARY KEY (product_line, word)
 );
 
 CREATE TABLE product (
@@ -130,7 +152,7 @@ CREATE INDEX ix_mention_product_p  ON mention_product(product_id);
 # Children before parents, so that no foreign key points into a dropped table.
 # Includes every table any earlier version created.
 _TABLES = ("mention_product", "evidence", "mention_value", "mention", "product_value", "product",
-           "attribute", "product_line", "paper")
+           "synonym", "line_word", "vendor_word", "attribute", "product_line", "paper")
 
 
 def connect(path: Path = config.DB_PATH) -> sqlite3.Connection:
@@ -226,9 +248,16 @@ def _load_definition(conn: sqlite3.Connection, name: str, catalog: Catalog) -> N
     """
     conn.execute("INSERT INTO product_line VALUES (?, ?)", (name, catalog.description))
     conn.executemany(
-        "INSERT INTO attribute VALUES (?, ?, ?, ?, ?, ?)",
-        [(name, a.name, a.kind, a.description, i, int(a.primary)) for i, a in enumerate(catalog.attributes.values())],
+        "INSERT INTO attribute VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        [(name, a.name, a.kind, a.description, i, int(a.primary), a.strip_prefix, a.variant_prefix)
+         for i, a in enumerate(catalog.attributes.values())],
     )
+    conn.executemany(
+        "INSERT INTO synonym VALUES (?, ?, ?, ?)",
+        [(name, a.name, wording, value) for a in catalog.attributes.values() for wording, value in a.synonyms.items()],
+    )
+    conn.executemany("INSERT INTO line_word VALUES (?, ?)", [(name, w) for w in catalog.line_words])
+    conn.executemany("INSERT INTO vendor_word VALUES (?, ?)", [(name, w) for w in {w.lower() for w in catalog.vendor_words}])
     try:
         conn.executemany("INSERT INTO product VALUES (?, ?, ?)", [(p.id, name, p.title) for p in catalog.products])
     except sqlite3.IntegrityError:

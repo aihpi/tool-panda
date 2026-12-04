@@ -209,3 +209,63 @@ def test_slide_synonyms_do_not_read_a_probe_as_the_surface(tmp_path):
     surface = slides.attributes["surface"]
     assert _find(surface, "3D-Epoxy slides (PolyAn) were spotted with amine-modified oligonucleotides", slides)["catalog"] == "Epoxy"
     assert _find(surface, "glass slides functionalized with 2D-Amine (PolyAn GmbH)", slides)["catalog"] == "Amino"
+
+
+def _live(name, tmp_path):
+    """The repository definition next to the live CSV; skips when the data folder lacks the line."""
+    import shutil
+    from panda_db import config
+
+    line = ProductLine(name)
+    if not line.folder.is_dir():
+        pytest.skip(f"no {name} CSV in the data folder")
+    shutil.copy(config.REPO_ROOT / "catalogues" / f"{name}.yaml", tmp_path / "catalogue.yaml")
+    shutil.copy(next(line.folder.glob("*.csv")), tmp_path)
+    return Catalog.load(tmp_path / "catalogue.yaml")
+
+
+def test_line_words_are_loaded_lower_case(tmp_path):
+    from tests.conftest import _WIDGETS_YAML
+
+    (tmp_path / "catalogue.yaml").write_text(_WIDGETS_YAML + "line_words: [Widget, widgets]\n", encoding="utf-8")
+    (tmp_path / "widgets.csv").write_text("ID;Title;Color\n90000001;A;Red\n", encoding="utf-8")
+    assert Catalog.load(tmp_path / "catalogue.yaml").line_words == ("widget", "widgets")
+    (tmp_path / "catalogue.yaml").write_text(_WIDGETS_YAML + "line_words: widget\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="line_words"):
+        Catalog.load(tmp_path / "catalogue.yaml")
+    (tmp_path / "catalogue.yaml").write_text(_WIDGETS_YAML, encoding="utf-8")
+    assert Catalog.load(tmp_path / "catalogue.yaml").line_words == ()
+    for bad in ('["widget", " "]', "[Widget, widget]"):  # an empty word matches anywhere; a word twice fails make update
+        (tmp_path / "catalogue.yaml").write_text(_WIDGETS_YAML + f"line_words: {bad}\n", encoding="utf-8")
+        with pytest.raises(ValueError, match="line_words"):
+            Catalog.load(tmp_path / "catalogue.yaml")
+
+
+@pytest.mark.parametrize("name, words", [("beads", {"beads", "perlen"}),
+                                         ("slides", {"slides", "objektträger", "objektträgern"}),
+                                         ("plates", {"microplates", "mikroplatten", "mikrotiterplatte", "mikrotiterplatten"})])
+def test_the_repository_definitions_name_their_line_words(name, words, tmp_path):
+    assert words <= set(_live(name, tmp_path).line_words)
+
+
+def test_german_synonyms_reach_catalogue_values(tmp_path):
+    from panda_db.extract import _find
+
+    (tmp_path / "s").mkdir()
+    (tmp_path / "p").mkdir()
+    slides = _live("slides", tmp_path / "s")
+    a = slides.attributes
+    assert _find(a["format"], "PolyAn-Deckgläser", slides)["catalog"] == "Coverslip"
+    assert _find(a["substrate"], "Glas-Slides", slides)["catalog"] == "Glass"
+    assert _find(a["surface"], "Epoxid-Oberflächen", slides)["catalog"] == "Epoxy"
+    assert _find(a["surface"], "Aldehyd-Oberflächen", slides)["catalog"] == "Aldehyde"
+    assert _find(a["surface"], "Azid-Oberflächen", slides)["catalog"] == "Azide"
+    assert _find(a["format"], "PolyAn-Deckgläschen", slides)["catalog"] == "Coverslip"
+    assert _find(a["dimensionality"], "dreidimensionale Oberflächen", slides)["catalog"] == "3D"
+    assert _find(a["dimensionality"], "zweidimensionalen Oberflächen", slides)["catalog"] == "2D"
+    plates = _live("plates", tmp_path / "p")
+    b = plates.attributes
+    assert _find(b["surface"], "Azid-Oberflächen", plates)["catalog"] == "Azide"
+    assert _find(b["dimensionality"], "dreidimensional", plates)["catalog"] == "3D"
+    assert _find(b["well_format"], "Flachboden", plates)["catalog"] == "flat bottom"
+    assert _find(b["well_format"], "U-Boden", plates)["catalog"] == "U-bottom"

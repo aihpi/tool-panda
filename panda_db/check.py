@@ -3,7 +3,7 @@
     uv run python -m panda_db.check        (make check)
 
 Missing subfolders are created, an empty folder is harmless; a missing data folder is an error. A definition in the
-repository's catalogues/ that the data folder lacks is copied there; a line whose product CSV is not next to its
+repository's catalogues/ that the data folder lacks is copied there, one that differs is named; a line whose product CSV is not next to its
 definition yet is left out of make update, and check names the CSV and the folder for it.
 Missing files are named with where they come from. Paste the output when reporting a problem.
 """
@@ -26,6 +26,9 @@ def main() -> None:
             shutil.copy(template, target)
             print(f"  created  {target.relative_to(config.DATA)}  "
                   f"from {template.relative_to(config.REPO_ROOT)} in the repository")
+        elif target.read_bytes() != template.read_bytes():
+            print(f"  differs  {target.relative_to(config.DATA)}  the repository copy is newer or changed; "
+                  f"copy {template.relative_to(config.REPO_ROOT)} over it unless the difference is a deliberate local change")
     lines = config.product_lines()
     for name, csv in config.left_out():
         print(f"  not set  {name}: put {csv} into product_literature/{name}/; the line is left out until then")
