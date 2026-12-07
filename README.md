@@ -10,6 +10,7 @@ Pilot project of PolyAn GmbH and the AI Service Centre Berlin-Brandenburg (HPI),
 
 - New installation: [docs/quickstart.md](docs/quickstart.md), from cloning to the first answer in the chat.
 - Daily use: [Adding a paper](#adding-a-paper) and [Reviewing a paper](#reviewing-a-paper) below; the review in detail: [docs/review.md](docs/review.md).
+- Using the chat: [docs/chat.md](docs/chat.md), what the tools answer and how to read a result.
 - Something does not work: [docs/troubleshooting.md](docs/troubleshooting.md).
 - How the parts fit together and how to change them: [docs/how-it-works.md](docs/how-it-works.md), [docs/extending.md](docs/extending.md).
 
