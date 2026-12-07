@@ -23,39 +23,43 @@ tool-panda does not change the template's code; it replaces the template's confi
 
 ```mermaid
 flowchart LR
-    subgraph tool["tool-panda"]
-        override[docker-compose.panda.yml]
-        config[chainlit_tool/panda.yaml: chat configuration]
-        prompt[chainlit_tool/system_prompt.md: system prompt]
-        tools[chainlit_tool/panda_db.py: database tools]
-        update[make update: the pipeline]
-        app[make review-app, port 8765]
-    end
-    subgraph template["pilotproject-rag-template, in Docker"]
-        env[apps/chainlit/.env: COMPOSE_FILE, PANDA_DATA, gateway, models]
-        ingest[ingest: converts and indexes]
-        index[(search index)]
-        chat[chat, port 8000]
-    end
     subgraph data["Data folder (PANDA_DATA)"]
         docs[documents/: PDFs]
         docling[docling/: converted papers]
         lit[product_literature/: catalogues, readings, reviews, database]
     end
+    subgraph tool["tool-panda"]
+        update[make update: the pipeline]
+        app[make review-app, port 8765]
+        override[docker-compose.panda.yml]
+        config[chainlit_tool/panda.yaml: chat configuration]
+        prompt[chainlit_tool/system_prompt.md: system prompt]
+        tools[chainlit_tool/panda_db.py: database tools]
+    end
+    subgraph template["pilotproject-rag-template, in Docker"]
+        env[apps/chainlit/.env: COMPOSE_FILE, PANDA_DATA, gateway, models]
+        ingest[ingest: converts into docling/ and indexes]
+        index[(search index)]
+        chat[chat, port 8000]
+    end
     gateway[LLM gateway]
-    env -->|COMPOSE_FILE loads| override
+    lit ~~~ override
+    lit ~~~ prompt
+    lit ~~~ tools
+    config ~~~ env
+    config ~~~ ingest
+    docs --> ingest
+    docling --> update
+    lit <--> update
+    lit <--> app
+    lit --> chat
+    override ---|COMPOSE_FILE| env
     override -->|RAG_CONFIG| config
     override -->|mounts as /app/extra_tools| chat
     config --> chat
     prompt --> chat
     tools --> chat
-    docs --> ingest
-    ingest --> docling
     ingest --> index
-    docling --> update
-    update --> lit
-    app --> lit
-    lit --> chat
     index --> chat
     chat --> gateway
     update --> gateway
