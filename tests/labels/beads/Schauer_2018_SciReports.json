@@ -36,7 +36,7 @@
         "raw": "PMMA particles",
         "catalog": "Microparticles"
       },
-      "notes": "1.4 µm falls in the catalog's coverage gap between 551-600 nm and 2 µm -- the same size Kalita_2025 states, which is unlikely to be coincidence: both are bacteria-driven microswimmer papers from the same line of work, and Mostaghaci_2018 uses the 2.2 µm variant. So a 1.4 µm Red4 streptavidin bead appears to be a real product that the catalog does not list. PolyAn (DG) confirmed: 1.4 µm is a real product made on customer request, outside the standard catalog."
+      "notes": "1.4 µm falls in the catalog's coverage gap between 551-600 nm and 2 µm -- the same size Kalita_2025 states, which is unlikely to be coincidence: both are bacteria-driven microswimmer papers from the same line of work, and Mostaghaci_2018 uses the 2.2 µm variant. So a 1.4 µm Red4 streptavidin bead appears to be a real product that the catalog does not list. PolyAn confirmed: 1.4 µm is a real product made on customer request, outside the standard catalog."
     },
     {
       "evidence": [
@@ -62,7 +62,7 @@
         "raw": "PMMA particles",
         "catalog": "Microparticles"
       },
-      "notes": "The 2.2 µm variant, the same size Mostaghaci_2018 gives as an average diameter. Not a catalog value. PolyAn (DG) confirmed: 2.2 µm belongs to the 2 µm product class."
+      "notes": "The 2.2 µm variant, the same size Mostaghaci_2018 gives as an average diameter. Not a catalog value. PolyAn confirmed: 2.2 µm belongs to the 2 µm product class."
     }
   ],
   "curated": {

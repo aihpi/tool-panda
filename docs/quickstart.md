@@ -21,7 +21,7 @@ The steps below set everything up step by step.
 - Docker with Compose (Docker Desktop on macOS and Windows).
 - Git.
 - Access to the LiteLLM gateway (URL and key), the same values the template uses.
-- For `make update` only: Python 3.12 and [uv](https://docs.astral.sh/uv/). Running the chat needs neither.
+- For the pipeline (`make check`, `make update`, the review app): Python 3.12 and [uv](https://docs.astral.sh/uv/). Running the chat needs neither.
 - `make` is available on Linux and macOS. On Windows, run the command shown next to each `make` target.
 
 ## 1. Install the template
@@ -136,10 +136,10 @@ PANDA_DATA=/home/<name>/panda-data
 PYTHONUTF8=1
 ```
 
-Optional, the gateway and model for the LLM extraction step. Left empty, `make update` skips that step and loads rule-based mentions only. The values below are the ones used during the pilot; any LiteLLM-compatible gateway and any model it serves can be entered instead:
+Optional, the gateway and model for the LLM extraction step. Left empty, `make update` skips that step and loads rule-based mentions only. Example values; any LiteLLM-compatible gateway and any model it serves can be entered:
 
 ```
-PAPER_EXTRACTION_BASE_URL=https://api.aisc.hpi.de/   # gateway URL, here the AI Service Centre gateway of the pilot
+PAPER_EXTRACTION_BASE_URL=https://<gateway>/         # gateway URL
 PAPER_EXTRACTION_API_KEY=your-key                    # key for that gateway
 PAPER_EXTRACTION_MODEL=gemma-4-31b                   # any model name the gateway serves
 ```
@@ -163,13 +163,13 @@ In `pilotproject-rag-template/apps/chainlit/`:
 make up         # docker compose up -d --build
 ```
 
-The first start converts every PDF (about 30 seconds per paper) and indexes it (about 50 minutes for 84 papers with the `semantic` chunking). `make up` returns when indexing is complete. Progress:
+The first start converts every PDF (about 30 seconds per paper) and indexes it (about 35 seconds per paper with the `semantic` chunking). `make up` returns when indexing is complete. Progress:
 
 ```bash
 docker compose logs -f ingest
 ```
 
-Then open <http://localhost:8000>. The starter questions come from `chainlit_tool/panda.yaml`; "Which papers used 3D-Epoxy slides?" calls `find_papers`, "Which PolyAn products did Warmt et al. (2021) use?" `describe_paper`, "How many papers per year used PolyAn slides?" `count_papers`, "What is the PolyAn product 104 00 201?" `lookup_product`.
+Then open <http://localhost:8000>. The starter questions come from `chainlit_tool/panda.yaml`; "Which papers used 3D-Epoxy slides?" calls `find_papers`, "Which PolyAn products did Warmt et al. (2021) use?" `describe_paper`, "How many papers per year used PolyAn slides?" `count_papers`, "What is the PolyAn product 104 00 201?" `lookup_product`; the fifth combines `find_papers` with the full-text search `rag_retrieve`.
 
 ## 7. Build the database
 

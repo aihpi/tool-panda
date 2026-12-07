@@ -20,7 +20,7 @@ PANDA_DATA/
       human_extracted/                   reviewed papers, one JSON each, written by the review app or by hand (input)
 ```
 
-A product line is a folder `product_literature/<line>/` with a `catalogue.yaml` and the product CSV it names; a definition without its CSV is left out until the CSV is there (`make check` names it, `make update` warns). The lines are beads, slides and plates; their papers are in `documents/<line>_literature/`. The name is lower case letters, digits and `_`. `PRODUCT_LINE=<line>` before a command restricts it to one line.
+A product line is a folder `product_literature/<line>/` with a `catalogue.yaml` and the product CSV it names; a definition without its CSV is left out until the CSV is there (`make check` names it, `make update` warns). The lines are beads, slides and plates; their papers are in `documents/<line>_literature/`. The name is lower case letters, digits and `_`. `PRODUCT_LINE=<line>` before a command restricts the per-line steps and the review app to one line; the database is always rebuilt from every line.
 
 ## Data flow
 
@@ -87,7 +87,7 @@ The arrows from the converted JSON into `build/` and from `build/` into the data
 
 ### db (`panda_db/db.py`)
 
-- Rebuilds `product_literature/product_literature.db` completely on every run, in one transaction: all tables are dropped, created again and loaded. A run that fails halfway leaves the previous database unchanged, and readers see the old content until the new one is committed. About 0.4 s for the 84 bead papers.
+- Rebuilds `product_literature/product_literature.db` completely on every run, in one transaction: all tables are dropped, created again and loaded. A run that fails halfway leaves the previous database unchanged, and readers see the old content until the new one is committed.
 - Per product line: stores the definition (tables `product_line`, `attribute`, `synonym`, `line_word`, `vendor_word`) and the products of the CSV (`product`, `product_value`).
 - Loads one paper row per DOI from the metadata files of all lines.
 - Loads the mentions per line, one reading per paper, in this order of precedence: `human_extracted/<stem>.json` when `reviewed_by` is filled in, else `llm_extracted/<stem>.json`, else `extracted/<stem>.json`. Empty readings are skipped. `source` records which one was taken.
@@ -101,7 +101,7 @@ The arrows from the converted JSON into `build/` and from `build/` into the data
 ```json
 {
   "document": "Awan_2019_EXCLIJournal",
-  "reviewed_by": "DG",
+  "reviewed_by": "AB",
   "notes": "Only 'Reference microbeads (PolyAn GmbH)', no attribute given.",
   "populations": [
     {
@@ -135,7 +135,7 @@ The arrows from the converted JSON into `build/` and from `build/` into the data
 
 | Group | Meaning |
 |---|---|
-| human file without a converted paper of that name | Filename does not match a stem in `docling/<line>_literature/`. |
+| human file without a converted paper of that name | The filename matches no paper with metadata in `build/metadata/`: a misspelled name, a paper whose metadata step failed, or a removed paper whose human file stayed. |
 | human file broken | Not valid JSON or a population without `page` or `quote`; the error is shown. |
 | nothing found by either extractor | Most likely a miss: papers are added because they use PolyAn products of their line. |
 | rule found something, model nothing | Suspicious either way. |
@@ -151,7 +151,7 @@ The arrows from the converted JSON into `build/` and from `build/` into the data
 - Deleting a PDF and its JSON removes the paper from the chat index within seconds; `make update` removes its build files and rebuilds the mentions without it. A human file for the paper stays where it is.
 - The chat container writes as root on Linux, so files in `docling/` belong to root.
 - Further document sets go into further folders under `documents/`, one `data_sources` entry in `chainlit_tool/panda.yaml` each; see [Extending](extending.md).
-- First start on a corpus: about 30 seconds of conversion per paper, then indexing; with the `semantic` chunking in `panda.yaml` about 50 minutes for 84 papers, because every sentence is embedded through the gateway. `heading` or `fixed_size` chunking indexes in minutes at some cost in retrieval quality.
+- First start on a corpus: about 30 seconds of conversion per paper, then indexing; with the `semantic` chunking in `panda.yaml` about 35 seconds per paper, because every sentence is embedded through the gateway. `heading` or `fixed_size` chunking indexes in minutes at some cost in retrieval quality.
 
 ## Catalogue and definition
 
@@ -293,7 +293,7 @@ For beads the views have the columns the database had before product lines (`sur
 | `find_papers` | Which papers used products like these | `product` in the user's words, or `product_number`; optional `line`, `year_from`, `year_to`, `limit` |
 | `describe_paper` | Which products one paper used, every line, with quotes | `paper` as written: DOI, `Author et al. (2021)`, surname or title words |
 | `count_papers` | How many papers, grouped | `group_by` year, journal, line or a property; optional `product`, `product_number`, `line`, years |
-| `lookup_product` | What a product number is; which catalogue products match | `product_number` or `product`; optional `line`, `limit` |
+| `lookup_product` | What a product number is; which catalogue products match, and their values | `product_number` or `product`; optional `line`, `limit` |
 
 - The user's wording is mapped to catalogue values with the synonyms, line words and vendor words stored in the database (`synonym`, `line_word`, `vendor_word`). If nothing is understood, the tool answers with the line's properties and example values. Words that filter nothing next to understood ones are named in the note (`Not used as a filter: ...`), a size the catalogue lacks as written (`100 µm`); the system prompt tells the model to say so. A line named without a property next to a line with one ("NHS slides and beads") is an error naming that line, never its whole line.
 - `find_papers` ranks papers in tiers: `stated` (the paper states every requested property), `from_product` (the paper names one product that has them), `partly` (nothing contradicts, some properties are not stated; the model says "possibly"). For a product number the tiers are `printed` and `possible`; a `possible` paper is never described as having used the product. Their rows carry no `matched`, `not_stated` or `number_printed`: no property is compared, and the tier says whether the number is printed.

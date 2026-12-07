@@ -129,7 +129,7 @@
         "raw": null,
         "catalog": null,
         "oem_series": "20802125",
-        "oem_series_note": "PolyAn (DG): single-population SCB beads come from the 20802xxx series. 20802125=100-150nm, 20802225=201-250nm, 20802500=475-525nm. 4-pop mixes=208512xxx, 2-pop mixes=208522xxx."
+        "oem_series_note": "PolyAn: single-population SCB beads come from the 20802xxx series. 20802125=100-150nm, 20802225=201-250nm, 20802500=475-525nm. 4-pop mixes=208512xxx, 2-pop mixes=208522xxx."
       },
       "diameter": {
         "raw": "120",
@@ -156,7 +156,7 @@
         "raw": null,
         "catalog": null,
         "oem_series": "20802125",
-        "oem_series_note": "PolyAn (DG): single-population SCB beads come from the 20802xxx series. 20802125=100-150nm, 20802225=201-250nm, 20802500=475-525nm. 4-pop mixes=208512xxx, 2-pop mixes=208522xxx."
+        "oem_series_note": "PolyAn: single-population SCB beads come from the 20802xxx series. 20802125=100-150nm, 20802225=201-250nm, 20802500=475-525nm. 4-pop mixes=208512xxx, 2-pop mixes=208522xxx."
       },
       "diameter": {
         "raw": "120",
@@ -183,7 +183,7 @@
         "raw": null,
         "catalog": null,
         "oem_series": "20802125",
-        "oem_series_note": "PolyAn (DG): single-population SCB beads come from the 20802xxx series. 20802125=100-150nm, 20802225=201-250nm, 20802500=475-525nm. 4-pop mixes=208512xxx, 2-pop mixes=208522xxx."
+        "oem_series_note": "PolyAn: single-population SCB beads come from the 20802xxx series. 20802125=100-150nm, 20802225=201-250nm, 20802500=475-525nm. 4-pop mixes=208512xxx, 2-pop mixes=208522xxx."
       },
       "diameter": {
         "raw": "120",
@@ -210,7 +210,7 @@
         "raw": null,
         "catalog": null,
         "oem_series": "20802125",
-        "oem_series_note": "PolyAn (DG): single-population SCB beads come from the 20802xxx series. 20802125=100-150nm, 20802225=201-250nm, 20802500=475-525nm. 4-pop mixes=208512xxx, 2-pop mixes=208522xxx."
+        "oem_series_note": "PolyAn: single-population SCB beads come from the 20802xxx series. 20802125=100-150nm, 20802225=201-250nm, 20802500=475-525nm. 4-pop mixes=208512xxx, 2-pop mixes=208522xxx."
       },
       "diameter": {
         "raw": "150",
@@ -237,7 +237,7 @@
         "raw": null,
         "catalog": null,
         "oem_series": "20802225",
-        "oem_series_note": "PolyAn (DG): single-population SCB beads come from the 20802xxx series. 20802125=100-150nm, 20802225=201-250nm, 20802500=475-525nm. 4-pop mixes=208512xxx, 2-pop mixes=208522xxx."
+        "oem_series_note": "PolyAn: single-population SCB beads come from the 20802xxx series. 20802125=100-150nm, 20802225=201-250nm, 20802500=475-525nm. 4-pop mixes=208512xxx, 2-pop mixes=208522xxx."
       },
       "diameter": {
         "raw": "220",
@@ -264,7 +264,7 @@
         "raw": null,
         "catalog": null,
         "oem_series": "20802225",
-        "oem_series_note": "PolyAn (DG): single-population SCB beads come from the 20802xxx series. 20802125=100-150nm, 20802225=201-250nm, 20802500=475-525nm. 4-pop mixes=208512xxx, 2-pop mixes=208522xxx."
+        "oem_series_note": "PolyAn: single-population SCB beads come from the 20802xxx series. 20802125=100-150nm, 20802225=201-250nm, 20802500=475-525nm. 4-pop mixes=208512xxx, 2-pop mixes=208522xxx."
       },
       "diameter": {
         "raw": "240",
@@ -291,7 +291,7 @@
         "raw": null,
         "catalog": null,
         "oem_series": "20802225",
-        "oem_series_note": "PolyAn (DG): single-population SCB beads come from the 20802xxx series. 20802125=100-150nm, 20802225=201-250nm, 20802500=475-525nm. 4-pop mixes=208512xxx, 2-pop mixes=208522xxx."
+        "oem_series_note": "PolyAn: single-population SCB beads come from the 20802xxx series. 20802125=100-150nm, 20802225=201-250nm, 20802500=475-525nm. 4-pop mixes=208512xxx, 2-pop mixes=208522xxx."
       },
       "diameter": {
         "raw": "230",
@@ -318,7 +318,7 @@
         "raw": null,
         "catalog": null,
         "oem_series": "20802500",
-        "oem_series_note": "PolyAn (DG): single-population SCB beads come from the 20802xxx series. 20802125=100-150nm, 20802225=201-250nm, 20802500=475-525nm. 4-pop mixes=208512xxx, 2-pop mixes=208522xxx."
+        "oem_series_note": "PolyAn: single-population SCB beads come from the 20802xxx series. 20802125=100-150nm, 20802225=201-250nm, 20802500=475-525nm. 4-pop mixes=208512xxx, 2-pop mixes=208522xxx."
       },
       "diameter": {
         "raw": "470",
@@ -408,5 +408,5 @@
     "Produktkategorie": "FCM"
   },
   "curated_disagreement": null,
-  "notes": "The richest document in the corpus: a reagent table giving manufacturer, material, product description and diameter per row, with catalogue numbers on three of thirteen PolyAn products. It also answers an open question from bibliography.py -- SCB is Spectrum Calibration Nanobeads, which is the catalog's own Category for products 20812125, 20812225 and 20812500, and the number 0/10/50/500 is a fluorescence intensity level. PolyAn's Bead-Dye annotation for the row reads 'SCB', so their shorthand is the product line.\n\nThree things here are worth building against. Table rows are the highest-value evidence shape in the corpus and are exactly what a page-level text reader flattens; the diameter column holds bare numbers whose unit lives in the header ('Bead diameter (nm)'); and the catalog's submicron intervals overlap, so 490 nm and 500 nm each match two of them and cannot be resolved to one product.\n\nFour suppliers appear in this paper (PolyAn, Spherotech, Beckman Coulter, Thermo Scientific) across three materials, which makes it the strongest test of vendor and substrate discrimination. PolyAn (DG) answered question 3: the single-peak SCB products come from the 20802xxx series (20802125/20802225/20802500 for the three size classes). The numbered reagent-table products (20812125/20812225/20812500) are the 4-population mixes (208512xxx pattern)."
+  "notes": "The richest document in the corpus: a reagent table giving manufacturer, material, product description and diameter per row, with catalogue numbers on three of thirteen PolyAn products. It also answers an open question from bibliography.py -- SCB is Spectrum Calibration Nanobeads, which is the catalog's own Category for products 20812125, 20812225 and 20812500, and the number 0/10/50/500 is a fluorescence intensity level. PolyAn's Bead-Dye annotation for the row reads 'SCB', so their shorthand is the product line.\n\nThree things here are worth building against. Table rows are the highest-value evidence shape in the corpus and are exactly what a page-level text reader flattens; the diameter column holds bare numbers whose unit lives in the header ('Bead diameter (nm)'); and the catalog's submicron intervals overlap, so 490 nm and 500 nm each match two of them and cannot be resolved to one product.\n\nFour suppliers appear in this paper (PolyAn, Spherotech, Beckman Coulter, Thermo Scientific) across three materials, which makes it the strongest test of vendor and substrate discrimination. PolyAn answered question 3: the single-peak SCB products come from the 20802xxx series (20802125/20802225/20802500 for the three size classes). The numbered reagent-table products (20812125/20812225/20812500) are the 4-population mixes (208512xxx pattern)."
 }

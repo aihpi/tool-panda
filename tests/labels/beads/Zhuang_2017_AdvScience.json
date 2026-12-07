@@ -33,7 +33,7 @@
         "raw": "PMMA ... spherical particles",
         "catalog": "Microparticles"
       },
-      "notes": "The surface is stated indirectly: the paper names a biotin-streptavidin pair without saying which partner is on the bead. Two sibling papers from the same lab settle it -- Mostaghaci_2018 and Schauer_2018 both describe streptavidin-coated PolyAn particles with biotinylated bacteria, Mostaghaci_2018 at this same 2.2 µm -- so streptavidin is the bead side. The inference is from the corpus rather than this sentence, and is recorded here rather than left out because the alternative reading (biotin on the bead) is not a catalog surface at all.\n\n2.2 µm is not a catalog diameter, and it is the third microswimmer paper to state it. PolyAn (DG) confirmed: 2.2 µm belongs to the 2 µm product class."
+      "notes": "The surface is stated indirectly: the paper names a biotin-streptavidin pair without saying which partner is on the bead. Two sibling papers from the same lab settle it -- Mostaghaci_2018 and Schauer_2018 both describe streptavidin-coated PolyAn particles with biotinylated bacteria, Mostaghaci_2018 at this same 2.2 µm -- so streptavidin is the bead side. The inference is from the corpus rather than this sentence, and is recorded here rather than left out because the alternative reading (biotin on the bead) is not a catalog surface at all.\n\n2.2 µm is not a catalog diameter, and it is the third microswimmer paper to state it. PolyAn confirmed: 2.2 µm belongs to the 2 µm product class."
     }
   ],
   "curated": {

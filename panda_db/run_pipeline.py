@@ -29,7 +29,7 @@ _MIN_CHARS = 500  # a converted paper with less text than this is almost certain
 
 def report_cache_state(line: ProductLine) -> None:
     """Say which PDFs of a line still lack a converted file, and which converted files are
-    unreadable or carry almost no text (a scan; see README, OCR by hand)."""
+    unreadable or carry almost no text (a scan; see docs/troubleshooting.md, OCR by hand)."""
     have = {path.stem for path in line.docling_dir.glob("*.json")}
     missing = sorted(pdf.name for pdf in line.pdf_dir.glob("*.pdf") if pdf.stem not in have)
     if missing:
@@ -42,7 +42,7 @@ def report_cache_state(line: ProductLine) -> None:
             print(f"  WARNING {path.name}: not readable as JSON; delete it, the chat converts the paper again")
             continue
         if chars < _MIN_CHARS:
-            print(f"  WARNING {path.name}: only {chars} characters of text, a scan? See README, OCR by hand")
+            print(f"  WARNING {path.name}: only {chars} characters of text, a scan? See docs/troubleshooting.md, OCR by hand")
 
 
 def prune_removed(line: ProductLine) -> None:

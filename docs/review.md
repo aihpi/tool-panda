@@ -6,7 +6,7 @@ Paths are relative to the data folder `PANDA_DATA`. The stem is the PDF's filena
 
 ## Steps
 
-1. `make review-app` starts the review app on this machine (`http://127.0.0.1:8765/`, `--port` changes it) and opens the browser. Ctrl-C in the terminal stops it.
+1. `make review-app` starts the review app on this machine (`http://127.0.0.1:8765/`; another port: `uv run --env-file .env python -m panda_db.review_app --port <port>`) and opens the browser. Ctrl-C in the terminal stops it.
 2. The first screen lists the papers that still need a look, most urgent first (see [Backlog](#backlog)). Click one.
 3. The PDF opens at the cited page; on the right, one card per product the extractors found (for beads: per bead population). Check each card against the paper, correct values, delete wrong populations, add missing ones (see [The app](#the-app)).
 4. Type your initials in the header and click "Save as reviewed". The paper leaves the list. "Save draft" keeps unfinished work without marking the paper reviewed.
@@ -41,7 +41,7 @@ The app's first screen and `make review` group the papers. A paper appears in on
 
 | Group | Meaning | What to do |
 |---|---|---|
-| human file without a converted paper of that name | The filename in `human_extracted/` matches no PDF stem | Rename the file to the exact stem |
+| human file without a converted paper of that name | The filename in `human_extracted/` matches no paper with metadata in `build/metadata/`: a misspelled name, a paper whose metadata step failed, or a removed paper | Rename the file to the exact stem, fix the metadata step, or move the file of a removed paper out of the folder |
 | human file broken | Not valid JSON, or a value the loader rejects; the reason is printed | Fix the file at the named position |
 | nothing found by either extractor | Almost certainly a miss: papers are added because they use PolyAn products of their line | Read the paper, write the populations by hand, or record that there are none |
 | rule found something, model nothing | One extractor may be wrong | Read the paper |
@@ -79,7 +79,7 @@ The same file after a review. The paper's methods section names the product numb
 ```json
 {
   "document": "Example_2024_Journal",
-  "reviewed_by": "DG",
+  "reviewed_by": "AB",
   "notes": null,
   "populations": [
     {
@@ -177,5 +177,5 @@ The first five can only happen when editing the file by hand; the app composes t
 ## After the review
 
 - The chat tool reports `source = human` for the paper and the tool description tells the model that this means confirmed by PolyAn.
-- The file is the record. The database is rebuilt from the files on every `make update` and can be deleted at any time without losing a review; `build/` can be deleted too.
+- The file is the record. The database is rebuilt from the files on every `make update` and can be deleted at any time without losing a review. `build/` stays: it holds manual metadata fixes, and the model readings in it cost one model call per paper to rebuild.
 - The machine readings in `build/extracted/` and `build/llm_extracted/` stay as they are, for the scorecard in `tests/extraction_comparison.md`.

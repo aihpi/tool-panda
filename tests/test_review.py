@@ -53,7 +53,7 @@ def test_one_reading_per_paper_in_order_human_model_rule(data):
     data("both", model=[POP], rule=[rule, rule])
     data("rule_only", model=[], rule=[rule])
     data("neither", model=[], rule=[])
-    data("finished", model=[POP], human={"reviewed_by": "DG", "populations": []})
+    data("finished", model=[POP], human={"reviewed_by": "AB", "populations": []})
     data("draft", model=[POP], human={"reviewed_by": None, "populations": []})
     data("blank", model=[POP], human={"reviewed_by": "  ", "populations": []})
     create([LINE], DB)
@@ -66,7 +66,7 @@ def test_one_reading_per_paper_in_order_human_model_rule(data):
 
 def test_human_values_are_kept_and_missing_catalog_values_filled(data):
     catalog = LINE.catalog
-    data("p", human={"reviewed_by": "DG", "populations": [
+    data("p", human={"reviewed_by": "AB", "populations": [
         {"page": 1, "quote": "q", "diameter": {"raw": "6.5 µm"}, "surface": {"raw": "carboxylated"}},
         {"page": 1, "quote": "q", "diameter": {"raw": "9.6 μm", "catalog": None}, "notes": "off catalog"},
         {"page": 1, "quote": "q", "product_number": {"raw": "10512011"}},
@@ -83,8 +83,8 @@ def test_human_values_are_kept_and_missing_catalog_values_filled(data):
 
 def test_broken_human_file_is_reported_and_the_machine_reading_used(data, capsys):
     data("p", model=[POP], human="{not json")
-    data("q", model=[POP], human={"reviewed_by": "DG", "populations": [{"page": "3", "quote": "x"}]})
-    data("typo", model=[POP], human={"reviewed_by": "DG", "populations": [
+    data("q", model=[POP], human={"reviewed_by": "AB", "populations": [{"page": "3", "quote": "x"}]})
+    data("typo", model=[POP], human={"reviewed_by": "AB", "populations": [
         {"page": 1, "quote": "x", "diameter": {"raw": "6.5 µm", "catalog": "6,5 µm"}}]})
     create([LINE], DB)
     out = capsys.readouterr().out
@@ -98,7 +98,7 @@ def test_finished_human_file_replaces_the_model_rows(data):
     human_pop = {"page": 4, "quote": "carboxylated 3 µm beads", "diameter": {"raw": "3 µm"},
                  "surface": {"raw": "carboxylated", "catalog": "Streptavidin", "family": "Carboxy", "is_3d": None},
                  "spectra": "ex 488 / em 520"}
-    data("p", model=[POP, POP], human={"reviewed_by": "DG", "populations": [human_pop]})
+    data("p", model=[POP, POP], human={"reviewed_by": "AB", "populations": [human_pop]})
     create([LINE], DB)
     conn = connect(DB)
     rows = conn.execute("SELECT m.source, m.surface_catalog, m.spectra_raw, m.candidate_count FROM mention_beads m").fetchall()
@@ -125,7 +125,7 @@ def test_backlog_puts_each_paper_in_one_group_by_urgency(data):
     data("rule_only", model=[], rule=[POP])
     data("draft", model=[POP], human={"reviewed_by": None, "populations": []})
     data("unreviewed", model=[POP])
-    data("done", model=[POP], human={"reviewed_by": "DG", "populations": []})
+    data("done", model=[POP], human={"reviewed_by": "AB", "populations": []})
     data("broken", model=[POP], human="{")
     (LINE.human_extracted_dir / "typo.json").write_text("{}", encoding="utf-8")
     groups, errors = review.backlog(LINE)
@@ -158,7 +158,7 @@ def test_draft_comes_from_the_model_or_the_rules_and_is_never_overwritten(data):
 
 def test_rebuilding_twice_gives_the_same_database(data):
     data("p", model=[POP])
-    data("h", model=[POP], human={"reviewed_by": "DG", "populations": [
+    data("h", model=[POP], human={"reviewed_by": "AB", "populations": [
         {"page": 1, "quote": "q", "diameter": {"raw": "6.5 µm"}, "surface": {"raw": "streptavidin"}}]})
 
     def snapshot():
@@ -182,7 +182,7 @@ def test_rebuilding_twice_gives_the_same_database(data):
 def test_backlog_is_a_partition_of_the_unfinished_papers(data):
     stems = {"a": dict(model=[POP]), "b": dict(model=[], rule=[POP]), "c": dict(model=[], rule=[]),
              "d": dict(model=[POP], human={"reviewed_by": None, "populations": []}),
-             "e": dict(model=[POP], human={"reviewed_by": "DG", "populations": []}),
+             "e": dict(model=[POP], human={"reviewed_by": "AB", "populations": []}),
              "f": dict(model=[POP], human="{")}
     for stem, kwargs in stems.items():
         data(stem, **kwargs)
@@ -196,7 +196,7 @@ def test_stems_with_spaces_and_umlauts(data):
     path = review.draft(stem, LINE)
     assert path.name == f"{stem}.json"
     doc = json.loads(path.read_text(encoding="utf-8"))
-    doc["reviewed_by"] = "DG"
+    doc["reviewed_by"] = "AB"
     path.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
     assert review.reading(stem, LINE)[0] == "human"
     create([LINE], DB)

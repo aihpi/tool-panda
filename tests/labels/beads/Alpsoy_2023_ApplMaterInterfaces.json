@@ -38,7 +38,7 @@
         "raw": "microparticles",
         "catalog": "Microparticles"
       },
-      "notes": "The sentence contradicts itself: it calls the particles 'fluorescent green' and names them 'PolyAn Pink 20'. Recorded, not resolved. The product number is absent from the catalog and is one digit from the real 10671009 -- not corrected; its size segment 009 resolves to 8.5 or 9 µm, which is close to but not the same as the stated 9.6 µm, and 9.6 µm is not a catalog diameter at all. PolyAn (DG) confirmed: the intended product number is 10570009 — the paper has a typo (10670009 vs 10570009). The raw value is kept as the paper writes it; catalog stays null because 10670009 is genuinely absent from the catalog, but 10570009 is the product PolyAn shipped."
+      "notes": "The sentence contradicts itself: it calls the particles 'fluorescent green' and names them 'PolyAn Pink 20'. Recorded, not resolved. The product number is absent from the catalog and is one digit from the real 10671009 -- not corrected; its size segment 009 resolves to 8.5 or 9 µm, which is close to but not the same as the stated 9.6 µm, and 9.6 µm is not a catalog diameter at all. PolyAn confirmed: the intended product number is 10570009 — the paper has a typo (10670009 vs 10570009). The raw value is kept as the paper writes it; catalog stays null because 10670009 is genuinely absent from the catalog, but 10570009 is the product PolyAn shipped."
     },
     {
       "evidence": [

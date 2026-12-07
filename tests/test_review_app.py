@@ -44,12 +44,12 @@ def test_opening_a_paper_writes_the_draft_and_carries_pages_and_vocabulary(data)
 
 def test_save_checks_like_the_loader_and_warns_about_quotes_not_on_the_page(data):
     doc = review_app.paper_payload(LINE, "p")["doc"]
-    doc["reviewed_by"] = "DG"
+    doc["reviewed_by"] = "AB"
     doc["populations"][0]["surface"]["catalog"] = "3D-Carboxy"
     doc["populations"].append({"page": 2, "quote": "not in the paper", "diameter": {"raw": "3 µm"}})
     assert review_app.save(LINE, "p", doc) == ["population 2: the quote was not found on page 2"]
     saved = json.loads((LINE.human_extracted_dir / "p.json").read_text(encoding="utf-8"))
-    assert saved["reviewed_by"] == "DG"
+    assert saved["reviewed_by"] == "AB"
     assert saved["populations"][0]["surface"] == {"raw": "Carboxylated", "catalog": "3D-Carboxy", "family": "Carboxy", "is_3d": None}, \
         "fields the form does not show survive a save"
     assert saved["populations"][1]["dye"] is None, "check() normalises missing attributes"
@@ -78,7 +78,7 @@ def test_stems_are_plain_names_of_converted_papers(data):
 
 def test_opening_a_file_that_fails_the_check_names_the_problem(data):
     (LINE.human_extracted_dir / "p.json").write_text(
-        json.dumps({"reviewed_by": "DG", "populations": [{"page": 2, "quote": "x", "diameter": "6.5 µm"}]}), encoding="utf-8")
+        json.dumps({"reviewed_by": "AB", "populations": [{"page": 2, "quote": "x", "diameter": "6.5 µm"}]}), encoding="utf-8")
     with pytest.raises(ValueError, match="'diameter' must be null or an object with 'raw'.*text editor"):
         review_app.paper_payload(LINE, "p")
     (LINE.human_extracted_dir / "p.json").write_text("{", encoding="utf-8")
@@ -88,7 +88,7 @@ def test_opening_a_file_that_fails_the_check_names_the_problem(data):
 
 def test_backlog_payload_separates_errors_and_lists_finished_papers(data):
     (LINE.metadata_dir / "done.json").write_text(json.dumps({"stem": "done", "doi": "10.1/d", "title": "d"}), encoding="utf-8")
-    (LINE.human_extracted_dir / "done.json").write_text(json.dumps({"reviewed_by": "DG", "populations": []}), encoding="utf-8")
+    (LINE.human_extracted_dir / "done.json").write_text(json.dumps({"reviewed_by": "AB", "populations": []}), encoding="utf-8")
     (LINE.metadata_dir / "broken.json").write_text(json.dumps({"stem": "broken", "doi": "10.1/b", "title": "b"}), encoding="utf-8")
     (LINE.human_extracted_dir / "broken.json").write_text("{", encoding="utf-8")
     payload = review_app.backlog_payload(LINE)

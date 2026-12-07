@@ -65,7 +65,7 @@ Attributes are `product_number`, `diameter`, `dye`, `surface`, `format`, each ei
 
 `raw` present with `catalog: null` *is* the off-catalog signal; no extra flag is needed. `Braun_2017` reports 4.6 µm and the catalog's nearest legal value is 5 µm — the label records 4.6 and refuses to snap. Same rule as product-number digits: never correct, always flag.
 
-The reverse case, `raw: null` with a value, exists since PolyAn reviewed the labels: they know product numbers and surfaces the papers never printed. Such a value goes in `catalog` when it is a listed product, or in `oem`, `candidate` or `oem_series` when it is not, always with a note that names the source (`PolyAn (DG)`). `raw: null` therefore means "the paper does not say it, PolyAn does", and the extractor cannot be expected to find it.
+The reverse case, `raw: null` with a value, exists since PolyAn reviewed the labels: they know product numbers and surfaces the papers never printed. Such a value goes in `catalog` when it is a listed product, or in `oem`, `candidate` or `oem_series` when it is not, always with a note that names the source (`PolyAn`). `raw: null` therefore means "the paper does not say it, PolyAn does", and the extractor cannot be expected to find it.
 
 `surface` carries two extra keys, because a chemistry named in prose usually cannot be narrowed to one product. The catalog holds both a plain and a `3D-` variant of Aldehyde, Azide and Carboxy, so a paper writing "carboxylated" has genuinely not said which it used:
 

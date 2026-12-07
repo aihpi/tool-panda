@@ -45,7 +45,7 @@
         "raw": "microspheres",
         "catalog": "Microparticles"
       },
-      "notes": "Docling renders both diameters as 'm M' rather than 'µm' -- '5 m M and 2 m M diameter' -- having lost the micro sign entirely. A unit matcher keyed on µm/μm will miss both sizes in this document, and no amount of catalog-derived vocabulary fixes that: the character simply is not there. Reading them as 5 µm and 2 µm is the only sense the sentence has, and PolyAn's Micro annotation is consistent. 'microspheres' is a third word for the format, after microbeads and microparticles. PolyAn (DG) confirmed product 10836005 (5 µm, transparent, 3D-Aldehyde). DG also noted ALD was misfiled in Bead-Dye column of Literaturliste; the correct column is Bead-Surface."
+      "notes": "Docling renders both diameters as 'm M' rather than 'µm' -- '5 m M and 2 m M diameter' -- having lost the micro sign entirely. A unit matcher keyed on µm/μm will miss both sizes in this document, and no amount of catalog-derived vocabulary fixes that: the character simply is not there. Reading them as 5 µm and 2 µm is the only sense the sentence has, and PolyAn's Micro annotation is consistent. 'microspheres' is a third word for the format, after microbeads and microparticles. PolyAn confirmed product 10836005 (5 µm, transparent, 3D-Aldehyde). PolyAn also noted ALD was misfiled in Bead-Dye column of Literaturliste; the correct column is Bead-Surface."
     },
     {
       "evidence": [
@@ -75,7 +75,7 @@
         "raw": "microspheres",
         "catalog": "Microparticles"
       },
-      "notes": "The second size in the same sentence, carrying the SARS-CoV-2 nucleoprotein. Same Docling unit loss. PolyAn (DG) confirmed product 10836002 (2 µm, transparent, 3D-Aldehyde)."
+      "notes": "The second size in the same sentence, carrying the SARS-CoV-2 nucleoprotein. Same Docling unit loss. PolyAn confirmed product 10836002 (2 µm, transparent, 3D-Aldehyde)."
     }
   ],
   "curated": {
@@ -84,6 +84,6 @@
     "Bead-Surface": "",
     "Produktkategorie": "FCM"
   },
-  "curated_disagreement": "PolyAn's Bead-Dye cell reads 'ALD' and Bead-Surface is empty — DG confirmed this is a data-entry error: ALD belongs in Bead-Surface. The paper states aldehyde surface and transparent dye, matching the corrected reading.",
+  "curated_disagreement": "PolyAn's Bead-Dye cell reads 'ALD' and Bead-Surface is empty — PolyAn confirmed this is a data-entry error: ALD belongs in Bead-Surface. The paper states aldehyde surface and transparent dye, matching the corrected reading.",
   "notes": "The second document where a surface chemistry sits in PolyAn's Bead-Dye column: 'ALD' is Aldehyde, and their Bead-Surface cell is empty. Like Braun_2017's 'CAR', this is a misfiling rather than a contradiction -- the paper confirms aldehyde and additionally gives a dye (transparent) they did not record. Aldehyde is one of the three ambiguous families, so is_3d stays unknown and both Aldehyde and 3D-Aldehyde remain candidates."
 }

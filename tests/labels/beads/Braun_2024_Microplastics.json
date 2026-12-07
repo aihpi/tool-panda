@@ -49,7 +49,7 @@
         "raw": "Nanobeads",
         "catalog": "Submicron particles"
       },
-      "notes": "165 nm is a point value and the catalog stores submicron sizes as intervals, so it lands inside exactly one of them: 151-200 nm. That is a lookup, not a rounding. The ~0.6 µm figure on page 4 is deliberately NOT recorded as a diameter -- it is the measured size of aggregates formed in cell culture, three times the product size, and treating it as a diameter would invent a bead the catalog has no equivalent for. PolyAn (DG) confirmed: Nanobeads always use plain (non-3D) surface, so is_3d=false and the catalog value is Carboxy."
+      "notes": "165 nm is a point value and the catalog stores submicron sizes as intervals, so it lands inside exactly one of them: 151-200 nm. That is a lookup, not a rounding. The ~0.6 µm figure on page 4 is deliberately NOT recorded as a diameter -- it is the measured size of aggregates formed in cell culture, three times the product size, and treating it as a diameter would invent a bead the catalog has no equivalent for. PolyAn confirmed: Nanobeads always use plain (non-3D) surface, so is_3d=false and the catalog value is Carboxy."
     },
     {
       "evidence": [
@@ -76,7 +76,7 @@
         "raw": "microbeads",
         "catalog": "Microparticles"
       },
-      "notes": "Docling renders '2 µm diameter' as '2 µ mdiameter', running the unit into the following word -- the same artefact as in Bergmann_2021. PolyAn (DG) confirmed: Microbeads always use 3D surface, so is_3d=true and the catalog value is 3D-Carboxy."
+      "notes": "Docling renders '2 µm diameter' as '2 µ mdiameter', running the unit into the following word -- the same artefact as in Bergmann_2021. PolyAn confirmed: Microbeads always use 3D surface, so is_3d=true and the catalog value is 3D-Carboxy."
     }
   ],
   "curated": {
