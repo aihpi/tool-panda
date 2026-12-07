@@ -1,9 +1,10 @@
 """The product catalogue as an in-memory lookup, shaped by a definition file.
 
-``bead_db/catalogue.yaml`` names the CSV and declares the attributes the
+``product_literature/<line>/catalogue.yaml`` names the CSV and declares the attributes the
 pipeline extracts, each with a kind:
 
     text            column values plus synonyms, matched as whole words
+                    (a pattern with one group cuts the value out of the cell)
     diameter        µm values and nm ranges, matched by size
     product_number  a pattern in the text; the digits of a match form the id
     free            a raw value only, no catalogue value
@@ -16,12 +17,12 @@ from __future__ import annotations
 
 import csv
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
 
-from panda_db import config
 
 # Catalogue diameters come in two shapes: an exact micron value or a submicron
 # range. Both the micro sign and a Greek mu occur in the wild, so accept either.
@@ -92,8 +93,11 @@ class Catalog:
     """The products, their vocabularies per attribute, and the definition."""
 
     def __init__(self, name: str, description: str, vendor_words: tuple[str, ...],
-                 attributes: dict[str, Attribute], products: tuple[Product, ...]) -> None:
+                 attributes: dict[str, Attribute], products: tuple[Product, ...], mention_noun: str,
+                 line_words: tuple[str, ...] = ()) -> None:
         self.name, self.description, self.vendor_words = name, description, vendor_words
+        self.line_words = line_words  # the line's generic nouns, lower case: beads, objektträger, platten
+        self.mention_noun = mention_noun  # what the model prompt calls one mention: a bead population, a slide product
         self.attributes = attributes
         self.products = products
         self.by_id = {p.id: p for p in products}
@@ -101,6 +105,9 @@ class Catalog:
             raise ValueError("vendor_words must name at least one word, the extractors look for it")
         if not products:
             raise ValueError("the catalogue CSV has no rows")
+        if len(self.by_id) != len(products):
+            twice = sorted(i for i, n in Counter(p.id for p in products).items() if n > 1)
+            raise ValueError(f"product id(s) twice in the catalogue CSV: {twice[:5]}")
         lengths = {len(p.id) for p in products}
         if len(lengths) != 1:
             raise ValueError(f"product ids of unequal length: {sorted(lengths)}")
@@ -119,9 +126,8 @@ class Catalog:
                     raise ValueError(f"{a.name}: synonym value(s) not in column {a.column!r}: {bad}")
 
     @classmethod
-    def load(cls, path: Path | None = None) -> Catalog:
+    def load(cls, path: Path) -> Catalog:
         """Read the definition, then the CSV it names."""
-        path = path or config.CATALOGUE_YAML
         spec = _spec(path)
         if missing := [k for k in ("name", "catalog", "id_column", "title_column", "attributes") if k not in spec]:
             raise ValueError(f"{path.name}: missing {', '.join(missing)}")
@@ -143,15 +149,28 @@ class Catalog:
         def cell(row: dict, column: str) -> str:
             return (row.get(column) or "").strip()  # a short row yields None for its missing cells
 
+        def value(row: dict, a: Attribute) -> str:
+            if a.kind != "text" or not a.pattern:
+                return cell(row, a.column)
+            m = re.search(a.pattern, cell(row, a.column))  # one column, several properties: "3D-Epoxy"
+            return (m.group(1) or "").strip() if m else ""
+
         products = tuple(
             Product(
-                id=cell(row, spec["id_column"]),
+                id="".join(cell(row, spec["id_column"]).split()),  # `006 95 251`: a paper's number is matched as digits
                 title=cell(row, spec["title_column"]),
-                values={a.name: cell(row, a.column) for a in attributes.values() if a.column},
+                values={a.name: value(row, a) for a in attributes.values() if a.column},
             )
             for row in rows
         )
-        return cls(spec["name"], spec.get("description", ""), tuple(spec.get("vendor_words") or ()), attributes, products)
+        words = spec.get("line_words") or []
+        if not isinstance(words, list) or not all(isinstance(w, str) and w.strip() for w in words):
+            raise ValueError(f"{path.name}: line_words must be a list of words")  # an empty word matches anywhere
+        words = [w.lower() for w in words]
+        if twice := sorted({w for w in words if words.count(w) > 1}):
+            raise ValueError(f"{path.name}: line_words has {', '.join(twice)} twice (case does not count)")
+        return cls(spec["name"], spec.get("description", ""), tuple(spec.get("vendor_words") or ()), attributes, products,
+                   str(spec.get("mention_noun") or "population"), tuple(words))
 
     @property
     def primary(self) -> list[Attribute]:
@@ -202,10 +221,9 @@ def _spec(path: Path) -> dict:
     return spec
 
 
-def csv_path(definition: Path | None = None) -> Path | None:
+def csv_path(definition: Path) -> Path | None:
     """The CSV a definition names, without loading the catalogue; None when the
     definition is missing or names no file. For make check, which reports both."""
-    definition = definition or config.CATALOGUE_YAML
     if not definition.is_file():
         return None
     spec = _spec(definition)
@@ -228,9 +246,11 @@ def _attribute(name: str, raw: dict) -> Attribute:
             raise ValueError(f"{name}: synonym {wording!r}: {value!r} must be text; quote it")
     if raw.get("pattern"):
         try:
-            re.compile(raw["pattern"])
+            compiled = re.compile(raw["pattern"])
         except re.error as e:
             raise ValueError(f"{name}: pattern does not compile ({e})") from None
+        if kind == "text" and compiled.groups != 1:
+            raise ValueError(f"{name}: a text pattern needs exactly one group, the value")
     return Attribute(
         name=name, kind=kind, column=raw.get("column"), description=raw.get("description", ""),
         secondary=bool(raw.get("secondary")), synonyms=dict(raw.get("synonyms") or {}),
@@ -240,11 +260,14 @@ def _attribute(name: str, raw: dict) -> Attribute:
 
 
 def _summary() -> None:
-    catalog = Catalog.load()
-    print(f"{catalog.name}: {len(catalog.products)} products, {len(catalog.by_id)} distinct ids of {catalog.id_length} digits")
-    for a in catalog.attributes.values():
-        n = len(catalog.values(a.name)) if a.kind != "free" else "-"
-        print(f"  {a.name:16} {a.kind:15} {n:>4} values{'  (secondary)' if a.secondary else ''}")
+    from panda_db.config import selected_lines
+
+    for line in selected_lines():
+        catalog = line.catalog
+        print(f"{line.name}: {len(catalog.products)} products, {len(catalog.by_id)} distinct ids of {catalog.id_length} digits")
+        for a in catalog.attributes.values():
+            n = len(catalog.values(a.name)) if a.kind != "free" else "-"
+            print(f"  {a.name:16} {a.kind:15} {n:>4} values{'  (secondary)' if a.secondary else ''}")
 
 
 if __name__ == "__main__":

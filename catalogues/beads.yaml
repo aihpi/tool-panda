@@ -3,6 +3,7 @@
 name: beads
 description: PolyAn makes fluorescent PMMA microspheres used in flow cytometry, microscopy and related assays.
 vendor_words: [PolyAn]
+line_words: [bead, beads, microparticle, microparticles, microsphere, microspheres, particle, particles, partikel, perle, perlen]   # generic nouns of the line
 catalog: PolyAn_Katalog_Bead-Produkte.csv   # relative to this file; csv: {delimiter: ";", encoding: utf-8-sig} are the defaults
 id_column: ID
 title_column: Title

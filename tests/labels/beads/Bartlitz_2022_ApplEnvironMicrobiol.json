@@ -45,7 +45,7 @@
         "raw": "PMMA beads",
         "catalog": "Microparticles"
       },
-      "notes": "Dye only -- no diameter, no surface chemistry, no product number anywhere in the paper. 'PMMA beads' names the substrate rather than micron vs submicron, so format carries no catalog value. The dye name is written 'PolyAn Blue' on page 15 and 'PolyAn blue' on page 17, so matching has to be case-insensitive. PolyAn (DG) confirmed: Focus Bead is a specific product — 2 µm unmodified Blue Beads, article number 10580002. It is a role in the assay (focusing aid), not a surface chemistry, and the product is fully specified."
+      "notes": "Dye only -- no diameter, no surface chemistry, no product number anywhere in the paper. 'PMMA beads' names the substrate rather than micron vs submicron, so format carries no catalog value. The dye name is written 'PolyAn Blue' on page 15 and 'PolyAn blue' on page 17, so matching has to be case-insensitive. PolyAn confirmed: Focus Bead is a specific product — 2 µm unmodified Blue Beads, article number 10580002. It is a role in the assay (focusing aid), not a surface chemistry, and the product is fully specified."
     }
   ],
   "curated": {

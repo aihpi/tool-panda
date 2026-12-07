@@ -37,9 +37,9 @@ Every other column is ignored. The values in the attribute columns are the vocab
 
 ## From the CSV to the definition file
 
-`bead_db/catalogue.yaml` tells the pipeline which CSV to read and which columns are attributes. The beads file is versioned as `catalogues/beads.yaml` in the repository; `make check` copies it into the data folder when it is missing. Writing one for another catalogue is five decisions.
+`product_literature/<line>/catalogue.yaml` tells the pipeline which CSV to read and which columns are attributes, one file per product line. The files are versioned as `catalogues/beads.yaml`, `slides.yaml` and `plates.yaml` in the repository; `make check` copies them into the data folder when they are missing, and a line counts once its CSV is next to its definition. Writing one for another catalogue is five decisions.
 
-1. **Name the files and the vendor.** `name` and `description` are used in the instruction to the model. `vendor_words` are the words that mark a mention of the vendor in a paper; the rule extractor looks only at text near them. `catalog`, `id_column` and `title_column` name the CSV and its two fixed columns.
+1. **Name the files and the vendor.** `name` and `description` are used in the instruction to the model. `vendor_words` are the words that mark a mention of the vendor in a paper; the rule extractor looks only at text near them. `catalog`, `id_column` and `title_column` name the CSV and its two fixed columns; spaces in an id (`006 95 251`) are dropped, because a paper's number is matched as digits. `mention_noun` is the instruction's word for one mention, default `population` (the usual term for a bead type); slides and plates use `product`, because in papers about cells "population" reads as a cell population.
 
    ```yaml
    name: beads
@@ -59,6 +59,8 @@ Every other column is ignored. The values in the attribute columns are the vocab
    | `product_number` | A pattern in the text; the digits of a match form the id, and the match counts when its first `prefix` digits open a catalogue id | `product_number` |
    | `free` | Raw value only, no catalogue value, never matched | `spectra`, `lifetime` |
 
+   A product number's `prefix` must be long enough that numbers in reference lists do not count: slide ids start with `000`, which DOI and ORCID numbers also do (`10.1097/00002030-...`), so slides use `prefix: 6`; beads and plates use 3.
+
 3. **Name the column and describe the field.** `column` is the CSV column with the values. `description` is one line for the model, saying what to write and giving an example; it becomes the field's explanation in the answer form.
 
    ```yaml
@@ -68,7 +70,26 @@ Every other column is ignored. The values in the attribute columns are the vocab
      description: "Diameter as written, with the unit as 'µm' or 'nm', e.g. '6.5 µm'"
    ```
 
-4. **Write down how papers say it.** Every text value is recognised by the catalogue's own spelling, so a value that papers write as the catalogue does needs nothing. Papers often say it differently: `synonyms` maps such wording to a column value, `carboxylated` to `Carboxy`, `SAV` to `Streptavidin`. Spellings and synonyms form one list and longer wordings are tried first, so `3D-Aldehyde` wins over `aldehyde`. `strip_prefix` covers the common case of a brand prefix: with `strip_prefix: "PolyAn "`, `PolyAn Red4` is also found as `Red4`. `variant_prefix` marks values that come in pairs, `Carboxy` and `3D-Carboxy`: wording that names only the chemistry yields both as candidates.
+   When one column holds two properties, a `pattern` with one group cuts each out of the cell. The slide and plate CSVs write `3D-Epoxy`; the definitions split it, so the chat can filter by surface and by 2D/3D separately and a paper that writes only "epoxy" matches both:
+
+   ```yaml
+   surface:
+     kind: text
+     column: Surface modification
+     pattern: '^(?:[23]D-)?(.+)$'      # 3D-Epoxy -> Epoxy
+   dimensionality:
+     kind: text
+     column: Surface modification
+     pattern: '^([23]D)-'              # 3D-Epoxy -> 3D; a cell without the prefix has no value
+   ```
+
+   The same key keeps a value out of the search: slides use `pattern: '^(?!Buffer$)(.+)$'` on the substrate, because "buffer" stands next to the vendor in almost every methods section.
+
+4. **Write down how papers say it.** Every text value is recognised by the catalogue's own spelling; `synonyms` maps other wording to a column value, `carboxylated` to `Carboxy`, `SAV` to `Streptavidin`.
+   - Spellings and synonyms form one list, longer wordings first, so `3D-Aldehyde` wins over `aldehyde`. A wording counts when no letter or digit stands directly before or after it and no decimal point before it: `NHS (hydrophilic)` is found, `0.96` is no 96-well plate.
+   - Take synonyms from the wording next to the vendor in the papers, and only wordings that name the product: a bare `amine` would also match "amine-modified oligonucleotides", so the slides definition lists `2d-amine` and `3d-amine` instead. German wordings follow the same rule, for example `Deckgläser` for `Coverslip`, `Glas` for `Glass`, `dreidimensional` for `3D`.
+   - The catalogue's own spelling always counts, so `Amino`, `3D` or `96` can still be read from unrelated words ("amino-modified DNA", "96 °C"). The model reads the context, and its reading replaces the rule reading for every paper it processes.
+   - `strip_prefix` covers a brand prefix: with `strip_prefix: "PolyAn "`, `PolyAn Red4` is also found as `Red4`. `variant_prefix` marks values that come in pairs, `Carboxy` and `3D-Carboxy`: wording that names only the chemistry yields both as candidates.
 
    ```yaml
    surface:
@@ -86,7 +107,7 @@ Every other column is ignored. The values in the attribute columns are the vocab
 
 5. **Mark what is stored but not extracted.** `secondary: true` keeps an attribute in the file format and the validation but leaves it out of the model's form and the scorecard. `format` is secondary: micron or submicron is the least a paper can say, and it never pins a product.
 
-The finished beads file is `catalogues/beads.yaml`. When it does not fit the CSV, loading stops with the attribute named: a column that is not in the CSV, a synonym whose value is not in its column, an unknown kind, a pattern that does not compile, an attribute name that is not a lower-case identifier, ids of unequal length. `uv run --env-file .env python -m panda_db.catalog` shows what loads: the product count and the number of values per attribute.
+The finished files are in `catalogues/`. When it does not fit the CSV, loading stops with the attribute named: a column that is not in the CSV, a synonym whose value is not in its column, an unknown kind, a pattern that does not compile, a text pattern without exactly one group, an attribute name that is not a lower-case identifier, ids of unequal length. `uv run --env-file .env python -m panda_db.catalog` shows what loads: the product count and the number of values per attribute.
 
 ## How the rule extractor reads a paper
 
@@ -112,16 +133,16 @@ The rules find what stands next to the vendor name. A bead size stated three pag
 
 `uv run --env-file .env python -m panda_db.llm_extract --prompt` prints this instruction as the model receives it; a run prints it once before the first paper.
 
-The model answers with a tool call, or with a plain JSON object when the server or the model does not support tools; both are read. The answer length is capped (`PAPER_EXTRACTION_MAX_TOKENS`, default 10000) and a cut-off answer is reported and retried on the next run instead of being stored as empty. An Ollama model receives a context length sized to the paper with every request; without it Ollama cuts a long paper to 4k tokens silently. `PAPER_EXTRACTION_JSON_SCHEMA=1` asks for the answer as JSON constrained to the form, for servers that support it.
+The model answers with a tool call, or with a plain JSON object when the server or the model does not support tools; both are read. A cut-off answer is reported and retried on the next run instead of being stored as empty. The settings (answer cap, JSON mode, Ollama): [Extending](extending.md#extraction-model).
 
-What the model writes is raw wording. The pipeline then resolves it exactly as it resolves the rules' findings.
+What the model writes is raw wording. The pipeline then resolves it exactly as it resolves the rules' findings, and resolves it again from the raw words whenever the database is built, so a synonym added later applies without a new model call.
 
 ## What both extractors share
 
-`resolve_population` in `extract.py` takes a population with raw values and fills in the rest: the catalogue value per attribute through the same finders, and the candidate products. It runs on the model's answer, and it runs again when the database loads a human file, so a reviewer may write `{"raw": "6.5 µm"}` and leave the catalogue value to the pipeline. A catalogue value written by a person is kept as written, even `null`, because a person may have decided that a value does not resolve.
+`resolve_population` in `extract.py` takes a population with raw values and fills in the rest: the catalogue value per attribute through the same finders, and the candidate products. It runs on the model's answer, again on every database build for the model's stored readings (their stored catalogue values dropped first), and when the database loads a human file, so a reviewer may write `{"raw": "6.5 µm"}` and leave the catalogue value to the pipeline. A catalogue value written by a person is kept as written, even `null`, because a person may have decided that a value does not resolve.
 
 ## Measuring a change
 
-`tests/labels/` holds one reference reading per paper, produced by a large language model (Claude Opus 5) reading the papers while the extractors were built, and checked in part by a PolyAn employee. They are not verified ground truth everywhere; they are the best reading available and the fixed yardstick. `uv run --env-file .env python -m panda_db.compare` scores both extractors against them: papers detected, attribute values found, product numbers found. Any change to the definition, the rules or the model is judged by that scorecard, not by reading a few outputs.
+`tests/labels/<line>/` holds one reference reading per paper (origin and format: `tests/labels/README.md`). They are not verified ground truth everywhere; they are the best reading available and the fixed yardstick. `uv run --env-file .env python -m panda_db.compare` scores both extractors against them: papers detected, attribute values found, product numbers found. Any change to the definition, the rules or the model is judged by that scorecard, not by reading a few outputs.
 
 The routine for a change without touching the live data: a throwaway data folder with the papers linked in and the catalogue, definition, metadata and human files copied; `extract --force` and `llm_extract` there; `compare`; and `panda_db.db` to rebuild the database and diff it against the live one. Labels change only after re-reading a paper, never to improve a score.

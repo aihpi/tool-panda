@@ -1,0 +1,69 @@
+# The catalogue definition for microplates and PCR strips. Kinds and keys:
+# see catalogues/beads.yaml and docs/extending.md.
+name: plates
+description: PolyAn makes microplates and PCR strips with functionalized 2D or 3D surfaces for immobilizing biomolecules, for example in ELISA-type assays.
+vendor_words: [PolyAn]
+line_words: [plate, plates, microplate, microplates, platte, platten, mikroplatte, mikroplatten, mikrotiterplatte,
+             mikrotiterplatten]   # generic nouns of the line
+mention_noun: product   # the model prompt's word for one mention; beads keep 'population'
+catalog: PolyAn_Katalog_Microplate-Produkte.csv
+id_column: ID
+title_column: Title
+
+attributes:
+  product_number:
+    kind: product_number
+    pattern: '\b(\d{3})[-\s]?(\d{2})[-\s]?(\d{3})\b'   # how papers write it: #00695251, 006 95 251
+    prefix: 3                                         # a match counts when its first 3 digits open a catalogue id
+    description: "Product number as written, e.g. '006 95 251'"
+  surface:
+    kind: text
+    column: Surface modification
+    pattern: '^(?:[23]D-)?(.+)$'                       # 3D-Epoxy -> Epoxy
+    description: "Surface chemistry as written, e.g. '3D-NHS' or 'epoxy-functionalized'"
+    synonyms:                                          # wordings found next to "PolyAn" in the plate papers
+      methyltetrazine: MTZ
+      epoxid: Epoxy                                    # German
+      aldehyd: Aldehyde
+      azid: Azide
+  dimensionality:
+    kind: text
+    column: Surface modification
+    pattern: '^([23]D)-'                               # 3D-Epoxy -> 3D; surfaces without a prefix have none
+    description: "'2D' or '3D' as written, also as part of a surface name such as '3D-NHS'"
+    synonyms:                                          # German, with the endings a question gives it
+      dreidimensional: 3D
+      dreidimensionale: 3D
+      dreidimensionalen: 3D
+      zweidimensional: 2D
+      zweidimensionale: 2D
+      zweidimensionalen: 2D
+  substrate:
+    kind: text
+    column: Substrate
+    description: "Kind of plate as written, e.g. 'polystyrene plate' or 'PCR strip tubes'"
+    synonyms:
+      pcr strip tubes: PP strip
+      polystyrene: PS plate
+      pcr tubes: PP strip
+  wells:
+    kind: text
+    column: Wells
+    description: "Number of wells as written, e.g. '96-well'"
+    synonyms:                                          # papers write the count with "well"; the bare number matches as well
+      96-well: "96"
+      96 well: "96"
+      384-well: "384"
+      384 well: "384"
+  well_format:
+    kind: text
+    column: Well format
+    description: "Shape of the well bottom as written, e.g. 'flat bottom' or 'C-bottom'"
+    synonyms:
+      pcr strip tubes: PCR 8-tube strips
+      flachboden: flat bottom                          # German
+      u-boden: U-bottom
+  color:
+    kind: text
+    column: Color
+    secondary: true

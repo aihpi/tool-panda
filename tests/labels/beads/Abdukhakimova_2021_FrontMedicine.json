@@ -44,7 +44,7 @@
       "spectra": {
         "raw": "excitation 610 nm and emission 690 nm"
       },
-      "notes": "The sentence gives one dye and two sizes, so this population and the 15 µm one share every attribute but diameter; the phrasing is 'sizes 9 and 15 µ m'. 'Red 550' is not one of the catalog's 16 dyes, which makes the spectra the only dye evidence here that could resolve to a catalog product. The beads are autoantigen-coated by the kit manufacturer, which is not a PolyAn surface modification, so surface is left unstated rather than guessed. PolyAn (DG) confirmed: 'Red 550' is a typographic error in the paper for 'Red5 50', meaning the Red5 dye at 50% fluorescence intensity. The number after a dye name is a relative intensity level, not a separate dye. OEM product for Medipan/GA Generic Assays."
+      "notes": "The sentence gives one dye and two sizes, so this population and the 15 µm one share every attribute but diameter; the phrasing is 'sizes 9 and 15 µ m'. 'Red 550' is not one of the catalog's 16 dyes, which makes the spectra the only dye evidence here that could resolve to a catalog product. The beads are autoantigen-coated by the kit manufacturer, which is not a PolyAn surface modification, so surface is left unstated rather than guessed. PolyAn confirmed: 'Red 550' is a typographic error in the paper for 'Red5 50', meaning the Red5 dye at 50% fluorescence intensity. The number after a dye name is a relative intensity level, not a separate dye. OEM product for Medipan/GA Generic Assays."
     },
     {
       "evidence": [
@@ -77,7 +77,7 @@
       "spectra": {
         "raw": "excitation 610 nm and emission 690 nm"
       },
-      "notes": "The second of the two sizes named in the same sentence. PolyAn (DG) confirmed: 'Red 550' is a typographic error in the paper for 'Red5 50', meaning the Red5 dye at 50% fluorescence intensity. The number after a dye name is a relative intensity level, not a separate dye. OEM product for Medipan/GA Generic Assays."
+      "notes": "The second of the two sizes named in the same sentence. PolyAn confirmed: 'Red 550' is a typographic error in the paper for 'Red5 50', meaning the Red5 dye at 50% fluorescence intensity. The number after a dye name is a relative intensity level, not a separate dye. OEM product for Medipan/GA Generic Assays."
     }
   ],
   "curated": {

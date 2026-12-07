@@ -1,9 +1,9 @@
-# RAG config for PANDA: the bead literature and PolyAn's brochures, plus the
-# search_bead_literature tool. The template loads it from /app/extra_tools/panda.yaml
+# RAG config for PANDA: the bead, slide and plate literature and PolyAn's brochures, plus the
+# database tools find_papers, describe_paper, count_papers and lookup_product. The template loads it from /app/extra_tools/panda.yaml
 # (see docker-compose.panda.yml). Paths are container paths: /panda-data is the
 # PANDA_DATA folder, read-only except docling/, which the chat fills with one Docling
 # JSON per PDF on first sight and reads from then on (the template's docling_json_dir).
-# tool-panda's pipeline reads docling/beads_literature/ only.
+# tool-panda's pipeline reads docling/<line>_literature/ of each product line.
 name: panda
 language: de
 
@@ -23,6 +23,22 @@ data_sources:
     extra_metadata: { Kategorie: beads_literature }
     pdf_options:
       docling_json_dir: /panda-data/docling/beads_literature
+    chunking:
+      strategy: semantic
+  - name: slides_literature
+    path: /panda-data/documents/slides_literature
+    format: pdf
+    extra_metadata: { Kategorie: slides_literature }
+    pdf_options:
+      docling_json_dir: /panda-data/docling/slides_literature
+    chunking:
+      strategy: semantic
+  - name: plates_literature
+    path: /panda-data/documents/plates_literature
+    format: pdf
+    extra_metadata: { Kategorie: plates_literature }
+    pdf_options:
+      docling_json_dir: /panda-data/docling/plates_literature
     chunking:
       strategy: semantic
   - name: brochures
@@ -49,8 +65,8 @@ profiles:
     description: "Alle Paper, Broschüren und Flyer"
   - id: paper
     name: "Nur Paper"
-    description: "Nur die wissenschaftlichen Publikationen mit PolyAn Micro- und Nanobeads"
-    retrieval_filters: { Kategorie: beads_literature }
+    description: "Nur die wissenschaftlichen Publikationen mit PolyAn-Produkten (Beads, Slides, Plates)"
+    retrieval_filters: { Kategorie: [beads_literature, slides_literature, plates_literature] }
   - id: broschueren
     name: "Nur Broschüren und Flyer"
     description: "Nur die PolyAn-eigenen Broschüren und Flyer"
@@ -61,13 +77,17 @@ sources:
   served_extensions: [.pdf]
 
 tools:
-  enabled: [search, list_documents, fetch_document, expand_context, verify_claim, search_bead_literature]
-  descriptions:   # search keeps the template's built-in text
-    list_documents: "Nenne alle Dokumente in der Wissensbasis (exakter source_file, Titel, Umfang). Nutze dies, um Dokumentnamen aufzulösen oder zu fragen, welche Paper vorhanden sind."
-    fetch_document: "Lade ein komplettes Paper (alle Abschnitte in Reihenfolge) über seinen exakten source_file. Für Zusammenfassungen/Überblicke besser als die Suche. Hole den source_file zuerst über list_documents."
-    expand_context: "Erweitere einen Suchtreffer um seine Nachbarabschnitte (±window um section_index im angegebenen Dokument), wenn ein Treffer abgeschnitten wirkt."
-    verify_claim: "Prüfe, ob eine geplante Aussage durch die Wissensbasis gestützt wird; liefert Belegstellen und ein supported-Signal."
-    search_bead_literature: "Durchsuche die PolyAn-Beads-Literaturdatenbank: welche Paper welche Bead-Produkte verwendet haben. Breite Anfragen (höchstens eine Eigenschaft, keine Produkt-ID) geben eine kompakte Papierliste zurück; Zitate stehen dann nur im Tool-Schritt. Enge Anfragen (Produkt-ID oder mindestens zwei von Oberfläche, Durchmesser, Farbstoff) geben volle Details zurück, mit Zitat, Seite und dem Kennzeichen confirmed (true = die Produktnummer steht wörtlich im Paper). source = human heißt von PolyAn geprüft, model und rule sind maschinell extrahiert. Die Ergebnistabelle wird dem Nutzer im Tool-Schritt angezeigt; fasse in Worten zusammen, wie viele Paper passen, wie viele eine bestätigte Produktnummer haben und was auffällt. Gib die Tabelle nicht wieder. Nutze dieses Tool, wenn gefragt wird, welche Paper einen bestimmten Bead-Typ oder ein Produkt verwendet haben."
+  enabled: [search, list_documents, fetch_document, expand_context, verify_claim,
+            find_papers, describe_paper, count_papers, lookup_product]
+  descriptions:   # the full-text tool (config key search, model-facing name rag_retrieve) keeps the template's built-in text
+    list_documents: "List every document in the knowledge base (exact source_file, title, size). Use it to resolve document names or to see which papers exist."
+    fetch_document: "Load a complete paper (all sections in order) by its exact source_file. Better than the search for summaries and overviews. Get the source_file from list_documents first."
+    expand_context: "Extend a search hit by its neighboring sections (±window around section_index in the given document) when a hit looks cut off."
+    verify_claim: "Check whether a planned statement is supported by the knowledge base; returns supporting passages and a supported signal."
+    find_papers: "Find the papers that used PolyAn products as described, across all product lines (beads, slides, plates). Pass the products in the user's own words, untranslated, or a product number as printed. Which papers, which products, how many: database tools; content of papers (methods, results, applications): full-text search `rag_retrieve`. Content about papers with a product: find_papers first, then `rag_retrieve` with `document` set to each returned file name (`<stem>.pdf`). Tiers: stated = the paper states every requested property; from_product = the paper names a product that has them; partly = nothing contradicts, some properties are not stated in the paper: say \"possibly\". For a product number: printed = the paper prints it; possible = the paper's product group contains it: never say \"used\". source human = reviewed by PolyAn. Numbers come from count_papers, never estimate. If nothing is understood, the tool returns the line's properties with example values: ask the user or try again. The user sees the tables in the tool step: summarize, do not repeat them."
+    describe_paper: "All PolyAn products one paper used, across all product lines, with quotes. Use it for \"What does paper X use?\". Pass the paper as the user writes it: DOI, \"Author et al. (2021)\", surname or title words. If the reference is ambiguous, the result lists candidates (paper, title, year, file): ask the user or call again with a more exact reference. Each mention gives the line, the values as written and as in the catalogue, whether the product number is printed, how many catalogue products fit (candidate_count), source (human = reviewed by PolyAn), page and quote. The user sees the table (one row per mention, or the candidate list) in the tool step: summarize, do not repeat it."
+    count_papers: "Count papers on PolyAn products, grouped by year, journal, product line or product property (e.g. surface, dimensionality). Use it for \"how many papers\", \"per year\", \"which journals\", \"which surfaces\". Can be restricted by product (the user's words), product number, line and years. Numbers always come from this tool, never estimate or count yourself; a paper counts under every value it states. Papers with a possible product number never count as used. The user sees the count table in the tool step: name the key numbers, do not repeat it. If nothing is understood, the tool returns the line's properties with example values: ask the user or try again. Not for listing papers: use find_papers."
+    lookup_product: "Look up PolyAn catalogue products: a product number tells you what the product is (line, title, properties); a description in the user's words lists the matching products. Use it for \"What is product 104 00 201?\" and \"Which products have ...?\". If nothing is understood, the tool returns the line's properties with example values: ask the user or try again. A description or a line also returns every value of the matching products per property, with its number of products. Not for papers: use find_papers. The user sees the product or the product list in the tool step: summarize, do not repeat it."
 
 # One judge call per answer while this is on.
 evaluation:
@@ -75,16 +95,21 @@ evaluation:
   judge_model: gemma-4-31b
 
 prompt:
-  auto_generate: true
+  system_prompt_path: system_prompt.md   # relative to this file: /app/extra_tools/system_prompt.md in the container
+  auto_generate: false   # never the template's generated prompt, even if system_prompt.md is missing
   starter_questions:
     de:
-      - "Welche Paper verwenden PolyAn-Beads mit der Artikelnummer 10512011?"
-      - "Welche Paper verwenden Streptavidin-beschichtete Beads?"
-      - "Welche Dokumente sind in der Wissensbasis?"
+      - "Welche Paper verwenden 3D-Epoxy-Slides?"
+      - "Welche PolyAn-Produkte verwendet Warmt et al. (2021)?"
+      - "Wie viele Paper pro Jahr verwenden PolyAn-Slides?"
+      - "Was ist das PolyAn-Produkt 104 00 201?"
+      - "Wie wurden Streptavidin-Beads in den Papern für ELISA eingesetzt?"
     en:
-      - "Which papers used PolyAn beads with product number 10512011?"
-      - "Which papers used streptavidin-coated beads?"
-      - "Which documents are in the knowledge base?"
+      - "Which papers used 3D-Epoxy slides?"
+      - "Which PolyAn products did Warmt et al. (2021) use?"
+      - "How many papers per year used PolyAn slides?"
+      - "What is the PolyAn product 104 00 201?"
+      - "How were streptavidin beads used for ELISA in the papers?"
 
 app:
   personalization_enabled: false

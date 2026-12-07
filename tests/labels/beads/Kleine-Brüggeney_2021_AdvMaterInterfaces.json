@@ -25,7 +25,7 @@
       },
       "surface": null,
       "format": null,
-      "notes": "The paper calls these polystyrene particles, but every one of the catalog's 870 products is PMMA -- Substrate has exactly one distinct value. So either the material is misstated or these are not PolyAn's catalog beads. The dye name Red4 is unmistakably PolyAn's, and PolyAn's own annotation for the row says Red4, so a misstated material is the likelier reading. Recorded as it stands: substrate has no slot in the schema, and the contradiction belongs in the notes rather than being resolved by dropping the population. PolyAn (DG) confirmed: PolyAn sells exclusively PMMA beads; calling these polystyrene is an author error in the paper."
+      "notes": "The paper calls these polystyrene particles, but every one of the catalog's 870 products is PMMA -- Substrate has exactly one distinct value. So either the material is misstated or these are not PolyAn's catalog beads. The dye name Red4 is unmistakably PolyAn's, and PolyAn's own annotation for the row says Red4, so a misstated material is the likelier reading. Recorded as it stands: substrate has no slot in the schema, and the contradiction belongs in the notes rather than being resolved by dropping the population. PolyAn confirmed: PolyAn sells exclusively PMMA beads; calling these polystyrene is an author error in the paper."
     }
   ],
   "curated": {

@@ -7,10 +7,10 @@
 help:
 	@echo "  make setup        # install into .venv with uv"
 	@echo "  make check        # report the data folder: what is there, what is missing"
-	@echo "  make update       # bring panda.db up to date with the PDFs in the data folder"
-	@echo "  make db           # only the last step: rebuild panda.db from the extraction output and the reviews"
+	@echo "  make update       # bring the database up to date with the PDFs of every product line"
+	@echo "  make db           # only the last step: rebuild the database from the extraction output and the reviews"
 	@echo "  make review       # list the papers that still need a review, by priority"
-	@echo "  make review STEM=\"<stem>\"   # write bead_db/human_extracted/<stem>.json to edit"
+	@echo "  make review STEM=\"<stem>\"   # write product_literature/<line>/human_extracted/<stem>.json to edit"
 	@echo "  make review-app   # the same review in the browser: PDF next to the populations, saves the same file"
 	@echo "  make test         # run the test suite"
 	@echo "  Without make: run the uv command a target prints, from this folder."

@@ -62,7 +62,7 @@
         "raw": "PMMA ... particles",
         "catalog": "Microparticles"
       },
-      "notes": "1.4 µm falls in a gap in the catalog's size coverage, not merely between two neighbouring values: the submicron ranges stop at 551-600 nm and the micron values start at 2 µm, so nothing in the catalog covers 600 nm to 2 µm. This is the first off-catalog diameter in the corpus that is off-catalog because the catalog has no product of that size at all, rather than because the stated number is a measurement. PolyAn (DG) confirmed: 1.4 µm is a real product made on customer request, outside the standard catalog size classes."
+      "notes": "1.4 µm falls in a gap in the catalog's size coverage, not merely between two neighbouring values: the submicron ranges stop at 551-600 nm and the micron values start at 2 µm, so nothing in the catalog covers 600 nm to 2 µm. This is the first off-catalog diameter in the corpus that is off-catalog because the catalog has no product of that size at all, rather than because the stated number is a measurement. PolyAn confirmed: 1.4 µm is a real product made on customer request, outside the standard catalog size classes."
     }
   ],
   "curated": {

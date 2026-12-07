@@ -122,6 +122,6 @@
     "Bead-Surface": "",
     "Produktkategorie": "FLIM / LT-FCM"
   },
-  "curated_disagreement": "PolyAn's Size annotation says Micro, but the paper uses three PolyAn products of which one -- product 20402175, cited by number -- is submicron at 151-200 nm. Not a conflict about a single bead but an incomplete Size flag on a paper that used both formats. Worth noting because the same one-row-per-publication format handled Kalita_2025 correctly with 'Nano+Micro'. PolyAn (DG) confirmed the label was incomplete — they had recorded only the two FLT Microbeads and overlooked the Red Nanobead (20402175). Size should be Nano+Micro.",
+  "curated_disagreement": "PolyAn's Size annotation says Micro, but the paper uses three PolyAn products of which one -- product 20402175, cited by number -- is submicron at 151-200 nm. Not a conflict about a single bead but an incomplete Size flag on a paper that used both formats. Worth noting because the same one-row-per-publication format handled Kalita_2025 correctly with 'Nano+Micro'. PolyAn confirmed the label was incomplete — they had recorded only the two FLT Microbeads and overlooked the Red Nanobead (20402175). Size should be Nano+Micro.",
   "notes": "Four bead products across two suppliers, three of them cited by number. The paper's title and PolyAn's annotation both frame this as a lifetime-bead study, and the two lifetime beads are indeed FLT products, but the third PolyAn product is an ordinary PolyAn Red submicron bead used for a different measurement."
 }

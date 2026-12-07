@@ -46,7 +46,7 @@
         "raw": "PMMA beads",
         "catalog": null
       },
-      "notes": "Docling loses the spaces around the units on page 4, rendering '4.6 × 10^5 2 µm or a maximum of 460 20 µm fluorescent beads' as '4.6 × 10 5 2 µ mor a maximum of 460 20 µ mfluorescent beads'. Page 5 states '2 µm' for this population independently, which confirms the reading. A count and a diameter running together like this is a live false-positive risk for a size matcher. PolyAn (DG) confirmed product number 10589002 for 2 µm unmodified Blue."
+      "notes": "Docling loses the spaces around the units on page 4, rendering '4.6 × 10^5 2 µm or a maximum of 460 20 µm fluorescent beads' as '4.6 × 10 5 2 µ mor a maximum of 460 20 µ mfluorescent beads'. Page 5 states '2 µm' for this population independently, which confirms the reading. A count and a diameter running together like this is a live false-positive risk for a size matcher. PolyAn confirmed product number 10589002 for 2 µm unmodified Blue."
     },
     {
       "evidence": [
@@ -75,7 +75,7 @@
         "raw": "PMMA beads",
         "catalog": null
       },
-      "notes": "The second size in the same page-4 sentence, injected at a lower count (a maximum of 460 beads). Only the 2 µm population recurs later in the paper. PolyAn (DG) confirmed product number 10589020 for 20 µm unmodified Blue."
+      "notes": "The second size in the same page-4 sentence, injected at a lower count (a maximum of 460 beads). Only the 2 µm population recurs later in the paper. PolyAn confirmed product number 10589020 for 20 µm unmodified Blue."
     }
   ],
   "curated": {

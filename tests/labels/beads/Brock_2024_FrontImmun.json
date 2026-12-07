@@ -37,7 +37,7 @@
         "raw": "transparent streptavidin beads",
         "catalog": "Microparticles"
       },
-      "notes": "The product number is a fourth written form beyond the three the handoff lists: not eight digits in any separator arrangement, but what looks like a custom-order code -- 'TP' then a date 190902 then 'KOM5'. It is not decomposable and resolves to nothing, so catalog is null. An eight-digit matcher will not see it at all, which is the right outcome; guessing at it would be worse. PolyAn (DG) confirmed: context implies Microbeads; curated Size is Micro."
+      "notes": "The product number is a fourth written form beyond the three the handoff lists: not eight digits in any separator arrangement, but what looks like a custom-order code -- 'TP' then a date 190902 then 'KOM5'. It is not decomposable and resolves to nothing, so catalog is null. An eight-digit matcher will not see it at all, which is the right outcome; guessing at it would be worse. PolyAn confirmed: context implies Microbeads; curated Size is Micro."
     }
   ],
   "curated": {

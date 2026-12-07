@@ -30,7 +30,8 @@ import sys
 
 import litellm
 
-from panda_db import config, docling_io
+from panda_db import docling_io
+from panda_db.config import ProductLine, selected_lines
 from panda_db.catalog import Catalog
 from panda_db.extract import resolve_population
 
@@ -48,7 +49,7 @@ _TOOL_NAME = "record_populations"
 def _schema(catalog: Catalog) -> dict:
     """One entry of the answer: page, quote, and one ``<name>_raw`` field per primary attribute."""
     properties = {
-        "page": {"type": "integer", "description": "Page number where this population is mentioned"},
+        "page": {"type": "integer", "description": f"Page number where this {catalog.mention_noun} is mentioned"},
         "quote": {"type": "string", "description": "Exact sentence(s) mentioning the product, verbatim from the paper"},
     }
     for attr in catalog.primary:
@@ -66,7 +67,7 @@ def _tool(catalog: Catalog) -> dict:
         "function": {
             "name": _TOOL_NAME,
             "description": (
-                f"Record ALL {vendor} {catalog.name} populations found in the paper as a list. "
+                f"Record ALL {vendor} {catalog.name} {catalog.mention_noun}s found in the paper as a list. "
                 "Call this exactly once. Use an empty list if none are mentioned."
             ),
             "parameters": {
@@ -74,7 +75,7 @@ def _tool(catalog: Catalog) -> dict:
                 "properties": {
                     "populations": {
                         "type": "array",
-                        "description": "One entry per distinct population or product number",
+                        "description": f"One entry per distinct {catalog.mention_noun} or product number",
                         "items": _schema(catalog),
                     }
                 },
@@ -90,19 +91,20 @@ def _prompt(catalog: Catalog, json_mode: bool = False) -> str:
     vendor = " or ".join(catalog.vendor_words)
     number = next((a for a in catalog.primary if a.kind == "product_number"), None)
     answer = "Reply with" if json_mode else f"Call {_TOOL_NAME} exactly once with"
+    noun = catalog.mention_noun
     lines = [f"You are extracting {vendor} {catalog.name} product mentions from a scientific paper.", ""]
     if catalog.description:
         lines += [catalog.description, ""]
     lines += [
-        f"{answer} a list of ALL distinct populations found in the paper. "
-        "Each entry in the list is one population" + (" or one product number:" if number else ":"),
+        f"{answer} a list of ALL distinct {noun}s found in the paper. "
+        f"Each entry in the list is one {noun}" + (" or one product number:" if number else ":"),
     ]
     if number:
         lines.append(f"- If a sentence lists several product numbers, add a SEPARATE entry for each number: "
                      f"same quote, different {number.name}_raw")
     lines += [
-        "- If the same population appears on several pages, include it only once",
-        f"- Only include populations made by {vendor} (ignore other brands)",
+        f"- If the same {noun} appears on several pages, include it only once",
+        f"- Only include {noun}s made by {vendor} (ignore other brands)",
         f"- If none are mentioned, {answer.lower()} an empty list",
     ]
     if any(a.kind == "diameter" for a in catalog.primary):
@@ -169,14 +171,15 @@ def _normalize_population(args: dict, catalog: Catalog) -> dict:
     return {**resolve_population(pop, catalog), "source": "model"}
 
 
-def extract(stem: str, catalog: Catalog) -> dict:
+def extract(stem: str, line: ProductLine) -> dict:
     """Extract populations from one paper using an LLM.
 
     Returns a dict in the same format as panda_db.extract.extract(), plus a
     top-level "model" field recording which model was used.
     """
+    catalog = line.catalog
     prompt, schema = _prompt(catalog, _JSON_SCHEMA), _schema(catalog)
-    page_texts = docling_io.pages(docling_io.load(stem))
+    page_texts = docling_io.pages(docling_io.load(stem, line))
     user_message = "\n\n".join(
         f"[Page {page}]\n{text.strip()}" for page, text in sorted(page_texts.items()) if text.strip()
     )
@@ -222,8 +225,8 @@ def extract(stem: str, catalog: Catalog) -> dict:
     return {"document": stem, "model": _MODEL, "populations": populations}
 
 
-def extract_all(catalog: Catalog | None = None, force: bool = False) -> None:
-    """Run LLM extraction on all papers in DOCLING_DIR.
+def extract_all(line: ProductLine, force: bool = False) -> None:
+    """Run LLM extraction on all converted papers of a product line.
 
     Skips papers that already have an output file unless force=True.
     """
@@ -233,13 +236,12 @@ def extract_all(catalog: Catalog | None = None, force: bool = False) -> None:
     if not (_API_KEY or _BASE_URL):
         print("LLM extraction: skipped, no gateway configured (PAPER_EXTRACTION_BASE_URL / _API_KEY, or LITELLM_*)")
         return
-    if catalog is None:
-        catalog = Catalog.load()
-    config.LLM_EXTRACTED_DIR.mkdir(parents=True, exist_ok=True)
-    stems = sorted(p.stem for p in config.DOCLING_DIR.glob("*.json"))
+    catalog = line.catalog
+    line.llm_extracted_dir.mkdir(parents=True, exist_ok=True)
+    stems = sorted(p.stem for p in line.docling_dir.glob("*.json"))
     skipped, shown = 0, False
     for stem in stems:
-        out = config.LLM_EXTRACTED_DIR / f"{stem}.json"
+        out = line.llm_extracted_dir / f"{stem}.json"
         if out.exists() and not force:
             skipped += 1
             continue
@@ -248,18 +250,19 @@ def extract_all(catalog: Catalog | None = None, force: bool = False) -> None:
             print(f"LLM extraction with {_MODEL}, instruction:\n{_prompt(catalog, _JSON_SCHEMA)}\n", flush=True)
             shown = True
         print(f"  {stem}...", flush=True)
-        result = extract(stem, catalog)
+        result = extract(stem, line)
         if result.pop("truncated", False):
             print(f"  WARNING {stem}: the answer was cut off at {_MAX_TOKENS} tokens and is not written; "
                   "raise PAPER_EXTRACTION_MAX_TOKENS and run again")
             continue
         out.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
     ran = len(stems) - skipped
-    print(f"LLM extraction: {ran} ran, {skipped} skipped -> {config.LLM_EXTRACTED_DIR}")
+    print(f"LLM extraction: {ran} ran, {skipped} skipped -> {line.llm_extracted_dir}")
 
 
 if __name__ == "__main__":
-    if "--prompt" in sys.argv:
-        print(_prompt(Catalog.load(), _JSON_SCHEMA))  # the instruction as the model sees it, no model call
-    else:
-        extract_all(force="--force" in sys.argv)
+    for _line in selected_lines():
+        if "--prompt" in sys.argv:
+            print(_prompt(_line.catalog, _JSON_SCHEMA))  # the instruction as the model sees it, no model call
+        else:
+            extract_all(_line, force="--force" in sys.argv)

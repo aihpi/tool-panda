@@ -18,12 +18,12 @@ from pathlib import Path
 
 from docling_core.types.doc.document import DoclingDocument, TableItem
 
-from panda_db import config
+from panda_db.config import ProductLine
 
 
-def load(stem: str) -> DoclingDocument:
-    """Load a converted document by filename stem, e.g. 'Kage_2020_SciReports_2'."""
-    return DoclingDocument.load_from_json(config.DOCLING_DIR / f"{stem}.json")
+def load(stem: str, line: ProductLine) -> DoclingDocument:
+    """Load a converted document of a product line by filename stem, e.g. 'Kage_2020_SciReports_2'."""
+    return DoclingDocument.load_from_json(line.docling_dir / f"{stem}.json")
 
 
 def _text_of(item) -> str:

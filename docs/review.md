@@ -1,27 +1,49 @@
 # Reviewing a paper
 
-The extractors read every paper twice, once with rules and once with a language model, and write what they find into `bead_db/build/`. A review checks that reading against the paper and records the correct one in `bead_db/human_extracted/<stem>.json`. Once that file is marked reviewed, it is the only reading of the paper the database uses, and the chat marks its results as `source = human`.
+The extractors read every paper twice, once with rules and once with a language model, and write what they find into `product_literature/<line>/build/`. A review checks that reading against the paper and records the correct one in `product_literature/<line>/human_extracted/<stem>.json`. Once that file is marked reviewed, it is the only reading of the paper the database uses, and the chat marks its results as `source = human`.
 
-Paths are relative to the data folder `PANDA_DATA`. The stem is the PDF's filename without `.pdf`. Commands run in `tool-panda/` after the one-time setup in the [README](../README.md#adding-a-paper); on Windows without `make`, the equivalent `uv run --env-file .env python -m panda_db.review_app` and `... panda_db.review` commands are listed there.
+Paths are relative to the data folder `PANDA_DATA`. The stem is the PDF's filename without `.pdf`. Commands run in `tool-panda/` after the [Quickstart](quickstart.md); on Windows without `make`, the equivalent commands are in the [README](../README.md#commands).
 
 ## Steps
 
-1. `make review-app` starts the review app on this machine (`http://127.0.0.1:8765/`, `--port` changes it) and opens the browser. Ctrl-C in the terminal stops it.
+1. `make review-app` starts the review app on this machine (`http://127.0.0.1:8765/`; another port: `uv run --env-file .env python -m panda_db.review_app --port <port>`) and opens the browser. Ctrl-C in the terminal stops it.
 2. The first screen lists the papers that still need a look, most urgent first (see [Backlog](#backlog)). Click one.
-3. The PDF opens at the cited page; on the right, one card per bead population the extractors found. Check each card against the paper, correct values, delete wrong populations, add missing ones (see [The app](#the-app)).
+3. The PDF opens at the cited page; on the right, one card per product the extractors found (for beads: per bead population). Check each card against the paper, correct values, delete wrong populations, add missing ones (see [The app](#the-app)).
 4. Type your initials in the header and click "Save as reviewed". The paper leaves the list. "Save draft" keeps unfinished work without marking the paper reviewed.
-5. `make update`, when done for the day. The database now takes the reviewed papers' bead mentions from their files instead of the model's output.
+5. `make update`, when done for the day. The database now takes the reviewed papers' mentions from their files instead of the model's output.
 
 A reviewed paper can be reopened from the "Reviewed" list at the bottom of the backlog and saved again, as a draft or as reviewed. "Tutorial" in the app's header repeats these steps.
 
+```mermaid
+stateDiagram-v2
+    [*] --> draft: paper opened in the app, or make review STEM
+    draft --> draft: Save draft
+    draft --> reviewed: Save as reviewed, with initials
+    reviewed --> draft: reopened and saved as draft
+    draft --> broken: hand edit that fails the check
+    reviewed --> broken: hand edit that fails the check
+    broken --> draft: fixed, reviewed_by empty
+    broken --> reviewed: fixed, reviewed_by filled in
+    note right of reviewed: make update loads it, the chat shows source = human
+    note left of draft: the database keeps the machine reading
+```
+
 ## The app
 
-- **First screen**: the backlog, grouped as `make review` prints it, with a line under each heading saying what the group means and what to do. Every paper is a link. Below, a collapsed list of the reviewed papers.
-- **Second screen, one paper**: the PDF on the left, opened at the page of the first population, with the page's text as Docling read it underneath. The quotes of the populations on that page are highlighted in it; "show page" on a card jumps the PDF there and scrolls to its quote. The grey bar between the columns can be dragged; the browser remembers the split. On the right the paper's notes and one card per population: page, quote, vendor, the four attributes as "as written in the paper" plus a catalog value, spectra, lifetime, notes, and Delete. "Add population" appends an empty card at the page currently shown; copy the sentence from the page text into its Quote.
-- **Diameter**: typed as a number, an optional second number for a range, and a unit (nm, µm, mm); the app composes the text, so no special character has to be typed. A value from a draft that does not fit that shape stays an editable text field.
+![The backlog of the beads tab: the papers grouped by what to do first](images/review-backlog.png)
+
+![One paper: the PDF and its text as Docling read it on the left, one card per population on the right](images/review-paper.png)
+
+- **Product line tabs**: one tab per product line in the header (Beads, Plates, Slides), each with its own backlog; the paper view shows the line as a badge. The app remembers the last line.
+- **First screen**: the backlog of the chosen line, grouped as `make review` prints it, with a line under each heading saying what the group means and what to do. Every paper is a link. Below, a collapsed list of the reviewed papers.
+- **Second screen, one paper**:
+  - Left: the PDF, opened at the page of the first population, and below it the page's text as Docling read it, with the quotes of that page highlighted. "show page" on a card jumps there. The bar between the columns can be dragged.
+  - Right: the paper's notes and one card per population (slides and plates: per product) with page, quote, vendor, each attribute of the line's definition as written in the paper plus a catalog value, the fields without catalog values (spectra, lifetime), notes, and Delete.
+  - "Add population" ("Add product") appends an empty card at the page shown; copy the sentence from the page text into its Quote.
+- **Diameter** (beads): typed as a number, an optional second number for a range, and a unit (nm, µm, mm); the app composes the text, so no special character has to be typed. A value from a draft that does not fit that shape stays an editable text field.
 - **Catalog values**: a dropdown of the catalog's values plus two entries: **auto**, the loader fills it in from the raw value, and **none in catalog**, the paper's value matches nothing (a 4.6 µm bead, for example). A product number's catalog value is typed with autocompletion over the catalog ids. Fields the form does not show, such as `family` and `is_3d`, are kept as they are in the file.
 - **Saving**: nothing is written until "Save draft" or "Save as reviewed". "Save as reviewed" needs the initials and returns to the backlog. A refused save shows the reason in the header and keeps every edit on the page. A quote that is not found on its page is saved anyway and reported as a warning, with the card marked; the page then stays open so the quote can be fixed. Leaving the page with unsaved edits asks for confirmation.
-- **No PolyAn beads**: delete every card, write why in the paper's notes, save as reviewed. That is a valid result and takes the paper off the list.
+- **No PolyAn product of this line**: delete every card, write why in the paper's notes, save as reviewed. That is a valid result and takes the paper off the list.
 - Opening a paper that has no file yet writes the draft first, from the model's reading (the rules' if the model found nothing, an empty list if neither did).
 
 ## Without the app
@@ -29,7 +51,7 @@ A reviewed paper can be reopened from the "Reviewed" list at the bottom of the b
 If the app does not start or a file needs a repair the app refuses, the same review is done in a text editor. The file format is in [Editing the file](#editing-the-file).
 
 1. `make review` prints the backlog in the terminal.
-2. `make review STEM="<stem>"` writes `bead_db/human_extracted/<stem>.json` as a draft. Always quote the stem, many contain spaces. An existing file is never overwritten; delete it first for a fresh draft, or edit it in place.
+2. `make review STEM="<stem>"` writes `product_literature/<line>/human_extracted/<stem>.json` as a draft; the line is found by the stem. Always quote the stem, many contain spaces. An existing file is never overwritten; delete it first for a fresh draft, or edit it in place.
 3. Edit the file: delete, correct and add populations until the list says what the paper says.
 4. Write initials into `reviewed_by`. Without it the file is a draft and changes nothing.
 5. `make update`. A file that cannot be read is reported with the reason and the paper keeps the machine reading until it is fixed.
@@ -40,9 +62,9 @@ The app's first screen and `make review` group the papers. A paper appears in on
 
 | Group | Meaning | What to do |
 |---|---|---|
-| human file without a converted paper of that name | The filename in `human_extracted/` matches no PDF stem | Rename the file to the exact stem |
+| human file without a converted paper of that name | The filename in `human_extracted/` matches no paper with metadata in `build/metadata/`: a misspelled name, a paper whose metadata step failed, or a removed paper | Rename the file to the exact stem, fix the metadata step, or move the file of a removed paper out of the folder |
 | human file broken | Not valid JSON, or a value the loader rejects; the reason is printed | Fix the file at the named position |
-| nothing found by either extractor | Almost certainly a miss: papers are added because they use PolyAn beads | Read the paper, write the populations by hand, or record that there are none |
+| nothing found by either extractor | Almost certainly a miss: papers are added because they use PolyAn products of their line | Read the paper, write the populations by hand, or record that there are none |
 | rule found something, model nothing | One extractor may be wrong | Read the paper |
 | draft not finished (reviewed_by empty) | A file exists but `reviewed_by` is empty | Finish it |
 | not reviewed, model reading in use | The ordinary backlog | Review when time allows |
@@ -78,7 +100,7 @@ The same file after a review. The paper's methods section names the product numb
 ```json
 {
   "document": "Example_2024_Journal",
-  "reviewed_by": "DG",
+  "reviewed_by": "AB",
   "notes": null,
   "populations": [
     {
@@ -111,10 +133,10 @@ What an edit looks like:
 
 ## Attribute fields
 
-Each of `product_number`, `diameter`, `dye` and `surface` is either `null` (the paper does not state it) or an object with two fields:
+Each attribute of the line's definition, for beads `product_number`, `diameter`, `dye` and `surface`, is either `null` (the paper does not state it) or an object with two fields:
 
 - `raw`: the paper's wording. `"12 µm"`, `"streptavidin-coated"`, `"Red4"`, `"105-42-012"`. A diameter's unit is spelled `µm` or `nm` even where the converted text shows `µ m`; the quote stays verbatim.
-- `catalog`: the value in PolyAn's catalog, spelled exactly as in `bead_db/PolyAn_Katalog_Bead-Produkte.csv`. `"12 µm"`, `"Streptavidin"`, `"PolyAn Red4"`, `"10542012"`.
+- `catalog`: the value in PolyAn's catalog, spelled exactly as in the line's CSV, for beads `product_literature/beads/PolyAn_Katalog_Bead-Produkte.csv`; a product number may be pasted with spaces (`105 42 012`), the check keeps the digits. `"12 µm"`, `"Streptavidin"`, `"PolyAn Red4"`, `"10542012"`.
 
 Three ways to fill them:
 
@@ -145,18 +167,9 @@ When `catalog` has a value, `family` and `is_3d` follow from it and need not be 
 
 `format` is a catalogue attribute like the four above: `{"raw": "microparticles"}` gets its catalogue value filled in, `Microparticles` or `Submicron particles`; it is not used to identify products. `spectra` (an excitation and emission statement) and `lifetime` (a fluorescence lifetime) may be added as `{"raw": "..."}` or as a plain string. They are stored with the mention and not matched.
 
-## The first 84 drafts
+## Bead drafts from the labels
 
-`human_extracted/` was seeded once from the labels in `tool-panda/tests/labels/`, written by a large language model (Claude Opus 5) while HPI built the extractors and checked in part by a PolyAn employee. Every one of the 84 papers has a draft with `reviewed_by` empty. Each draft's file `notes` starts with the label's verdict:
-
-| Verdict | Meaning |
-|---|---|
-| `identified` | At least one PolyAn bead population with at least one attribute |
-| `polyan_unidentifiable` | PolyAn beads are used but the paper gives nothing to identify them |
-| `polyan_non_bead` | PolyAn products are used, none of them beads |
-| `no_polyan` | No PolyAn beads in this paper |
-
-Confirming a draft means checking its quotes against the paper and filling in `reviewed_by`. Values the paper never printed but PolyAn knows (`raw: null` with a `catalog` value) are legitimate and come from PolyAn's own annotations. Until a draft is confirmed, the database uses the model's reading of that paper.
+The bead papers have drafts seeded from the labels in `tests/labels/beads/` (written by a language model, checked in part by PolyAn); each draft's file `notes` starts with the label's verdict: `identified`, `polyan_unidentifiable`, `polyan_non_bead` or `no_polyan`. Confirming a draft means checking its quotes against the paper and filling in `reviewed_by`; a `catalog` value with `raw: null` is legitimate, it comes from PolyAn's own annotations.
 
 ## Common mistakes
 
@@ -168,7 +181,7 @@ The first five can only happen when editing the file by hand; the app composes t
 | `not valid JSON (Expecting ',' delimiter: line 12 ...)` | A missing comma, quote or bracket | Fix the line named; an editor with JSON syntax checking shows it |
 | `diameter catalog value '6,5 µm' is not in the catalog` | Spelling differs from the catalog | Copy the value from the catalog CSV; `6.5 µm` with a dot and the µ sign |
 | `surface catalog value 'carboxy' is not in the catalog` | Lowercase | `Carboxy` |
-| `population 2 needs an integer 'page' and a non-empty 'quote'` | `"page": "3"` in quotes, or a quote left empty | Page as a number, quote copied from the paper |
+| `population 2 needs an integer 'page' and a non-empty 'quote'` (slides and plates: `product 2 ...`) | `"page": "3"` in quotes, or a quote left empty | Page as a number, quote copied from the paper |
 | `human file without a converted paper of that name` | Filename typed by hand | Open the paper in the app or use `make review STEM=`, both name the file; or copy the stem exactly |
 | A population was deleted but still shows in the chat | `make update` not run, or the chat asked before it finished | Run `make update`, ask again |
 | The app refuses to open a paper and names the file | Its file fails the check, for example after a hand edit | Fix the file in a text editor as the message says, reload |
@@ -176,5 +189,5 @@ The first five can only happen when editing the file by hand; the app composes t
 ## After the review
 
 - The chat tool reports `source = human` for the paper and the tool description tells the model that this means confirmed by PolyAn.
-- The file is the record. `panda.db` can be deleted and rebuilt at any time without losing a review; `build/` can be deleted too.
+- The file is the record. The database is rebuilt from the files on every `make update` and can be deleted at any time without losing a review. `build/` stays: it holds manual metadata fixes, and the model readings in it cost one model call per paper to rebuild.
 - The machine readings in `build/extracted/` and `build/llm_extracted/` stay as they are, for the scorecard in `tests/extraction_comparison.md`.

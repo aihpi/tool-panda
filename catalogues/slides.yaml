@@ -1,0 +1,71 @@
+# The catalogue definition for slides, coverslips and sheets. Kinds and keys:
+# see catalogues/beads.yaml and docs/extending.md.
+name: slides
+description: PolyAn makes functionalized glass and polymer slides, coverslips and sheets with 2D or 3D surfaces for immobilizing biomolecules, for example in microarrays.
+vendor_words: [PolyAn]
+line_words: [slide, slides, objektträger, objektträgern, glass slide, glass slides]   # generic nouns of the line
+mention_noun: product   # the model prompt's word for one mention; beads keep 'population'
+catalog: PolyAn_Katalog_Slide-Produkte.csv
+id_column: ID
+title_column: Title
+
+attributes:
+  product_number:
+    kind: product_number
+    pattern: '\b(\d{3})[-\s]?(\d{2})[-\s]?(\d{3})\b'   # how papers write it: 104 00 201, 104-00-221, PO-10400401
+    prefix: 6                                         # 3 or 5 digits also accept DOI and ORCID numbers (10.1097/00002030-...)
+    description: "Product number as written, e.g. '104 00 201'"
+  surface:
+    kind: text
+    column: Surface modification
+    pattern: '^(?:[23]D-)?(.+?)(?: \(covalently coated\))?$'   # 3D-Epoxy -> Epoxy, Streptavidin (covalently coated) -> Streptavidin
+    description: "Surface chemistry as written, e.g. '3D-Epoxy' or 'NHS-functionalized'"
+    synonyms:                                          # wordings found next to "PolyAn" in the slide papers; not bare
+      hydroxysuccinimide: NHS                          # "amine" or "carboxyl": "amine-modified oligonucleotides" is no surface
+      carboxylic groups: Carboxy
+      epoxymodified: Epoxy                             # written as one word: "epoxymodified slides"
+      polylysine: Poly-L-Lysin
+      2d-amine: Amino
+      3d-amine: Amino
+      3damino: Amino                                   # "3DAmino glass slides"
+      epoxide: Epoxy                                   # "epoxide-derivatized slides"
+      epoxid: Epoxy                                    # German; no "amin", see above
+      aldehyd: Aldehyde
+      azid: Azide
+  dimensionality:
+    kind: text
+    column: Surface modification
+    pattern: '^([23]D)-'                               # 3D-Epoxy -> 3D; surfaces without a prefix have none
+    description: "'2D' or '3D' as written, also as part of a surface name such as '3D-Epoxy'"
+    synonyms:
+      three-dimensional: 3D
+      3damino: 3D
+      dreidimensional: 3D                              # German, with the endings a question gives it
+      dreidimensionale: 3D
+      dreidimensionalen: 3D
+      zweidimensional: 2D
+      zweidimensionale: 2D
+      zweidimensionalen: 2D
+  substrate:
+    kind: text
+    column: Substrate
+    pattern: '^(?!Buffer$)(.+)$'                       # "buffer" stands next to PolyAn in most methods; buffer sets have surface and format
+    description: "Material of the slide as written, e.g. 'glass'"
+    synonyms:                                          # longer than "polymer", which also names coatings: "3D-Epoxy-Polymer-coated glass slides"
+      polymer slides: POLYMER
+      glass slides: Glass
+      glass slide: Glass
+      glas: Glass                                      # German: "Glas-Slides"
+  format:
+    kind: text
+    column: Format
+    description: "Form of the product as written, e.g. 'slide' or 'coverslip'"
+    synonyms:                                          # "Slide" in the CSV are the uncoated calibration slides
+      cover glass: Coverslip
+      deckglas: Coverslip                              # German
+      deckgläser: Coverslip
+      deckgläsern: Coverslip
+      deckgläschen: Coverslip
+      coverslips: Coverslip
+      slides: Planar slide
+      slide: Planar slide
