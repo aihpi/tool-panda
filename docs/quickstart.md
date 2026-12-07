@@ -113,6 +113,7 @@ SMB_MOUNT_TARGET=/panda-data/documents/beads_literature
 
 - `SMB_MOUNT_TARGET` moves the mount off the template's default `/data/documents`, which `panda.yaml` never reads, onto the path it does read. Without it the share is mounted and nothing is indexed from it, with no error.
 - `documents/beads_literature/` has to exist under `PANDA_DATA` before the first start. Docker cannot create a mount point inside the read-only `/panda-data`, and the container then refuses to start, naming the path. `make check` creates the folder.
+- Several document sets on one share: give the share one folder per set (`beads_literature/`, `slides_literature/`, `plates_literature/`, `brochures/`) and set `SMB_MOUNT_TARGET=/panda-data/documents`.
 - **PDFs in subfolders of the share are not found.** `panda.yaml` uses `glob: "*.pdf"`, which does not descend. Change it to `**/*.pdf` if the share is organised in folders.
 - The share is mounted read-only, so papers are added on the server as before. `make update` still runs locally against `product_literature/`.
 
