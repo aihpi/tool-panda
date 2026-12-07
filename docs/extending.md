@@ -87,12 +87,12 @@ uv run --env-file .env python -m panda_db.catalog                 # the definiti
 
 ## Review step
 
-The review is a file per paper in `product_literature/<line>/human_extracted/`. Three pieces of code touch it: `panda_db/review.py` (the check every file passes, the backlog, the draft writer), `panda_db/review_app.py` with `review_app.html` (the browser editor), and the loader in `panda_db/db.py`. The reviewer's guide is [Review](review.md), the loader rules are in [How it works](how-it-works.md#review).
+The review is a file per paper in `product_literature/<line>/human_extracted/`. Three pieces of code touch it: `panda_db/review.py` (the check every file passes, the backlog, the draft writer), `panda_db/review_app.py` with `review_app.html` (the browser editor), and the loader in `panda_db/db.py`. The reviewer's guide is [Review](review.md), the rules the loader applies are in [Review](review.md#editing-the-file).
 
 - The check validates every attribute of the definition: a catalogue value must be one of the column's values, a `free` attribute may be a plain string.
-- The app is a standard-library HTTP server on localhost and one HTML file with plain JavaScript. Routes: the page, `/api/lines`, `/api/<line>/backlog`, `/api/<line>/paper/<stem>` (read and save), `/pdf/<line>/<stem>`. A paper's answer carries the line's attributes in definition order (`form`), and the page builds the card fields from them. It reads the page texts through `docling_io` and validates a save with `review.check()`, the same function `make update` uses.
+- The app is a standard-library HTTP server on localhost and one HTML file with plain JavaScript. It builds the card fields from the line's definition and validates a save with `review.check()`, the same function `make update` uses.
 - The text-editor route stays the fallback and needs no code: `make review STEM=` writes the draft, the loader checks the file.
-- The labels in `tests/labels/<line>/`, written by a language model and checked in part by PolyAn, are the same reading in a richer format (several quotes per population, other vendors, PolyAn's annotations). They are test fixtures and are not read by the database.
+- The labels in `tests/labels/<line>/` are the same reading in a richer format; they are test fixtures, not read by the database.
 
 ## Additional document set
 

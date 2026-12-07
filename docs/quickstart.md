@@ -2,19 +2,7 @@
 
 ## The connection
 
-The chat application (rag-template) is not connected to tool-panda by default. The connection is two lines in one file, `pilotproject-rag-template/apps/chainlit/.env`:
-
-```
-COMPOSE_FILE=docker-compose.yml:../../../tool-panda/docker-compose.panda.yml
-PANDA_DATA=/absolute/path/to/panda-data
-```
-
-- `COMPOSE_FILE` makes every `docker compose` and `make` command in `apps/chainlit/` load tool-panda's override `docker-compose.panda.yml` on top of the template's Compose file. The override mounts the data folder and `chainlit_tool/` into the containers and sets `RAG_CONFIG=extra_tools/panda.yaml`, so the app starts with tool-panda's configuration and tool.
-- `PANDA_DATA` is the data folder the override mounts. Without it Compose stops with `set PANDA_DATA in apps/chainlit/.env`.
-
-No other file in the template checkout is modified. tool-panda's own `.env` is separate: it configures the pipeline and is never read by Docker.
-
-The steps below set everything up step by step.
+Two lines in the template's `apps/chainlit/.env` connect it to tool-panda (step 4); no other template file changes. They load tool-panda's Compose override `docker-compose.panda.yml`, which mounts the data folder and `chainlit_tool/` into the chat and sets its configuration to `chainlit_tool/panda.yaml`. tool-panda's own `.env` configures the pipeline (step 5) and is never read by Docker.
 
 ## Prerequisites
 
@@ -64,7 +52,7 @@ panda-data/
   product_literature/plates/PolyAn_Katalog_Microplate-Produkte.csv
 ```
 
-`make check` in step 5 verifies it and creates missing folders. It places the catalogue definitions `product_literature/<line>/catalogue.yaml` from the repository's `catalogues/<line>.yaml` (beads, slides, plates). A product line counts once its product CSV from PolyAn is next to the definition (for beads `PolyAn_Katalog_Bead-Produkte.csv`); until then `make check` names the CSV and `make update` leaves the line out. A data folder that still has `bead_db/` from before product lines is moved once, see [Moving from `bead_db/`](extending.md#moving-from-bead_db).
+`make check` in step 5 verifies it and creates missing folders. It places the catalogue definitions `product_literature/<line>/catalogue.yaml` from the repository's `catalogues/<line>.yaml` (beads, slides, plates). A product line counts once its product CSV from PolyAn is next to the definition (for beads `PolyAn_Katalog_Bead-Produkte.csv`); until then `make check` names the CSV and `make update` leaves the line out.
 
 ## 4. Configure the template
 
@@ -194,7 +182,7 @@ Creates `panda-data/product_literature/product_literature.db`. The chat tool rea
 | File | Repository | Role |
 |---|---|---|
 | `apps/chainlit/.env` | template | `COMPOSE_FILE` and `PANDA_DATA`, the only edit in the template checkout |
-| `docker-compose.panda.yml` | tool-panda | Compose override: mounts the data folder and `chainlit_tool/`, sets `RAG_CONFIG` and `PANDA_DB_PATH` |
+| `docker-compose.panda.yml` | tool-panda | Compose override: mounts the data folder read-only, `docling/` read-write and `chainlit_tool/` as `/app/extra_tools/`; sets `RAG_CONFIG` and `PANDA_DB_PATH` |
 | `chainlit_tool/panda.yaml` | tool-panda | RAG configuration the chat runs with: data source, chunking, enabled tools, starter questions |
 | `chainlit_tool/panda_db.py` | tool-panda | The four database tools, loaded by the template from `/app/extra_tools/` |
 | `.env` | tool-panda | `PANDA_DATA` and gateway settings for the pipeline |

@@ -18,7 +18,10 @@ A reviewed paper can be reopened from the "Reviewed" list at the bottom of the b
 
 - **Product line tabs**: one tab per product line in the header (Beads, Plates, Slides), each with its own backlog; the paper view shows the line as a badge. The app remembers the last line.
 - **First screen**: the backlog of the chosen line, grouped as `make review` prints it, with a line under each heading saying what the group means and what to do. Every paper is a link. Below, a collapsed list of the reviewed papers.
-- **Second screen, one paper**: the PDF on the left, opened at the page of the first population, with the page's text as Docling read it underneath. The quotes of the populations on that page are highlighted in it; "show page" on a card jumps the PDF there and scrolls to its quote. The grey bar between the columns can be dragged; the browser remembers the split. On the right the paper's notes and one card per population: page, quote, vendor, the line's attributes from its definition as "as written in the paper" plus a catalog value (beads: product number, diameter, dye, surface, format; slides: product number, surface, dimensionality, substrate, format; plates: product number, surface, dimensionality, substrate, wells, well format, color), attributes without catalog values such as spectra and lifetime as one field, notes, and Delete. "Add population" (slides and plates: "Add product") appends an empty card at the page currently shown; copy the sentence from the page text into its Quote.
+- **Second screen, one paper**:
+  - Left: the PDF, opened at the page of the first population, and below it the page's text as Docling read it, with the quotes of that page highlighted. "show page" on a card jumps there. The bar between the columns can be dragged.
+  - Right: the paper's notes and one card per population (slides and plates: per product) with page, quote, vendor, each attribute of the line's definition as written in the paper plus a catalog value, the fields without catalog values (spectra, lifetime), notes, and Delete.
+  - "Add population" ("Add product") appends an empty card at the page shown; copy the sentence from the page text into its Quote.
 - **Diameter** (beads): typed as a number, an optional second number for a range, and a unit (nm, µm, mm); the app composes the text, so no special character has to be typed. A value from a draft that does not fit that shape stays an editable text field.
 - **Catalog values**: a dropdown of the catalog's values plus two entries: **auto**, the loader fills it in from the raw value, and **none in catalog**, the paper's value matches nothing (a 4.6 µm bead, for example). A product number's catalog value is typed with autocompletion over the catalog ids. Fields the form does not show, such as `family` and `is_3d`, are kept as they are in the file.
 - **Saving**: nothing is written until "Save draft" or "Save as reviewed". "Save as reviewed" needs the initials and returns to the backlog. A refused save shows the reason in the header and keeps every edit on the page. A quote that is not found on its page is saved anyway and reported as a warning, with the card marked; the page then stays open so the quote can be fixed. Leaving the page with unsaved edits asks for confirmation.
@@ -146,18 +149,9 @@ When `catalog` has a value, `family` and `is_3d` follow from it and need not be 
 
 `format` is a catalogue attribute like the four above: `{"raw": "microparticles"}` gets its catalogue value filled in, `Microparticles` or `Submicron particles`; it is not used to identify products. `spectra` (an excitation and emission statement) and `lifetime` (a fluorescence lifetime) may be added as `{"raw": "..."}` or as a plain string. They are stored with the mention and not matched.
 
-## The first 84 drafts
+## Bead drafts from the labels
 
-`human_extracted/` was seeded once from the labels in `tool-panda/tests/labels/beads/`, written by a large language model (Claude Opus 5) while HPI built the extractors and checked in part by a PolyAn employee. Every one of the 84 papers has a draft with `reviewed_by` empty. Each draft's file `notes` starts with the label's verdict:
-
-| Verdict | Meaning |
-|---|---|
-| `identified` | At least one PolyAn bead population with at least one attribute |
-| `polyan_unidentifiable` | PolyAn beads are used but the paper gives nothing to identify them |
-| `polyan_non_bead` | PolyAn products are used, none of them beads |
-| `no_polyan` | No PolyAn beads in this paper |
-
-Confirming a draft means checking its quotes against the paper and filling in `reviewed_by`. Values the paper never printed but PolyAn knows (`raw: null` with a `catalog` value) are legitimate and come from PolyAn's own annotations. Until a draft is confirmed, the database uses the model's reading of that paper.
+The bead papers have drafts seeded from the labels in `tests/labels/beads/` (written by a language model, checked in part by PolyAn); each draft's file `notes` starts with the label's verdict: `identified`, `polyan_unidentifiable`, `polyan_non_bead` or `no_polyan`. Confirming a draft means checking its quotes against the paper and filling in `reviewed_by`; a `catalog` value with `raw: null` is legitimate, it comes from PolyAn's own annotations.
 
 ## Common mistakes
 

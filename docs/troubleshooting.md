@@ -8,9 +8,9 @@ Paths such as `product_literature/product_literature.db` are relative to the dat
 
 | Message or symptom | Cause | Fix |
 |---|---|---|
-| Share is mounted, the chat finds nothing | `SMB_MOUNT_TARGET` not set, or the PDFs sit in subfolders | Set `SMB_MOUNT_TARGET=/panda-data/documents/beads_literature`; for subfolders change `glob` in `panda.yaml` to `**/*.pdf`. |
+| Share is mounted, the chat finds nothing | `SMB_MOUNT_TARGET` not set, or the PDFs sit in subfolders | Set `SMB_MOUNT_TARGET` to the documents path `panda.yaml` reads, see [Documents on a Windows share](quickstart.md#documents-on-a-windows-share); for subfolders change `glob` in `panda.yaml` to `**/*.pdf`. |
 | `PANDA_DATA is not set` | The command did not read `.env`: `uv run` without `--env-file .env`, run from another folder, or the file is not named exactly `.env` (Windows may save `.env.txt`) | Run from `tool-panda/` with `uv run --env-file .env ...`, the line `make` prints. `dir /a` or `ls -la` shows the file's exact name. |
-| `UnicodeEncodeError: 'charmap' codec can't encode character` (Windows) | `.env` from before September 2026 without `PYTHONUTF8=1` | Add `PYTHONUTF8=1` to `.env` and rerun `make update`; completed steps are skipped. |
+| `UnicodeEncodeError: 'charmap' codec can't encode character` (Windows) | `.env` without `PYTHONUTF8=1` | Add `PYTHONUTF8=1` to `.env` and rerun `make update`; completed steps are skipped. |
 | `set PANDA_DATA in apps/chainlit/.env` | Template `.env` lacks `PANDA_DATA` or `COMPOSE_FILE` | Add both lines. `docker compose config` in `apps/chainlit/` shows the resolved mounts. On Windows check for CRLF line endings. |
 | `Bind for 0.0.0.0:6333 failed: port is already allocated` | Port in use by another program | Set `QDRANT_PORT`, `APP_PORT` or `POSTGRES_PORT` in the template `.env`. |
 | `make up` does not return | Waits for the first indexing to finish | Expected. `docker compose logs -f ingest` shows progress. |
@@ -46,9 +46,7 @@ Paths such as `product_literature/product_literature.db` are relative to the dat
 | `incompatible with SDK schema version` | `docling-core` older than the template's Docling | `uv lock --upgrade-package docling-core`, then `uv sync`. |
 | Mention wrong or missing | Extractor output | Review the paper in `make review-app`, then `make update` (see [Review](review.md)). To improve the extractors instead, see [Extending](extending.md). |
 | Catalogue changes not visible in the chat | The tools read the definitions from the database, which `make update` builds from the copies in `product_literature/<line>/` | Run `make check`, copy each definition it reports as `differs` from `catalogues/`, then `make update`. A new product line also needs a chat restart (`make down`, `make up`): the `line` choices are read when the chat starts. |
-| `WARNING <stem>.json: not valid JSON` or `population N needs an integer 'page' and a non-empty 'quote'` | Hand-edited human file has a syntax or shape error | Fix the file at the position named. Until then the machine reading is used. |
-| Reviewed paper still shows `source = model` | `reviewed_by` in the human file is empty | Fill it in, `make update`. |
-| `human file without a converted paper of that name` | Filename in `human_extracted/` differs from the PDF's stem | Rename the file to the exact stem, as `make review` prints it. |
+| A review file is reported broken, a reviewed paper still shows `source = model`, or `human file without a converted paper of that name` | A hand edit, an empty `reviewed_by`, or a filename that differs from the stem | [Review: Common mistakes](review.md#common-mistakes). Until it is fixed, the machine reading is used. |
 
 ## Review app
 
