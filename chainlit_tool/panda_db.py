@@ -27,6 +27,7 @@ import unicodedata
 from collections import Counter
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, NamedTuple
+from urllib.parse import quote
 
 from tools import register_tool
 from tools.base import ToolContext, ToolResult
@@ -296,6 +297,11 @@ def _cell(v: Any) -> str:
     return str(v).replace("|", "\\|").replace("\n", " ").replace("\r", "")
 
 
+def _doi_link(doi: str | None) -> str | None:
+    """The DOI as a link to doi.org for the tables the user sees; parentheses are encoded so the link stays whole."""
+    return f"[{doi}](https://doi.org/{quote(doi, safe='/;:')})" if doi else None
+
+
 def _as_markdown_table(rows: list[dict], headers: list[str]) -> str:
     header_row = "| " + " | ".join(headers) + " |"
     sep = "| " + " | ".join("---" for _ in headers) + " |"
@@ -435,24 +441,26 @@ def _tiers(conn: sqlite3.Connection, defs: dict[str, LineDef], lines: dict[str, 
 
 
 def _paper_row(m: dict, tier: str) -> dict:
-    """A result row: the paper, its full-text index file and the mention's evidence."""
+    """A result row: the paper, its full-text index file and the mention's evidence. A number search compares
+    no properties and its tier says whether the number is printed, so its rows leave those columns out."""
     row = {
         "paper": " ".join(str(x) for x in (m["first_author"], m["year"]) if x) or m["title"],
         "title": m["title"], "doi": m["doi"], "line": m["product_line"], "source": m["source"],
         "file": f"{m['source_file']}.pdf" if m["source_file"] else None,
-        "number_printed": m["printed"] and tier != "possible",
-        "matched": m.get("matched", {}), "not_stated": m.get("not_stated", []),
-        "page": m["page"], "quote": m["quote"],
     }
     if tier == "possible":
         row["candidate_count"] = m["candidate_count"]
-    return row
+    elif tier != "printed":
+        row |= {"number_printed": m["printed"], "matched": m.get("matched", {}), "not_stated": m.get("not_stated", [])}
+    return row | {"page": m["page"], "quote": m["quote"]}
 
 
 def _step(payload: dict) -> str:
     parts = [f"**{tier}**: {payload['totals'][tier]}\n\n" + _as_markdown_table(
-                 [{**r, "matched": ", ".join(f"{k}: {v}" for k, v in r["matched"].items()),
-                   "not_stated": ", ".join(r["not_stated"])} for r in rows], list(rows[0]))
+                 [{**r, "doi": _doi_link(r["doi"]),
+                   **({"matched": ", ".join(f"{k}: {v}" for k, v in r["matched"].items()),
+                       "not_stated": ", ".join(r["not_stated"])} if "matched" in r else {})} for r in rows],
+                 [h for h in rows[0] if h != "file"])
              for tier, rows in payload["tiers"].items() if rows]
     return "\n\n".join(parts) or "No papers."
 
@@ -654,7 +662,8 @@ def _describe(conn: sqlite3.Connection, args: dict[str, Any]) -> dict:
 def _describe_table(payload: dict) -> str:
     if "paper" not in payload:
         rows = payload.get("candidates")
-        return _as_markdown_table(rows, ["paper", "title", "year", "doi", "file"]) if rows else payload["message"]
+        return (_as_markdown_table([{**r, "doi": _doi_link(r["doi"])} for r in rows], ["paper", "title", "year", "doi"])
+                if rows else payload["message"])
     rows = [{"line": m["line"], "values": ", ".join(f"{a}: {v['catalog'] or v['raw']}" for a, vs in m["values"].items() for v in vs),
              "number_printed": m["number_printed"], "source": m["source"], "page": m["page"], "quote": m["quote"]}
             for m in payload["paper"]["mentions"]]
@@ -821,13 +830,15 @@ def _database_tool(name: str, description: str, properties: dict, fn, table=None
 
 
 _PRODUCT = {"type": "string", "description": "The products in the user's own words, untranslated: properties, sizes, "
-            "line words (e.g. '3D-Epoxy slides', 'Streptavidin-Beads 6,5 µm', 'NHS')."}
+            "line words (e.g. '3D-Epoxy slides', 'Streptavidin-Beads 6,5 µm', 'NHS'). "
+            "Every property the user names belongs here, also when line is set."}
 _NUMBER = {"type": "string", "description": "A PolyAn product number as printed, e.g. '104 00 201'."}
 _LINE = {"type": "string", "description": "Only this product line."}
 _YEARS = {"year_from": {"type": "integer"}, "year_to": {"type": "integer"}}
 _database_tool("find_papers", _FIND_DESC, {
     "product": _PRODUCT, "product_number": _NUMBER, "line": _LINE,
-    **_YEARS, "page": {"type": "integer", "description": f"Page of {_PAGE} rows, from 1."}}, _papers, _step)
+    **_YEARS, "page": {"type": "integer", "description": f"The page number of the result list: 1 for the first {_PAGE} papers, "
+            f"2 for the next {_PAGE}. It is not a page size; leave it out for the first page."}}, _papers, _step)
 _database_tool("describe_paper", _DESCRIBE_DESC, {
     "paper": {"type": "string", "description": "The paper as written: DOI, 'Warmt et al. (2021)', a surname or title words."}},
     _describe, _describe_table, required=("paper",))

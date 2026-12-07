@@ -235,11 +235,15 @@ def test_a_product_number_separates_printed_from_possible(three_lines_db):
     found = _find(three_lines_db, product_number="104 00 201")
     printed, possible = _papers(found, "printed"), _rows(found, "possible")
     assert printed == {"Osman 2025", "Warmt 2021"}
-    assert all(r["number_printed"] for r in _rows(found, "printed"))
     assert not printed & {r["paper"] for r in possible}
     assert len(possible) == 32 == found["totals"]["possible"]
     sizes = [r["candidate_count"] for r in possible]
-    assert sizes == sorted(sizes) and not any(r["number_printed"] for r in possible)
+    assert sizes == sorted(sizes) and not any("candidate_count" in r for r in _rows(found, "printed"))
+    assert all({"number_printed", "matched", "not_stated"}.isdisjoint(r) for r in _rows(found, "printed") + possible), \
+        "in a number search these are empty or repeat the tier"
+    step = _step(three_lines_db, "find_papers", product_number="104 00 201")
+    assert "not_stated" not in step and "number_printed" not in step and "candidate_count" in step
+    assert {"number_printed", "matched", "not_stated"} <= set(_rows(_find(three_lines_db, product="3D-Epoxy slides"), "stated")[0])
 
 
 def test_a_product_number_of_another_line_is_refused(three_lines_db):
@@ -663,6 +667,17 @@ def test_lookup_product_shows_the_product_in_the_step(three_lines_db):
     assert "products" in _step(three_lines_db, "lookup_product", product="3D-Epoxy slides")
 
 
+def test_the_step_tables_link_the_doi_and_leave_out_the_file(three_lines_db):
+    row = next(r for rs in _find(three_lines_db, product="3D-Epoxy slides")["tiers"].values() for r in rs)
+    assert row["file"] and row["doi"], "the model keeps the file for rag_retrieve"
+    for step in (_step(three_lines_db, "find_papers", product="3D-Epoxy slides"), _step(three_lines_db, "describe_paper", paper="Warmt")):
+        assert "| file |" not in step and ".pdf" not in step, "a file name tells the user nothing"
+        assert "](https://doi.org/10." in step
+    _, module = _load_tool(three_lines_db)
+    assert module._doi_link("10.1016/S0022-2836(05)80360-2") == "[10.1016/S0022-2836(05)80360-2](https://doi.org/10.1016/S0022-2836%2805%2980360-2)"
+    assert module._doi_link(None) is None
+
+
 def test_a_printed_number_in_no_catalogue_finds_the_papers_that_print_it(three_lines_db):
     found = _find(three_lines_db, product_number="10670009")
     assert found["totals"] == {"printed": found["totals"]["printed"], "possible": 0} and found["totals"]["printed"] >= 1
@@ -724,6 +739,19 @@ def test_the_fixed_system_prompt_routes_between_the_tools():
     assert "author and year" not in prompt, "an author-year format in the prompt gets copied onto passages"
     assert "address the user with du, never Sie" in prompt and "exactly as the tools output them" in prompt
     assert '("' not in prompt, "no sentence for the model to copy: it continues in that sentence's language"
+    assert "in the user's voice" in prompt and "sends it as the user's message" in prompt, "a clicked follow-up is the user's next message"
+
+
+def test_the_properties_belong_in_product(three_lines_db):
+    descriptions = _panda_yaml()["tools"]["descriptions"]
+    registry, module = _load_tool(three_lines_db)
+    for name in ("find_papers", "count_papers"):
+        assert "line alone" not in descriptions[name] + module._FIND_DESC + module._COUNT_DESC, \
+            "naming the line-only call made the model use it for property questions (run 16)"
+        product = _schema(registry, name)["function"]["parameters"]["properties"]["product"]["description"]
+        assert "also when line is set" in product, "the model passed line: slides and dropped 'amino'"
+    page = _schema(registry, "find_papers")["function"]["parameters"]["properties"]["page"]["description"]
+    assert "page number" in page and "not a page size" in page, "the model passed page: 100 to see 100 papers"
     assert _panda_yaml()["prompt"]["auto_generate"] is False, "a missing prompt file never falls back to a generated one"
 
 
