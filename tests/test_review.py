@@ -219,6 +219,18 @@ def test_a_stem_names_its_line(two_lines, monkeypatch):
         review.line_of("no-such-paper")
 
 
+def test_product_line_picks_a_stem_found_in_two_lines(two_lines, monkeypatch):
+    monkeypatch.setattr(config, "DATA", two_lines.data)
+    beads, widgets = ProductLine("beads", data=two_lines.data), ProductLine("widgets", data=two_lines.data)
+    meta = beads.metadata_dir / f"{two_lines.bead_paper}.json"
+    (widgets.metadata_dir / meta.name).write_text(meta.read_text(encoding="utf-8"), encoding="utf-8")
+    monkeypatch.delenv("PRODUCT_LINE", raising=False)
+    with pytest.raises(SystemExit, match="set PRODUCT_LINE"):
+        review.line_of(two_lines.bead_paper)
+    monkeypatch.setenv("PRODUCT_LINE", "widgets")
+    assert review.line_of(two_lines.bead_paper).name == "widgets", "the error names PRODUCT_LINE, so it must pick the line"
+
+
 def test_a_catalog_product_number_with_spaces_is_kept_as_digits():
     """A reviewer pastes `105 12 011` as printed in a catalogue; the catalogue keeps the digits."""
     from panda_db import review

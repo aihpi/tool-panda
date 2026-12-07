@@ -218,8 +218,10 @@ def _stored_as(db, line, attribute, value) -> set[str]:
 
 def test_find_papers_routes_full_text_to_search(three_lines_db):
     registry, _ = _load_tool(three_lines_db)
-    description = _schema(registry, "find_papers")["function"]["description"]
+    description = _panda_yaml()["tools"]["descriptions"]["find_papers"]
     assert "rag_retrieve" in description and "document" in description
+    cfg = types.SimpleNamespace(language="en", tools=types.SimpleNamespace(descriptions={"find_papers": description}))
+    assert registry["find_papers"][0](cfg)["function"]["description"] == description, "panda.yaml is the one copy"
 
 
 def test_3d_epoxy_slides_finds_all_fourteen(three_lines_db):
@@ -401,11 +403,6 @@ def test_limit_in_words_is_invalid(three_lines_db):
     assert "limit" in _find(three_lines_db, product="NHS", limit="zwanzig")["error"]
 
 
-def test_a_small_result_has_quotes(three_lines_db):
-    rows = _rows(_find(three_lines_db, product="MTZ"))
-    assert rows and all(r["quote"] and r["page"] for r in rows)
-
-
 def test_every_listed_row_has_page_and_quote(three_lines_db):
     for args in ({}, {"limit": 50}):
         rows = _rows(_find(three_lines_db, product="slides", **args))
@@ -445,8 +442,7 @@ def test_lookup_values_cover_every_matching_product(three_lines_db):
     conn.close()
     assert found["listed"] == len(found["products"]) < found["total"]
     assert found["values"]["surface"] == surfaces, "the overview is never cut"
-    _, tool = _load_tool(three_lines_db)
-    assert all("every value of the matching products" in d for d in (_panda_yaml()["tools"]["descriptions"]["lookup_product"], tool._LOOKUP_DESC))
+    assert "every value of the matching products" in _panda_yaml()["tools"]["descriptions"]["lookup_product"]
     step = _step(three_lines_db, "lookup_product", product="slides")
     assert f"**slides**: {found['listed']} of {found['total']} products" in step and all(s in step for s in surfaces)
 
@@ -455,6 +451,24 @@ def test_lookup_cuts_per_line(three_lines_db):
     lines = _lookup(three_lines_db, product="Carboxy", limit=5)["lines"]
     assert len(lines) > 1 and all(len(r["products"]) == r["listed"] == min(5, r["total"]) for r in lines.values()), \
         "a cut across lines would drop whole lines"
+
+
+def test_the_line_choices_come_from_the_database(three_lines_db, tmp_path):
+    db = tmp_path / "product_literature.db"
+    shutil.copy(three_lines_db, db)
+    (tmp_path / "extra").mkdir()
+    (tmp_path / "extra" / "catalogue.yaml").write_text("line: extra\n", encoding="utf-8")
+    registry, _ = _load_tool(db)
+    lines = _schema(registry, "find_papers")["function"]["parameters"]["properties"]["line"]["enum"]
+    assert lines == ["beads", "plates", "slides"], "a definition whose CSV is missing is not in the database"
+
+
+def test_function_words_and_whole_wordings_are_not_reported_as_unused(three_lines_db):
+    assert _find(three_lines_db, product="Streptavidin-Beads mit 6,5 µm")["not_understood"] == []
+    assert _find(three_lines_db, product="3D-Epoxy-Objektträger aus Glas")["not_understood"] == []
+    wells = _count(three_lines_db, group_by="year", product="96-Well-Platten")
+    assert wells["understood"] == {"plates": {"wells": ["96"]}} and wells["not_understood"] == []
+    assert _find(three_lines_db, product="NHS slides with Blubber")["not_understood"] == ["Blubber"], "an unknown word is still named"
 
 
 def test_the_step_tables_number_their_rows(three_lines_db):
@@ -828,9 +842,9 @@ def test_the_fixed_system_prompt_routes_between_the_tools():
 
 def test_the_properties_belong_in_product(three_lines_db):
     descriptions = _panda_yaml()["tools"]["descriptions"]
-    registry, module = _load_tool(three_lines_db)
+    registry, _ = _load_tool(three_lines_db)
     for name in ("find_papers", "count_papers"):
-        assert "line alone" not in descriptions[name] + module._FIND_DESC + module._COUNT_DESC, \
+        assert "line alone" not in descriptions[name], \
             "naming the line-only call made the model use it for property questions (run 16)"
         product = _schema(registry, name)["function"]["parameters"]["properties"]["product"]["description"]
         assert "also when line is set" in product, "the model passed line: slides and dropped 'amino'"

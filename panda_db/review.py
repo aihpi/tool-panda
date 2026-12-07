@@ -20,7 +20,7 @@ import sys
 from functools import lru_cache
 from pathlib import Path
 
-from panda_db.config import ProductLine, product_lines, selected_lines
+from panda_db.config import ProductLine, selected_lines
 from panda_db.extract import resolve_population
 
 _COMPUTED = ("candidate_products", "candidate_count", "source")
@@ -49,10 +49,12 @@ def _human_path(stem: str, line: ProductLine) -> Path:
 
 
 def line_of(stem: str) -> ProductLine:
-    """The product line that has a converted paper of this name."""
-    lines = [line for line in product_lines() if (line.metadata_dir / f"{stem}.json").is_file()]
+    """The product line that has a converted paper of this name, among the lines PRODUCT_LINE selects."""
+    searched = selected_lines()
+    lines = [line for line in searched if (line.metadata_dir / f"{stem}.json").is_file()]
     if not lines:
-        raise SystemExit(f"no converted paper named {stem!r} in any product line; make check lists the data folder")
+        raise SystemExit(f"no converted paper named {stem!r} in {', '.join(l.name for l in searched)}; "
+                         "make check lists the data folder")
     if len(lines) > 1:
         raise SystemExit(f"{stem!r} is a paper in {', '.join(l.name for l in lines)}; set PRODUCT_LINE to pick one")
     return lines[0]

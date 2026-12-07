@@ -25,7 +25,6 @@ import re
 import sqlite3
 import unicodedata
 from collections import Counter
-from pathlib import Path
 from typing import TYPE_CHECKING, Any, NamedTuple
 from urllib.parse import quote
 
@@ -39,11 +38,16 @@ if TYPE_CHECKING:
 _NAME = re.compile(r"^[a-z][a-z0-9_]*$")
 
 def _lines(db_path: str) -> list[str]:
-    """The product line folders next to the database, with a definition, in name order."""
-    root = Path(db_path).parent if db_path else None
-    if root is None or not root.is_dir():
+    """The product lines in the database, in name order; a definition whose CSV is missing is not loaded."""
+    if not db_path or not os.path.exists(db_path):
         return []
-    return sorted(p.parent.name for p in root.glob("*/catalogue.yaml") if _NAME.match(p.parent.name))
+    conn = _connect(db_path)
+    try:
+        return [r[0] for r in conn.execute("SELECT name FROM product_line ORDER BY name")]
+    except sqlite3.Error:  # a database older than the tool; every tool call says so
+        return []
+    finally:
+        conn.close()
 
 
 def _connect(db_path: str) -> sqlite3.Connection:
@@ -101,6 +105,10 @@ _CATALOGUE_RANGE = re.compile(r"^(\d+)\s*-\s*(\d+)\s*nm$")
 _MICRON_TOLERANCE_NM = 1000.0  # a measured size differs slightly from the catalogue's size class
 # What is left of a description once the understood wordings are blanked: a size as one item ("100 µm"), else words.
 _LEFTOVER = re.compile(r"\d+(?:[.,]\d+)?(?:\s*[-–]\s*\d+)?\s*(?:[µμu]\s?m|nm)\b|\w+(?:-\w+)*", re.IGNORECASE)
+# Articles and prepositions, German and English: left over, they are no unused filter. Conjunctions are
+# reported: "slides and beads" may mean papers with both, which no filter expresses.
+_FUNCTION_WORDS = {"a", "an", "the", "of", "with", "for", "from", "on", "in",
+                   "mit", "aus", "von", "für", "auf", "im", "der", "die", "das", "den", "dem", "des", "ein", "eine"}
 
 
 # NamedTuple, not dataclass: dataclass needs the module in sys.modules, which the test loader leaves out.
@@ -276,7 +284,7 @@ def _understand(defs: dict[str, LineDef], description: str | None, line: str | N
     rest = list(text)
     for start, end in word_spans + vendor_spans + [span for n in searched for span in spans[n]]:
         rest[start:end] = " " * (end - start)
-    words = list(_LEFTOVER.finditer("".join(rest)))
+    words = [w for w in _LEFTOVER.finditer("".join(rest)) if w.group().lower() not in _FUNCTION_WORDS]
     if words and not named and not any(found[n] for n in searched):
         searched = []  # never an unfiltered search for a description nothing of which was understood
     elsewhere: dict[str, list[str]] = {}
@@ -319,18 +327,6 @@ _TIERS = ("stated", "from_product", "partly")
 _NUMBER_TIERS = ("printed", "possible")
 _NO_DB = ("PANDA_DB_PATH is not configured or the file does not exist. "
           "Set PANDA_DB_PATH to the absolute path of product_literature.db and run make update.")
-_FIND_DESC = (
-    "Find the papers that used PolyAn products like the ones described, across all product lines. "
-    "Pass the user's own words as product, untranslated, or a product number as printed. "
-    "Routing: which papers, which products, how many: database tools; content of papers: `rag_retrieve`; "
-    "content about papers with a product: `find_papers` first, then `rag_retrieve` with `document` set to each "
-    "returned `file`. "
-    "Tiers: stated (the paper states every requested property), from_product (the paper names one product "
-    "that has them), partly (the paper contradicts nothing, some requested properties are not stated: say "
-    "'possibly'). For a product number: printed (the paper prints it) and possible (the paper's product group "
-    "contains it: never say used). source human means reviewed by PolyAn. The tables are shown to the user in "
-    "the tool step: summarize, do not repeat them."
-)
 _FIND_NOTE = ("stated: the paper states every requested property. from_product: the paper names one product "
               "(printed number or a single candidate) that has them. partly: some requested properties are not "
               "stated, none contradicted; say 'possibly', never 'used'. Properties not requested are not filtered.")
@@ -562,11 +558,9 @@ def _papers(conn: sqlite3.Connection, args: dict[str, Any]) -> dict:
         note.append(_FIND_NOTE)
 
     rows = [(tier, _paper_row(m, tier)) for tier, ms in ranked.items() for m in ms][:_limit(args)]
-    listed: dict[str, list[dict]] = {tier: [] for tier in ranked}
-    for tier, row in rows:
-        listed[tier].append(row)
     return {
-        "understood": understood["lines"], "not_understood": understood["not_understood"], "tiers": listed,
+        "understood": understood["lines"], "not_understood": understood["not_understood"],
+        "tiers": {tier: [r for t, r in rows if t == tier] for tier in ranked},
         "totals": {tier: len(ms) for tier, ms in ranked.items()}, "listed": len(rows), "note": " ".join(note),
     }
 
@@ -578,14 +572,6 @@ _FULLTEXT = "rag_retrieve"  # the template's name of its full-text tool; every s
 # describe_paper: every PolyAn product of one paper, every line, with quotes.
 # ---------------------------------------------------------------------------
 
-_DESCRIBE_DESC = (
-    "All PolyAn products one paper used, every product line, with quotes. Use for 'what does paper X use'. "
-    "Pass the paper as the user writes it: a DOI, 'Author et al. (2021)', an author surname, or title words. "
-    "If the reference is ambiguous the result lists candidates (paper, title, year, file) to choose from: ask "
-    "the user or call again with a more exact reference. Each mention gives the line, the values as written "
-    "(raw) and as in the catalogue, whether the product number is printed, how many catalogue products fit "
-    "(candidate_count), source (human means reviewed by PolyAn), page and quote."
-)
 
 
 def _fold(text: str) -> str:
@@ -632,11 +618,12 @@ def _describe(conn: sqlite3.Connection, args: dict[str, Any]) -> dict:
         files = {r[0]: f"{r[1]}.pdf" for r in conn.execute(
             "SELECT m.paper_id, e.source_file FROM mention m JOIN evidence e ON e.mention_id = m.id "
             "GROUP BY m.paper_id") if r[1]}
-        return {"matches": len(found), "listed": min(len(found), _LIMIT), "message": (f"No paper of this author is from {missing}; the author's papers follow. " if missing
+        shown = found[:_LIMIT]
+        return {"matches": len(found), "listed": len(shown), "message": (f"No paper of this author is from {missing}; the author's papers follow. " if missing
                                     else "More than one paper matches. ")
                            + "Choose one and call again with its DOI, or the surname, year and title words.",
                 "candidates": [{"paper": label(p), "title": p["title"], "year": p["year"], "doi": p["doi"],
-                                "file": files.get(p["id"])} for p in found[:_LIMIT]]}
+                                "file": files.get(p["id"])} for p in shown]}
     p = found[0]
     ms = [m for m in _mentions(conn, _lines_in(conn), {"year_from": None, "year_to": None}) if m["paper_id"] == p["id"]]
     raw: dict[int, dict[str, list[dict]]] = {}
@@ -674,18 +661,6 @@ def _lines_in(conn: sqlite3.Connection) -> list[str]:
 # count_papers and lookup_product: overviews and the catalogue, read-only.
 # ---------------------------------------------------------------------------
 
-_COUNT_DESC = (
-    "Count the papers on PolyAn products, grouped by year, journal, product line or a product property "
-    "(e.g. surface, dimensionality). Use for 'how many papers', 'per year', 'which journals', 'what surfaces "
-    "were used'. Optionally restrict by product (the user's own words), product number, line and years. "
-    "Not for listing the papers: use find_papers."
-)
-_LOOKUP_DESC = (
-    "Look up PolyAn catalogue products: pass a product number to learn what it is (line, title, properties), "
-    "or a description in the user's own words to list the products that match. Use for 'what is product "
-    "104 00 201', 'which products are 3D-NHS slides'. A description or a line also returns every value of the matching "
-    "products per property, with its number of products. Not for papers: use find_papers."
-)
 _COUNT_NOTE = ("counts: line -> key -> number of distinct papers. A paper is counted under every value it states. "
                "papers: distinct papers over every line, a paper of two lines once. "
                "from_product: papers that state no value but whose one identified product has it. not_stated: "
@@ -811,10 +786,7 @@ def _lookup(conn: sqlite3.Connection, args: dict[str, Any]) -> dict:
             have.setdefault(product_id, {}).setdefault(attribute, set()).add(value)
         ids = sorted(i for i, vs in have.items() if all(vs.get(a, set()) & match for a, match in accepts.items()))
         titles = dict(conn.execute("SELECT id, title FROM product WHERE product_line = ?", (line,)))
-        values: dict[str, Counter] = {a: Counter() for a in defs[line].attributes}
-        for i in ids:
-            for a, vs in have[i].items():
-                values.setdefault(a, Counter()).update(vs)
+        values = {a: Counter(v for i in ids for v in have[i].get(a, ())) for a in defs[line].attributes}
         listed = ids[:_limit(args)]
         lines[line] = {"understood": requested, "total": len(ids), "listed": len(listed),
                        "values": {a: dict(c.most_common()) for a, c in values.items() if c},
@@ -824,14 +796,14 @@ def _lookup(conn: sqlite3.Connection, args: dict[str, Any]) -> dict:
     return {"lines": lines, "not_understood": understood["not_understood"], "note": " ".join(_unused(understood) + [note])}
 
 
-def _database_tool(name: str, description: str, properties: dict, fn, table=None, required: tuple = ()) -> None:
+def _database_tool(name: str, properties: dict, fn, table=None, required: tuple = ()) -> None:
     def build_schema(cfg: "RagConfig") -> dict[str, Any]:
         global _FULLTEXT  # ToolContext does not carry the configured name, so the schema build passes it to the errors
         _FULLTEXT = getattr(getattr(cfg, "tool", None), "name", None) or "rag_retrieve"
         lines = _lines(os.environ.get("PANDA_DB_PATH", ""))
         props = {k: ({**v, "enum": lines} if k == "line" and lines else v) for k, v in properties.items()}
         return {"type": "function", "function": {
-            "name": name, "description": cfg.tools.descriptions.get(name) or description,
+            "name": name, "description": cfg.tools.descriptions.get(name, ""),  # panda.yaml holds the one copy
             "parameters": {"type": "object", "required": list(required), "properties": props}}}
 
     register_tool(name, build_schema=build_schema)(_handler(fn, table))
@@ -843,16 +815,16 @@ _PRODUCT = {"type": "string", "description": "The products in the user's own wor
 _NUMBER = {"type": "string", "description": "A PolyAn product number as printed, e.g. '104 00 201'."}
 _LINE = {"type": "string", "description": "Only this product line."}
 _YEARS = {"year_from": {"type": "integer"}, "year_to": {"type": "integer"}}
-_database_tool("find_papers", _FIND_DESC, {
+_database_tool("find_papers", {
     "product": _PRODUCT, "product_number": _NUMBER, "line": _LINE,
     **_YEARS, "limit": {"type": "integer", "default": _LIMIT, "description": "Number of papers to return, best tier first."}},
     _papers, _step)
-_database_tool("describe_paper", _DESCRIBE_DESC, {
+_database_tool("describe_paper", {
     "paper": {"type": "string", "description": "The paper as written: DOI, 'Warmt et al. (2021)', a surname or title words."}},
     _describe, _describe_table, required=("paper",))
-_database_tool("count_papers", _COUNT_DESC, {
+_database_tool("count_papers", {
     "group_by": {"type": "string", "description": "year, journal, line, or a product property such as surface or dimensionality."},
     "product": _PRODUCT, "product_number": _NUMBER, "line": _LINE, **_YEARS}, _count, _count_table, required=("group_by",))
-_database_tool("lookup_product", _LOOKUP_DESC, {
+_database_tool("lookup_product", {
     "product_number": _NUMBER, "product": _PRODUCT, "line": _LINE,
     "limit": {"type": "integer", "default": _LIMIT, "description": "Number of products to list per line."}}, _lookup, _lookup_table)

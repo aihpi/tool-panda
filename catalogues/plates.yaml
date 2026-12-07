@@ -50,6 +50,11 @@ attributes:
     kind: text
     column: Wells
     description: "Number of wells as written, e.g. '96-well'"
+    synonyms:                                          # papers write the count with "well"; the bare number matches as well
+      96-well: "96"
+      96 well: "96"
+      384-well: "384"
+      384 well: "384"
   well_format:
     kind: text
     column: Well format
