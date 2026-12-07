@@ -182,6 +182,13 @@ make update     # uv run --env-file .env python -m panda_db.run_pipeline
 
 Creates `panda-data/product_literature/product_literature.db`. The chat tool reads it on the next question. After the very first build, restart the chat once (`make down`, `make up`): the `line` choices of the tools are read from the folders next to the database when the chat starts.
 
+## Checking the installation
+
+- Ask a product question, for example which papers use a certain bead size, 3D-Epoxy slides or NHS plates.
+- Add a paper ([Running PANDA](operations.md#routine)) and ask about it; run `make update` and ask again for the database side.
+- Review it in `make review-app`, run `make update`, ask again: the tool step now shows `source = human`.
+- Remove it again and confirm it is gone.
+
 ## Files involved
 
 | File | Repository | Role |

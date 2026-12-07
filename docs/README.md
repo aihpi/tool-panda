@@ -9,4 +9,3 @@
 - [Troubleshooting](troubleshooting.md): error messages and their fixes.
 - [Extending](extending.md): new values and synonyms, a second catalogue, another model, additional document sets and tools.
 
-Installation is in the [Quickstart](quickstart.md); running the chat and adding papers in the main [README](../README.md).

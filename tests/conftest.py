@@ -14,7 +14,7 @@ def pytest_sessionstart(session):
         pytest.exit("PANDA_DATA still has bead_db/ from before product lines; move it first "
                     "(docs/extending.md, 'Moving from bead_db/')", returncode=4)
 
-# The converted papers are not in the repository (see README). Tests that read
+# The converted papers are in the data folder, not in the repository. Tests that read
 # them are skipped, not failed, when the data folder has no converted papers.
 needs_docling = pytest.mark.skipif(
     not any(ProductLine("beads").docling_dir.glob("*.json")),

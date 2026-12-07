@@ -32,7 +32,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 _data = os.environ.get("PANDA_DATA")
 if not _data:
-    raise SystemExit("PANDA_DATA is not set. Point it at the data folder, see README.")
+    raise SystemExit("PANDA_DATA is not set. Point it at the data folder, see docs/quickstart.md.")
 DATA = Path(_data).expanduser().resolve()
 
 DOCUMENTS  = DATA / "documents"

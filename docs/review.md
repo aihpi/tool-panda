@@ -2,7 +2,7 @@
 
 The extractors read every paper twice, once with rules and once with a language model, and write what they find into `product_literature/<line>/build/`. A review checks that reading against the paper and records the correct one in `product_literature/<line>/human_extracted/<stem>.json`. Once that file is marked reviewed, it is the only reading of the paper the database uses, and the chat marks its results as `source = human`.
 
-Paths are relative to the data folder `PANDA_DATA`. The stem is the PDF's filename without `.pdf`. Commands run in `tool-panda/` after the one-time setup in the [README](../README.md#adding-a-paper); on Windows without `make`, the equivalent `uv run --env-file .env python -m panda_db.review_app` and `... panda_db.review` commands are listed there.
+Paths are relative to the data folder `PANDA_DATA`. The stem is the PDF's filename without `.pdf`. Commands run in `tool-panda/` after the [Quickstart](quickstart.md); on Windows without `make`, the equivalent commands are in the [README](../README.md#commands).
 
 ## Steps
 
