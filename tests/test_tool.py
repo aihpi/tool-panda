@@ -2,6 +2,7 @@
 
 import asyncio
 import importlib.util
+import json
 import shutil
 import sqlite3
 import sys
@@ -232,7 +233,7 @@ def test_3d_epoxy_slides_finds_all_fourteen(three_lines_db):
 
 
 def test_a_product_number_separates_printed_from_possible(three_lines_db):
-    found = _find(three_lines_db, product_number="104 00 201")
+    found = _find(three_lines_db, product_number="104 00 201", limit=10_000)
     printed, possible = _papers(found, "printed"), _rows(found, "possible")
     assert printed == {"Osman 2025", "Warmt 2021"}
     assert not printed & {r["paper"] for r in possible}
@@ -310,8 +311,8 @@ def test_dreidimensional_is_3d(three_lines_db):
 
 
 @pytest.mark.parametrize("args, ok", [
-    ({"product": "NHS", "year_from": ""}, True), ({"product": "NHS", "year_to": "", "page": ""}, True),
-    ({"product": "NHS", "year_from": "seit 2020"}, False), ({"product": "NHS", "page": "zwei"}, False),
+    ({"product": "NHS", "year_from": ""}, True), ({"product": "NHS", "year_to": "", "limit": ""}, True),
+    ({"product": "NHS", "year_from": "seit 2020"}, False), ({"product": "NHS", "limit": "zwei"}, False),
     ({"product": ["NHS", "Epoxy"]}, False), ({"product": "NHS", "line": ["slides"]}, False)])
 def test_bad_arguments_never_crash_a_turn(three_lines_db, args, ok):
     found = _find(three_lines_db, **args)
@@ -375,12 +376,29 @@ def test_3d_carboxy_puts_undecided_mentions_in_partly(three_lines_db):
                for r in _rows(found, "from_product")), "from_product shows the product's value"
 
 
-def test_a_large_result_pages_without_quotes(three_lines_db):
-    first, second = _find(three_lines_db), _find(three_lines_db, page=2)
-    total = sum(first["totals"].values())
-    assert total > 50 and first["pages"] == -(-total // 50) >= 2
-    assert len(_rows(first)) == 50 and not _papers(first) & _papers(second)
-    assert not any("quote" in r or "page" in r for r in _rows(first))
+def test_a_result_is_cut_at_the_default(three_lines_db):
+    _, tool = _load_tool(three_lines_db)
+    found, everything = _find(three_lines_db), _find(three_lines_db, limit=10_000)
+    assert found["listed"] == tool._LIMIT == len(_rows(found)) < sum(found["totals"].values())
+    assert _rows(found) == _rows(everything)[:tool._LIMIT], "the first rows of the ranked list"
+    assert found["totals"] == everything["totals"], "the totals count every paper"
+
+
+def test_limit_sets_the_rows(three_lines_db):
+    assert len(_rows(_find(three_lines_db, limit=5))) == 5
+    everything = _find(three_lines_db, limit=10_000)
+    assert everything["listed"] == len(_rows(everything)) == sum(everything["totals"].values())
+
+
+@pytest.mark.parametrize("limit", [0, -3, ""])
+def test_limit_below_one_or_empty_is_the_default(three_lines_db, limit):
+    _, tool = _load_tool(three_lines_db)
+    found = _find(three_lines_db, limit=limit)
+    assert found["listed"] == len(_rows(found)) == min(tool._LIMIT, sum(found["totals"].values()))
+
+
+def test_limit_in_words_is_invalid(three_lines_db):
+    assert "limit" in _find(three_lines_db, product="NHS", limit="zwanzig")["error"]
 
 
 def test_a_small_result_has_quotes(three_lines_db):
@@ -388,9 +406,73 @@ def test_a_small_result_has_quotes(three_lines_db):
     assert rows and all(r["quote"] and r["page"] for r in rows)
 
 
-def test_a_page_past_the_last_says_so(three_lines_db):
-    found = _find(three_lines_db, product="MTZ", page=9)
-    assert not _rows(found) and "Page 9 of 1" in found["note"]
+def test_every_listed_row_has_page_and_quote(three_lines_db):
+    for args in ({}, {"limit": 50}):
+        rows = _rows(_find(three_lines_db, product="slides", **args))
+        assert len(rows) > 10 and all("page" in r and r["quote"] for r in rows), "the row shape never depends on the size"
+
+
+def test_the_step_shows_listed_of_total_per_tier(three_lines_db):
+    totals = _find(three_lines_db, product="3D-Epoxy slides", limit=10_000)["totals"]
+    first, second = [t for t, n in totals.items() if n][:2]
+    step = _step(three_lines_db, "find_papers", product="3D-Epoxy slides", limit=totals[first])
+    assert f"**{first}**: {totals[first]} of {totals[first]}" in step
+    assert f"**{second}**: 0 of {totals[second]}" in step, "a tier cut to nothing stays visible"
+
+
+def test_page_is_gone_and_limit_has_a_default(three_lines_db):
+    registry, tool = _load_tool(three_lines_db)
+    for name in _FOUR:
+        props = _schema(registry, name)["function"]["parameters"]["properties"]
+        assert "page" not in props
+        assert ("limit" in props) == (name in ("find_papers", "lookup_product")), name
+        assert props.get("limit", {"default": tool._LIMIT})["default"] == tool._LIMIT
+
+
+def test_candidates_are_cut_and_counted(three_lines_db, monkeypatch):
+    registry, tool = _load_tool(three_lines_db)
+    monkeypatch.setattr(tool, "_LIMIT", 2)
+    result = asyncio.run(registry["describe_paper"][1]({"paper": "protein"}, None))
+    assert result.payload["listed"] == len(result.payload["candidates"]) == 2 < result.payload["matches"]
+    assert f"2 of {result.payload['matches']} papers" in result.step_output
+
+
+def test_lookup_values_cover_every_matching_product(three_lines_db):
+    found = _lookup(three_lines_db, product="slides")["lines"]["slides"]
+    conn = sqlite3.connect(three_lines_db)
+    surfaces = dict(conn.execute("SELECT v.value, count(*) FROM product p JOIN product_value v ON v.product_id = p.id "
+                                 "WHERE p.product_line = 'slides' AND v.attribute = 'surface' GROUP BY 1"))
+    conn.close()
+    assert found["listed"] == len(found["products"]) < found["total"]
+    assert found["values"]["surface"] == surfaces, "the overview is never cut"
+    _, tool = _load_tool(three_lines_db)
+    assert all("every value of the matching products" in d for d in (_panda_yaml()["tools"]["descriptions"]["lookup_product"], tool._LOOKUP_DESC))
+    step = _step(three_lines_db, "lookup_product", product="slides")
+    assert f"**slides**: {found['listed']} of {found['total']} products" in step and all(s in step for s in surfaces)
+
+
+def test_lookup_cuts_per_line(three_lines_db):
+    lines = _lookup(three_lines_db, product="Carboxy", limit=5)["lines"]
+    assert len(lines) > 1 and all(len(r["products"]) == r["listed"] == min(5, r["total"]) for r in lines.values()), \
+        "a cut across lines would drop whole lines"
+
+
+def test_the_step_tables_number_their_rows(three_lines_db):
+    lines = [l for l in _step(three_lines_db, "find_papers", product="slides", limit=3).splitlines() if l.startswith("| ")]
+    assert lines[0].startswith("| # | paper |")
+    assert [l.split("|")[1].strip() for l in lines[2:]] == ["1", "2", "3"], "each table counts from 1, up to k of k of n"
+    assert _step(three_lines_db, "count_papers", group_by="year", line="slides").startswith("| # | line |")
+    assert "#" not in json.dumps(_find(three_lines_db, product="slides", limit=3)["tiers"]), "the numbers are for the user only"
+
+
+def test_counts_are_never_cut(three_lines_db):
+    counts = _count(three_lines_db, group_by="journal")["counts"]
+    conn = sqlite3.connect(three_lines_db)
+    for line, keys in counts.items():
+        journals = {j or "unknown" for (j,) in conn.execute(
+            "SELECT DISTINCT p.journal FROM paper p JOIN mention m ON m.paper_id = p.id WHERE m.product_line = ?", (line,))}
+        assert set(keys) == journals, line
+    conn.close()
 
 
 
@@ -740,6 +822,8 @@ def test_the_fixed_system_prompt_routes_between_the_tools():
     assert "address the user with du, never Sie" in prompt and "exactly as the tools output them" in prompt
     assert '("' not in prompt, "no sentence for the model to copy: it continues in that sentence's language"
     assert "in the user's voice" in prompt and "sends it as the user's message" in prompt, "a clicked follow-up is the user's next message"
+    assert "both numbers" in prompt and "`listed`" in prompt, "a cut list is reported with its total"
+    assert "larger `limit`" not in prompt and "pass `limit`" not in prompt.lower(), "naming a call makes the model make it (run 7)"
 
 
 def test_the_properties_belong_in_product(three_lines_db):
@@ -750,8 +834,6 @@ def test_the_properties_belong_in_product(three_lines_db):
             "naming the line-only call made the model use it for property questions (run 16)"
         product = _schema(registry, name)["function"]["parameters"]["properties"]["product"]["description"]
         assert "also when line is set" in product, "the model passed line: slides and dropped 'amino'"
-    page = _schema(registry, "find_papers")["function"]["parameters"]["properties"]["page"]["description"]
-    assert "page number" in page and "not a page size" in page, "the model passed page: 100 to see 100 papers"
     assert _panda_yaml()["prompt"]["auto_generate"] is False, "a missing prompt file never falls back to a generated one"
 
 

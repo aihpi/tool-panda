@@ -77,7 +77,7 @@ def _handler(fn, table=None):
             else:
                 payload = fn(conn, args)
         except (ValueError, TypeError) as exc:
-            payload = {"error": f"invalid argument: {exc}; pass years and page as numbers, product and line as text"}
+            payload = {"error": f"invalid argument: {exc}; pass years and limit as numbers, product and line as text"}
         finally:
             conn.close()
         step = table(payload) if table and "error" not in payload else None
@@ -303,11 +303,10 @@ def _doi_link(doi: str | None) -> str | None:
 
 
 def _as_markdown_table(rows: list[dict], headers: list[str]) -> str:
-    header_row = "| " + " | ".join(headers) + " |"
-    sep = "| " + " | ".join("---" for _ in headers) + " |"
-    lines = [header_row, sep]
-    for r in rows:
-        lines.append("| " + " | ".join(_cell(r.get(h)) for h in headers) + " |")
+    """The table the user sees in the tool step; a first column numbers its rows from 1."""
+    lines = ["| # | " + " | ".join(headers) + " |", "| --- | " + " | ".join("---" for _ in headers) + " |"]
+    for i, r in enumerate(rows, start=1):
+        lines.append(f"| {i} | " + " | ".join(_cell(r.get(h)) for h in headers) + " |")
     return "\n".join(lines)
 
 
@@ -315,8 +314,7 @@ def _as_markdown_table(rows: list[dict], headers: list[str]) -> str:
 # find_papers: which papers used products like this, in tiers, across every line.
 # ---------------------------------------------------------------------------
 
-_PAGE = 50    # rows per page
-_QUOTES = 10  # page and quote only up to this many papers; larger results stay compact
+_LIMIT = 20  # rows of a list the model gets unless it passes limit: about the papers or products one answer of at most 250 words can name
 _TIERS = ("stated", "from_product", "partly")
 _NUMBER_TIERS = ("printed", "possible")
 _NO_DB = ("PANDA_DB_PATH is not configured or the file does not exist. "
@@ -456,13 +454,23 @@ def _paper_row(m: dict, tier: str) -> dict:
 
 
 def _step(payload: dict) -> str:
-    parts = [f"**{tier}**: {payload['totals'][tier]}\n\n" + _as_markdown_table(
-                 [{**r, "doi": _doi_link(r["doi"]),
-                   **({"matched": ", ".join(f"{k}: {v}" for k, v in r["matched"].items()),
-                       "not_stated": ", ".join(r["not_stated"])} if "matched" in r else {})} for r in rows],
-                 [h for h in rows[0] if h != "file"])
-             for tier, rows in payload["tiers"].items() if rows]
+    """Per tier with papers: how many of them the model received, then those rows."""
+    parts = []
+    for tier, total in payload["totals"].items():
+        rows = payload["tiers"][tier]
+        if total:
+            parts.append(f"**{tier}**: {len(rows)} of {total}" + ("\n\n" + _as_markdown_table(
+                [{**r, "doi": _doi_link(r["doi"]),
+                  **({"matched": ", ".join(f"{k}: {v}" for k, v in r["matched"].items()),
+                      "not_stated": ", ".join(r["not_stated"])} if "matched" in r else {})} for r in rows],
+                [h for h in rows[0] if h != "file"]) if rows else ""))
     return "\n\n".join(parts) or "No papers."
+
+
+def _limit(args: dict[str, Any]) -> int:
+    """The rows of a list the model receives: limit, or _LIMIT when limit is missing, empty or below 1."""
+    n = int(args.get("limit") or 0)
+    return n if n > 0 else _LIMIT
 
 
 def _years(args: dict[str, Any]) -> dict:
@@ -553,26 +561,14 @@ def _papers(conn: sqlite3.Connection, args: dict[str, Any]) -> dict:
         ranked = _tiers(conn, defs, understood["lines"], years)
         note.append(_FIND_NOTE)
 
-    rows = [(tier, _paper_row(m, tier)) for tier, ms in ranked.items() for m in ms]
-    totals = {tier: len(ms) for tier, ms in ranked.items()}
-    page, pages = max(1, int(args.get("page") or 1)), max(1, -(-len(rows) // _PAGE))
-    shown: dict[str, list[dict]] = {tier: [] for tier in ranked}
-    for tier, row in rows[(page - 1) * _PAGE:page * _PAGE]:
-        shown[tier].append(row)
-    quotes = len(rows) <= _QUOTES
-    if not quotes:
-        note.append(f"{len(rows)} papers: rows without page and quote.")
-    if page > pages:
-        note.append(f"Page {page} of {pages}: no rows here; pass a page from 1 to {pages}.")
-    elif pages > 1:
-        note.append(f"Page {page} of {pages}; pass page for more.")
-    payload = {
-        "understood": understood["lines"], "not_understood": understood["not_understood"],
-        "tiers": {t: [r if quotes else {k: v for k, v in r.items() if k not in ("page", "quote")} for r in rs]
-                  for t, rs in shown.items()},
-        "totals": totals, "page": page, "pages": pages, "note": " ".join(note),
+    rows = [(tier, _paper_row(m, tier)) for tier, ms in ranked.items() for m in ms][:_limit(args)]
+    listed: dict[str, list[dict]] = {tier: [] for tier in ranked}
+    for tier, row in rows:
+        listed[tier].append(row)
+    return {
+        "understood": understood["lines"], "not_understood": understood["not_understood"], "tiers": listed,
+        "totals": {tier: len(ms) for tier, ms in ranked.items()}, "listed": len(rows), "note": " ".join(note),
     }
-    return payload
 
 
 _FULLTEXT = "rag_retrieve"  # the template's name of its full-text tool; every schema build reads the configured one
@@ -582,7 +578,6 @@ _FULLTEXT = "rag_retrieve"  # the template's name of its full-text tool; every s
 # describe_paper: every PolyAn product of one paper, every line, with quotes.
 # ---------------------------------------------------------------------------
 
-_CANDIDATES = 5
 _DESCRIBE_DESC = (
     "All PolyAn products one paper used, every product line, with quotes. Use for 'what does paper X use'. "
     "Pass the paper as the user writes it: a DOI, 'Author et al. (2021)', an author surname, or title words. "
@@ -637,11 +632,11 @@ def _describe(conn: sqlite3.Connection, args: dict[str, Any]) -> dict:
         files = {r[0]: f"{r[1]}.pdf" for r in conn.execute(
             "SELECT m.paper_id, e.source_file FROM mention m JOIN evidence e ON e.mention_id = m.id "
             "GROUP BY m.paper_id") if r[1]}
-        return {"matches": len(found), "message": (f"No paper of this author is from {missing}; the author's papers follow. " if missing
+        return {"matches": len(found), "listed": min(len(found), _LIMIT), "message": (f"No paper of this author is from {missing}; the author's papers follow. " if missing
                                     else "More than one paper matches. ")
                            + "Choose one and call again with its DOI, or the surname, year and title words.",
                 "candidates": [{"paper": label(p), "title": p["title"], "year": p["year"], "doi": p["doi"],
-                                "file": files.get(p["id"])} for p in found[:_CANDIDATES]]}
+                                "file": files.get(p["id"])} for p in found[:_LIMIT]]}
     p = found[0]
     ms = [m for m in _mentions(conn, _lines_in(conn), {"year_from": None, "year_to": None}) if m["paper_id"] == p["id"]]
     raw: dict[int, dict[str, list[dict]]] = {}
@@ -662,7 +657,8 @@ def _describe(conn: sqlite3.Connection, args: dict[str, Any]) -> dict:
 def _describe_table(payload: dict) -> str:
     if "paper" not in payload:
         rows = payload.get("candidates")
-        return (_as_markdown_table([{**r, "doi": _doi_link(r["doi"])} for r in rows], ["paper", "title", "year", "doi"])
+        return (f"{payload['listed']} of {payload['matches']} papers match\n\n"
+                + _as_markdown_table([{**r, "doi": _doi_link(r["doi"])} for r in rows], ["paper", "title", "year", "doi"])
                 if rows else payload["message"])
     rows = [{"line": m["line"], "values": ", ".join(f"{a}: {v['catalog'] or v['raw']}" for a, vs in m["values"].items() for v in vs),
              "number_printed": m["number_printed"], "source": m["source"], "page": m["page"], "quote": m["quote"]}
@@ -678,7 +674,6 @@ def _lines_in(conn: sqlite3.Connection) -> list[str]:
 # count_papers and lookup_product: overviews and the catalogue, read-only.
 # ---------------------------------------------------------------------------
 
-_LISTED = 20  # products listed per line by lookup_product
 _COUNT_DESC = (
     "Count the papers on PolyAn products, grouped by year, journal, product line or a product property "
     "(e.g. surface, dimensionality). Use for 'how many papers', 'per year', 'which journals', 'what surfaces "
@@ -688,7 +683,8 @@ _COUNT_DESC = (
 _LOOKUP_DESC = (
     "Look up PolyAn catalogue products: pass a product number to learn what it is (line, title, properties), "
     "or a description in the user's own words to list the products that match. Use for 'what is product "
-    "104 00 201', 'which products are 3D-NHS slides'. Not for papers: use find_papers."
+    "104 00 201', 'which products are 3D-NHS slides'. A description or a line also returns every value of the matching "
+    "products per property, with its number of products. Not for papers: use find_papers."
 )
 _COUNT_NOTE = ("counts: line -> key -> number of distinct papers. A paper is counted under every value it states. "
                "papers: distinct papers over every line, a paper of two lines once. "
@@ -778,8 +774,13 @@ def _lookup_table(payload: dict) -> str:
         values = ", ".join(f"{a}: {'/'.join(vs)}" for a, vs in p["values"].items())
         return _as_markdown_table([{"id": p["id"], "line": p["line"], "title": p["title"], "values": values}],
                                   ["id", "line", "title", "values"])
-    return "\n\n".join(f"**{line}**: {r['total']} products" + ("\n\n" + _as_markdown_table(r["products"], ["id", "title"])
-                                                              if r["products"] else "") for line, r in payload["lines"].items())
+    parts = []
+    for line, r in payload["lines"].items():
+        values = [{"property": a, "values": ", ".join(f"{v} ({n})" for v, n in vs.items())} for a, vs in r["values"].items()]
+        parts.append(f"**{line}**: {r['listed']} of {r['total']} products"
+                     + ("\n\n" + _as_markdown_table(values, ["property", "values"]) if values else "")
+                     + ("\n\n" + _as_markdown_table(r["products"], ["id", "title"]) if r["products"] else ""))
+    return "\n\n".join(parts)
 
 
 def _lookup(conn: sqlite3.Connection, args: dict[str, Any]) -> dict:
@@ -810,9 +811,16 @@ def _lookup(conn: sqlite3.Connection, args: dict[str, Any]) -> dict:
             have.setdefault(product_id, {}).setdefault(attribute, set()).add(value)
         ids = sorted(i for i, vs in have.items() if all(vs.get(a, set()) & match for a, match in accepts.items()))
         titles = dict(conn.execute("SELECT id, title FROM product WHERE product_line = ?", (line,)))
-        lines[line] = {"understood": requested, "total": len(ids),
-                       "products": [{"id": i, "title": titles[i]} for i in ids[:_LISTED]]}
-    note = f"total: all matching products; products: the first {_LISTED} by number. Every property requested is matched."
+        values: dict[str, Counter] = {a: Counter() for a in defs[line].attributes}
+        for i in ids:
+            for a, vs in have[i].items():
+                values.setdefault(a, Counter()).update(vs)
+        listed = ids[:_limit(args)]
+        lines[line] = {"understood": requested, "total": len(ids), "listed": len(listed),
+                       "values": {a: dict(c.most_common()) for a, c in values.items() if c},
+                       "products": [{"id": i, "title": titles[i]} for i in listed]}
+    note = ("total: every matching product; listed: the products in products, by number; values: every value of "
+            "the matching products per property, with its number of products. Every property requested is matched.")
     return {"lines": lines, "not_understood": understood["not_understood"], "note": " ".join(_unused(understood) + [note])}
 
 
@@ -837,12 +845,14 @@ _LINE = {"type": "string", "description": "Only this product line."}
 _YEARS = {"year_from": {"type": "integer"}, "year_to": {"type": "integer"}}
 _database_tool("find_papers", _FIND_DESC, {
     "product": _PRODUCT, "product_number": _NUMBER, "line": _LINE,
-    **_YEARS, "page": {"type": "integer", "description": f"The page number of the result list: 1 for the first {_PAGE} papers, "
-            f"2 for the next {_PAGE}. It is not a page size; leave it out for the first page."}}, _papers, _step)
+    **_YEARS, "limit": {"type": "integer", "default": _LIMIT, "description": "Number of papers to return, best tier first."}},
+    _papers, _step)
 _database_tool("describe_paper", _DESCRIBE_DESC, {
     "paper": {"type": "string", "description": "The paper as written: DOI, 'Warmt et al. (2021)', a surname or title words."}},
     _describe, _describe_table, required=("paper",))
 _database_tool("count_papers", _COUNT_DESC, {
     "group_by": {"type": "string", "description": "year, journal, line, or a product property such as surface or dimensionality."},
     "product": _PRODUCT, "product_number": _NUMBER, "line": _LINE, **_YEARS}, _count, _count_table, required=("group_by",))
-_database_tool("lookup_product", _LOOKUP_DESC, {"product_number": _NUMBER, "product": _PRODUCT, "line": _LINE}, _lookup, _lookup_table)
+_database_tool("lookup_product", _LOOKUP_DESC, {
+    "product_number": _NUMBER, "product": _PRODUCT, "line": _LINE,
+    "limit": {"type": "integer", "default": _LIMIT, "description": "Number of products to list per line."}}, _lookup, _lookup_table)
