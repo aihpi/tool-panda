@@ -561,7 +561,8 @@ def _papers(conn: sqlite3.Connection, args: dict[str, Any]) -> dict:
     return {
         "understood": understood["lines"], "not_understood": understood["not_understood"],
         "tiers": {tier: [r for t, r in rows if t == tier] for tier in ranked},
-        "totals": {tier: len(ms) for tier, ms in ranked.items()}, "listed": len(rows), "note": " ".join(note),
+        "totals": {tier: len(ms) for tier, ms in ranked.items()}, "total": sum(len(ms) for ms in ranked.values()),
+        "listed": len(rows), "note": " ".join(note),
     }
 
 

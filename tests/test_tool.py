@@ -384,6 +384,8 @@ def test_a_result_is_cut_at_the_default(three_lines_db):
     assert found["listed"] == tool._LIMIT == len(_rows(found)) < sum(found["totals"].values())
     assert _rows(found) == _rows(everything)[:tool._LIMIT], "the first rows of the ranked list"
     assert found["totals"] == everything["totals"], "the totals count every paper"
+    assert found["total"] == sum(found["totals"].values()) == everything["listed"], \
+        "one number for the total: the model read listed as the total when it had to add the tiers (run 8, Q26)"
 
 
 def test_limit_sets_the_rows(three_lines_db):
