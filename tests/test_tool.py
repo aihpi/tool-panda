@@ -262,7 +262,7 @@ def test_mtz_is_only_roy(three_lines_db):
 def test_nothing_understood_returns_no_papers(three_lines_db):
     found = _find(three_lines_db, product="Mikroskopie")
     assert "error" in found and "tiers" not in found
-    assert found["not_understood"] == ["Mikroskopie"] and "topic" in found["error"]
+    assert found["not_understood"] == ["Mikroskopie"] and "rag_retrieve" in found["error"]
     assert all(0 < len(values) <= 3 for attrs in found["attributes"].values() for values in attrs.values())
     assert "surface" in found["attributes"]["slides"]
 
@@ -270,8 +270,10 @@ def test_nothing_understood_returns_no_papers(three_lines_db):
 def test_unknown_words_without_a_property_never_give_the_whole_line(three_lines_db):
     for found, line in ((_find(three_lines_db, product="Mikroskopie", line="slides"), "slides"),
                         (_find(three_lines_db, product="Mikroskopie beads"), "beads")):
-        assert "Mikroskopie" in found["error"] and "topic" in found["error"] and "tiers" not in found
+        assert "Mikroskopie" in found["error"] and "rag_retrieve" in found["error"] and "tiers" not in found
         assert list(found["attributes"]) == [line], "the searched line's properties"
+
+
 
 
 def test_a_property_with_unknown_words_still_finds_papers(three_lines_db):
@@ -387,12 +389,6 @@ def test_a_page_past_the_last_says_so(three_lines_db):
     assert not _rows(found) and "Page 9 of 1" in found["note"]
 
 
-def test_a_cut_topic_hint_says_how_many_files_there_are(three_lines_db):
-    import re
-
-    cut = re.search(r"the first 20 of (\d+) files", _find(three_lines_db, topic="ELISA")["topic_hint"])
-    assert cut and int(cut.group(1)) > 20
-    assert "first 20" not in _find(three_lines_db, topic="ELISA", product="plates")["topic_hint"]
 
 
 def test_years_filter_and_order_newest_first(three_lines_db):
@@ -407,10 +403,6 @@ def test_rows_carry_the_index_file_name(three_lines_db):
     assert rows and all(r["file"].endswith(".pdf") for r in rows)
 
 
-def test_topic_becomes_a_search_hint(three_lines_db):
-    found = _find(three_lines_db, topic="ELISA", product="plates")
-    assert "'ELISA'" in found["topic_hint"] and "Tuncay_2022_FreeRadBiolMed.pdf" in found["topic_hint"]
-    assert found["totals"]["stated"] == 5, "the topic never filters"
 
 
 # ---------------------------------------------------------------------------
@@ -692,14 +684,15 @@ def test_lookup_of_an_unlisted_printed_number_points_to_find_papers(three_lines_
 # The full-text tool is called rag_retrieve; the chat uses a fixed system prompt
 # ---------------------------------------------------------------------------
 
-def test_topic_hint_names_the_fulltext_tool(three_lines_db):
-    registry, module = _load_tool(three_lines_db)
-    assert "rag_retrieve" in _run(registry, "find_papers", {"product": "3D-Epoxy slides", "topic": "ELISA"})["topic_hint"]
+def test_find_papers_has_no_topic_and_names_the_fulltext_tool(three_lines_db):
+    registry, _ = _load_tool(three_lines_db)
+    schema = registry["find_papers"][0](types.SimpleNamespace(language="de", tools=types.SimpleNamespace(descriptions={})))
+    assert "topic" not in schema["function"]["parameters"]["properties"], "an argument that filters nothing reads as a filter"
+    assert "rag_retrieve" in _run(registry, "find_papers", {"product": "Mikroskopie"})["error"]
     cfg = types.SimpleNamespace(language="de", tools=types.SimpleNamespace(descriptions={}), tool=types.SimpleNamespace(name="my_search"))
     registry["find_papers"][0](cfg)
-    assert "my_search" in _run(registry, "find_papers", {"product": "3D-Epoxy slides", "topic": "ELISA"})["topic_hint"]
+    assert "my_search" in _run(registry, "find_papers", {"product": "Mikroskopie"})["error"]
     registry["find_papers"][0](types.SimpleNamespace(language="de", tools=types.SimpleNamespace(descriptions={})))
-    assert "rag_retrieve" in _run(registry, "find_papers", {"product": "3D-Epoxy slides", "topic": "ELISA"})["topic_hint"]
 
 
 def test_no_model_facing_text_names_a_tool_search():
@@ -726,16 +719,28 @@ def test_the_fixed_system_prompt_routes_between_the_tools():
     assert "Always call the retrieval tool first" not in prompt and "zwingend zuerst" not in prompt
     assert "Anschlussfragen:" in prompt and "–" not in prompt and "—" not in prompt
     assert "Not used as a filter" in prompt, "the prompt tells the model to report the words the tool did not filter by"
-    assert "Sprache der Frage" in prompt and "immer auf Deutsch" not in prompt
+    assert "language of the question (German or English), including the follow-up questions" in prompt
+    assert "passage from `rag_retrieve`" in prompt and "database tools have no passage, so they get no token" in prompt, "passages carry the Source token, database results none: the source panel shows passages only"
+    assert "author and year" not in prompt, "an author-year format in the prompt gets copied onto passages"
+    assert "address the user with du, never Sie" in prompt and "exactly as the tools output them" in prompt
+    assert '("' not in prompt, "no sentence for the model to copy: it continues in that sentence's language"
     assert _panda_yaml()["prompt"]["auto_generate"] is False, "a missing prompt file never falls back to a generated one"
+
+
+def test_model_facing_text_is_english():
+    import re
+
+    german = re.compile(r"\b(der|die|das|und|nicht|ist|mit|ein|eine|oder|nutze|frage)\b", re.IGNORECASE)
+    for body in [_system_prompt(), *_panda_yaml()["tools"]["descriptions"].values()]:
+        assert not german.findall(body), "a German prompt pulls English questions into German answers"
 
 
 def test_the_prompts_citation_token_is_the_one_the_template_parses():
     import re
 
     prompt = _system_prompt()
-    assert "citation" not in _panda_yaml() and "Source N: <Abschnitt> (S.<Seite>)" in prompt and "Quelle N" not in prompt
+    assert "citation" not in _panda_yaml() and "Source N: <section> (S.<page>)" in prompt and "Quelle N" not in prompt
     # the template's citation_token_regex for token_word "Source" (citations.py), copied: the template is not importable here
     regex = re.compile(r"Source\s+(\d+)\s*:\s*(.+?)\s*\((?:p\.|S\.|Seite|page)\s*([\d–\-]+)\)", re.IGNORECASE)
-    example = re.search(r"z\. B\. (Source 1:[^)]*\))", prompt).group(1)
+    example = re.search(r"e\.g\. (Source 1:[^)]*\))", prompt).group(1)
     assert regex.fullmatch(example)

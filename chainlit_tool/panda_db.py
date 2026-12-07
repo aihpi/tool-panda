@@ -509,7 +509,8 @@ def _resolve(conn: sqlite3.Connection, defs: dict[str, LineDef], args: dict[str,
     if understood["not_understood"] and not any(understood["lines"].values()):
         return understood, None, {
             "error": f"not understood: {', '.join(understood['not_understood'])}; {product!r} names no product "
-                     "property. Application or method words (microscopy, ELISA) belong in topic. Ask the user "
+                     "property. For application or method words (microscopy, ELISA) search the paper texts with "
+                     f"{_FULLTEXT}. Ask the user "
                      "or retry with these properties (three example values each)",
             "not_understood": understood["not_understood"],
             "attributes": {n: {a: d.values[:3] for a, d in defs[n].attributes.items()}
@@ -563,11 +564,6 @@ def _papers(conn: sqlite3.Connection, args: dict[str, Any]) -> dict:
                   for t, rs in shown.items()},
         "totals": totals, "page": page, "pages": pages, "note": " ".join(note),
     }
-    files = list(dict.fromkeys(r["file"] for _, r in rows if r["file"]))
-    if args.get("topic") and files:
-        cut = f" the first 20 of {len(files)} files" if len(files) > 20 else ""
-        payload["topic_hint"] = (f"call {_FULLTEXT} with query '{args['topic']}' and document set to each of{cut}: "
-                                 f"{', '.join(files[:20])}")
     return payload
 
 
@@ -813,7 +809,7 @@ def _lookup(conn: sqlite3.Connection, args: dict[str, Any]) -> dict:
 
 def _database_tool(name: str, description: str, properties: dict, fn, table=None, required: tuple = ()) -> None:
     def build_schema(cfg: "RagConfig") -> dict[str, Any]:
-        global _FULLTEXT  # ToolContext does not carry the configured name, so the schema build passes it to topic_hint
+        global _FULLTEXT  # ToolContext does not carry the configured name, so the schema build passes it to the errors
         _FULLTEXT = getattr(getattr(cfg, "tool", None), "name", None) or "rag_retrieve"
         lines = _lines(os.environ.get("PANDA_DB_PATH", ""))
         props = {k: ({**v, "enum": lines} if k == "line" and lines else v) for k, v in properties.items()}
@@ -831,8 +827,6 @@ _LINE = {"type": "string", "description": "Only this product line."}
 _YEARS = {"year_from": {"type": "integer"}, "year_to": {"type": "integer"}}
 _database_tool("find_papers", _FIND_DESC, {
     "product": _PRODUCT, "product_number": _NUMBER, "line": _LINE,
-    "topic": {"type": "string", "description": "Application or method (e.g. ELISA, microscopy). "
-              "Not filtered: returned as a hint for the full-text tool."},
     **_YEARS, "page": {"type": "integer", "description": f"Page of {_PAGE} rows, from 1."}}, _papers, _step)
 _database_tool("describe_paper", _DESCRIBE_DESC, {
     "paper": {"type": "string", "description": "The paper as written: DOI, 'Warmt et al. (2021)', a surname or title words."}},
