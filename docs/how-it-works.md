@@ -26,38 +26,37 @@ A product line is a folder `product_literature/<line>/` with a `catalogue.yaml` 
 
 ```mermaid
 flowchart LR
-    pdf[documents/line_literature/*.pdf]
-    csv[product_literature/line/CSV]
-    yaml[product_literature/line/catalogue.yaml]
-    json[docling/line_literature/*.json + .stamp]
-    index[(chat search index)]
-    meta[build/metadata/]
-    ext[build/extracted/]
-    llm[build/llm_extracted/]
-    human[product_literature/line/human_extracted/]
-    db[(product_literature/product_literature.db)]
+    subgraph chat["the chat, on its own"]
+        pdf[documents/line_literature/*.pdf] -->|Docling| json[docling/line_literature/*.json]
+        json --> index[(search index)]
+    end
+    subgraph update["make update, per product line"]
+        meta[build/metadata/]
+        rules[build/extracted/]
+        model[build/llm_extracted/]
+    end
+    subgraph review["review"]
+        human[human_extracted/]
+    end
+    definition[catalogue.yaml and CSV]
+    db[(product_literature.db)]
     answer[chat answer]
-
-    pdf -->|chat converts with Docling| json
-    json -->|chat indexes| index
-    json -->|metadata: DOI, Crossref, DataCite| meta
-    json -->|extract: rules| ext
-    json -->|llm_extract: model via gateway| llm
-    csv --> ext
-    csv --> llm
-    yaml --> ext
-    yaml --> llm
-    llm -->|review app or make review: draft| human
+    json -->|DOI, Crossref, DataCite| meta
+    json -->|rules| rules
+    json -->|language model| model
+    definition --> rules
+    definition --> model
+    model -->|draft| human
+    human -->|1 reviewed| db
+    model -->|2| db
+    rules -->|3| db
     meta --> db
-    ext -->|else| db
-    llm -->|else| db
-    human -->|finished| db
-    csv --> db
-    db -->|find_papers, describe_paper, count_papers, lookup_product| answer
-    index -->|search| answer
+    definition --> db
+    db -->|database tools| answer
+    index -->|rag_retrieve| answer
 ```
 
-The arrows from the converted JSON into `build/` and from `build/` into the database are the four steps of `make update`, run for every product line; the chat performs the conversion and indexing.
+The chat converts and indexes every PDF on its own; `make update` runs the metadata, rules and model steps for every product line and then builds the database. The numbers on the arrows into the database are the order of precedence for a paper's reading: the reviewed file, else the model reading, else the rule reading.
 
 1. A PDF is placed in `documents/<line>_literature/` in the data folder.
 2. The running chat converts it with Docling to `docling/<line>_literature/<stem>.json`, a structured representation of the paper with page numbers. A `<stem>.json.stamp` beside it records the Docling version, the conversion settings and a checksum of the PDF; the paper is converted again when any of the three changes, so a replaced PDF is detected whatever its date. The chat indexes the converted text.

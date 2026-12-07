@@ -14,7 +14,25 @@ Paths are relative to the data folder `PANDA_DATA`. The stem is the PDF's filena
 
 A reviewed paper can be reopened from the "Reviewed" list at the bottom of the backlog and saved again, as a draft or as reviewed. "Tutorial" in the app's header repeats these steps.
 
+```mermaid
+stateDiagram-v2
+    [*] --> draft: paper opened in the app, or make review STEM
+    draft --> draft: Save draft
+    draft --> reviewed: Save as reviewed, with initials
+    reviewed --> draft: reopened and saved as draft
+    draft --> broken: hand edit that fails the check
+    reviewed --> broken: hand edit that fails the check
+    broken --> draft: fixed, reviewed_by empty
+    broken --> reviewed: fixed, reviewed_by filled in
+    note right of reviewed: make update loads it, the chat shows source = human
+    note left of draft: the database keeps the machine reading
+```
+
 ## The app
+
+![The backlog of the beads tab: the papers grouped by what to do first](images/review-backlog.png)
+
+![One paper: the PDF and its text as Docling read it on the left, one card per population on the right](images/review-paper.png)
 
 - **Product line tabs**: one tab per product line in the header (Beads, Plates, Slides), each with its own backlog; the paper view shows the line as a badge. The app remembers the last line.
 - **First screen**: the backlog of the chosen line, grouped as `make review` prints it, with a line under each heading saying what the group means and what to do. Every paper is a link. Below, a collapsed list of the reviewed papers.

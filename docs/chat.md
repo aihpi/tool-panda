@@ -44,18 +44,20 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-    A[A paper's mention of a PolyAn product] --> B{States every requested property with the requested value?}
+    A[A paper's mention of a PolyAn product] --> B{All requested values stated?}
     B -- yes --> S[stated]
-    B -- no --> C{Names one product: a printed number or a single catalogue candidate?}
-    C -- yes --> D{Does that product have every requested property?}
+    B -- no --> C{One product named?}
+    C -- yes --> D{Product has all requested values?}
     D -- yes --> F[from_product]
     D -- no --> X[not listed]
-    C -- no --> E{States a different value?}
+    C -- no --> E{A different value stated?}
     E -- yes --> X
-    E -- no --> G{States at least one requested property?}
+    E -- no --> G{Some requested value stated?}
     G -- yes --> P[partly: possibly used]
     G -- no --> X
 ```
+
+"One product named" means a printed product number, or a single catalogue product that fits everything the paper states.
 
 | Tier | Meaning | In the answer |
 |---|---|---|
