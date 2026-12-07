@@ -19,24 +19,36 @@ Pilot project of PolyAn GmbH and the AI Service Centre Berlin-Brandenburg (HPI),
 
 ## The parts
 
+tool-panda does not change the template's code; it replaces the template's configuration. Connected, the chat runs entirely on the configuration, system prompt and tools from `chainlit_tool/` in this repository.
+
 ```mermaid
 flowchart LR
+    subgraph tool["tool-panda"]
+        override[docker-compose.panda.yml]
+        config[chainlit_tool/panda.yaml: chat configuration]
+        prompt[chainlit_tool/system_prompt.md: system prompt]
+        tools[chainlit_tool/panda_db.py: database tools]
+        update[make update: the pipeline]
+        app[make review-app, port 8765]
+    end
+    subgraph template["pilotproject-rag-template, in Docker"]
+        env[apps/chainlit/.env: COMPOSE_FILE, PANDA_DATA, gateway, models]
+        ingest[ingest: converts and indexes]
+        index[(search index)]
+        chat[chat, port 8000]
+    end
     subgraph data["Data folder (PANDA_DATA)"]
         docs[documents/: PDFs]
         docling[docling/: converted papers]
         lit[product_literature/: catalogues, readings, reviews, database]
     end
-    subgraph template["pilotproject-rag-template, in Docker"]
-        ingest[ingest: converts and indexes]
-        index[(search index)]
-        chat[chat, port 8000]
-    end
-    subgraph tool["tool-panda"]
-        update[make update: the pipeline]
-        app[make review-app, port 8765]
-        tools[chainlit_tool/: database tools, panda.yaml, system prompt]
-    end
     gateway[LLM gateway]
+    env -->|COMPOSE_FILE loads| override
+    override -->|RAG_CONFIG| config
+    override -->|mounts as /app/extra_tools| chat
+    config --> chat
+    prompt --> chat
+    tools --> chat
     docs --> ingest
     ingest --> docling
     ingest --> index
@@ -45,14 +57,24 @@ flowchart LR
     app --> lit
     lit --> chat
     index --> chat
-    tools -. mounted into .-> chat
     chat --> gateway
     update --> gateway
 ```
 
-- The template runs the chat in Docker. It converts and indexes every PDF in `documents/` and answers questions; it contains no PolyAn code.
-- tool-panda builds the database from the converted papers (`make update`), holds the review app, and provides the database tools and the chat's configuration, which `docker-compose.panda.yml` mounts into the chat.
-- The data folder sits outside both repositories; `PANDA_DATA` points to it. Its layout: [How it works](docs/how-it-works.md#components).
+Where PANDA is configured:
+
+| File | Repository | Sets | In place of |
+|---|---|---|---|
+| `chainlit_tool/panda.yaml` | tool-panda | The chat's whole configuration: data sources, chunking, models, retrieval, enabled tools and their descriptions, profiles, starter questions, answer rating | the template's `config/default.yaml` |
+| `chainlit_tool/system_prompt.md` | tool-panda | The system prompt (`prompt.system_prompt_path`, `auto_generate: false`) | the prompt the template generates from the documents |
+| `chainlit_tool/panda_db.py` | tool-panda | The four database tools, loaded next to the template's own tools | nothing; the template's tools stay |
+| `docker-compose.panda.yml` | tool-panda | Mounts the data folder and `chainlit_tool/` as `/app/extra_tools/`; sets `RAG_CONFIG=extra_tools/panda.yaml` and `PANDA_DB_PATH` | nothing; it is loaded on top of the template's Compose file |
+| `apps/chainlit/.env` | template checkout, not committed | `COMPOSE_FILE` and `PANDA_DATA`, the only change in the template checkout; gateway and keys; model names (`CHAT_MODEL`, `FALLBACK_CHAT_MODEL`, `EMBED_MODEL`, `EVALUATION_JUDGE_MODEL`) that override `panda.yaml` | |
+| `tool-panda/.env` | tool-panda, not committed | `PANDA_DATA` and the model for `make update`; never read by Docker | |
+
+- The template runs the chat in Docker: it converts and indexes every PDF in `documents/` and answers questions. It contains no PolyAn code.
+- tool-panda builds the database from the converted papers (`make update`) and holds the review app.
+- The data folder sits outside both repositories; `PANDA_DATA` points to it. Its layout: [How it works](docs/how-it-works.md#components). Setting up the connection: [Quickstart](docs/quickstart.md).
 
 ## Commands
 
