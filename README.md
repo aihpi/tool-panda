@@ -1,5 +1,7 @@
 # tool-panda
 
+![PANDA chat](docs/images/screenshot_panda_chat.png)
+
 The product literature tool of PANDA, the PolyAn Document Assistant.
 
 PANDA is a chat assistant for PolyAn GmbH built on the [Modular RAG Template](https://github.com/aihpi/pilotproject-rag-template). This repository adds a database of the scientific papers that used PolyAn products (beads, slides, plates), the pipeline that builds it from the papers, a review app for checking what the pipeline read, and four database tools the chat queries it with.
@@ -95,6 +97,8 @@ Every target runs the command in the second column; without `make` (Windows), ty
 | `make test` | `uv run --env-file .env pytest -q` | runs the tests |
 
 `--env-file .env` reads the settings; without it the pipeline stops with `PANDA_DATA is not set`. The single pipeline steps: [Extending](docs/extending.md#pipeline-commands).
+
+![PANDA review app](docs/images/screenshot_panda_review.png)
 
 ## What is where
 
