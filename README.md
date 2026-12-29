@@ -1,12 +1,12 @@
 # tool-panda
 
-![PANDA chat](docs/images/screenshot_panda_chat.png)
-
 The product literature tool of PANDA, the PolyAn Document Assistant.
 
 PANDA is a chat assistant for PolyAn GmbH built on the [Modular RAG Template](https://github.com/aihpi/pilotproject-rag-template). This repository adds a database of the scientific papers that used PolyAn products (beads, slides, plates), the pipeline that builds it from the papers, a review app for checking what the pipeline read, and four database tools the chat queries it with.
 
 Pilot project of PolyAn GmbH and the AI Service Centre Berlin-Brandenburg (HPI), under the MIT license (see [LICENSE](LICENSE)).
+
+![PANDA chat](docs/images/screenshot_panda_chat.png)
 
 ## Documentation
 
