@@ -2,14 +2,19 @@
 # The kick-off interview (skill kickoff-interview, plugin kisz-code) fills the empty fields.
 schema: 2
 project: tool-panda
-partner:                # organization name only, no contact data
-partner_kind:           # public body, SME, research group, start-up, internal
-team: []                # contributors from our team, lead first
-kickoff: open           # open, started, done
+partner: PolyAn GmbH   # organization name only, no contact data
+partner_kind: SME   # public body, SME, research group, start-up, internal
+team: ["Goll, D.", "Boelter, F."]   # contributors from our team, lead first
+kickoff: done   # open, started, done
 do_not_publish: []      # what the partner does not want published
 blueprints:
   - slug: rag-tools            # repository aihpi/blueprint-rag-tools
     case: panda              # the [case] tag in the casebook
-    questions: []       # slugs of the research question pages in the casebook
-    since:              # YYYY-MM-DD
+    questions: [corpus-sync, extraction, ground-truth, parsing]       # slugs of the research question pages in the casebook
+    since: 2026-07-01   # YYYY-MM-DD
     until:              # set when the project stops feeding the blueprint
+  - slug: rag-evaluation       # repository aihpi/blueprint-rag-evaluation
+    case: panda
+    questions: [approach, automation, data, metrics, cost]
+    since: 2026-07-01
+    until:
